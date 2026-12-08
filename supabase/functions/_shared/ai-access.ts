@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { resolveAiQuotaPolicy } from "./ai-policy.ts";
+import { resolveAiQuotaPolicy, resolveAiTier } from "./ai-policy.ts";
 
 export type Tier = "free" | "scout" | "runner" | "closer" | "house";
 
@@ -8,7 +8,6 @@ export type AccessOptions = {
   minTier: Tier;
   dailyLimits: Partial<Record<Tier, number>>;
   lifetimeLimits?: Partial<Record<Tier, number>>;
-  trialLifetimeLimit?: number;
   corsHeaders?: HeadersInit;
 };
 
@@ -20,19 +19,6 @@ const TIER_RANK: Record<Tier, number> = {
   runner: 2,
   closer: 3,
   house: 4,
-};
-
-const PLAN_TIER: Record<string, Tier> = {
-  scout: "scout",
-  grinder: "scout",
-  concierge: "scout",
-  runner: "runner",
-  pro: "runner",
-  sharp: "runner",
-  closer: "closer",
-  vault_sparked: "closer",
-  house: "house",
-  agency: "house",
 };
 
 export function jsonResponse(body: unknown, status = 200, headers: HeadersInit = {}) {
@@ -49,21 +35,15 @@ export function createServiceClient() {
   );
 }
 
-function trialActive(user: { user_metadata?: Record<string, unknown> }) {
-  const trialStart = user.user_metadata?.trial_start;
-  if (!trialStart || typeof trialStart !== "string") return false;
-  const trialEnd = new Date(trialStart).getTime() + 7 * 24 * 60 * 60 * 1000;
-  return Date.now() < trialEnd;
-}
-
-function periodActive(periodEnd?: string | null) {
-  return !periodEnd || new Date(periodEnd).getTime() > Date.now();
-}
-
-function planToTier(plan?: string | null): Tier {
-  if (!plan) return "free";
-  return PLAN_TIER[plan] ?? "free";
-}
+// 2026-12-08 (Studio decision D-S442.6, CANON-029): a trial never grants AI the
+// studio pays for. The trial used to be read from user_metadata.trial_start,
+// which the user can write with auth.updateUser, so anyone could start, restart
+// or extend their own trial (a far-future date never expired) and unlock the
+// closer tier's AI. AI access now comes only from a paid subscription row that
+// the Stripe webhook writes. The trial still unlocks the app's own features in
+// the browser, and the in-app copy already says AI helpers are unavailable during
+// a trial. The tier decision itself is resolveAiTier in ai-policy.ts, which takes
+// only the subscription row, so no user-held value can reach it.
 
 export async function requireAiAccess(req: Request, options: AccessOptions) {
   const supabase = createServiceClient();
@@ -78,26 +58,20 @@ export async function requireAiAccess(req: Request, options: AccessOptions) {
     return { error: jsonResponse({ error: "Unauthorized" }, 401, options.corsHeaders), supabase };
   }
 
-  let tier: Tier = "free";
-  const isTrial = trialActive(user);
-  if (isTrial) {
-    tier = "closer";
-  } else {
-    const { data: sub, error: subErr } = await supabase
-      .from("subscriptions")
-      .select("plan, status, current_period_end")
-      .eq("user_id", user.id)
-      .maybeSingle();
+  // Never true: trials carry no AI (see above). Kept so responses keep their shape.
+  const isTrial = false;
+  const { data: sub, error: subErr } = await supabase
+    .from("subscriptions")
+    .select("plan, status, current_period_end")
+    .eq("user_id", user.id)
+    .maybeSingle();
 
-    if (subErr) {
-      console.error(`[${options.feature}] subscription lookup failed:`, subErr.message);
-      return { error: jsonResponse({ error: "Could not verify subscription" }, 500, options.corsHeaders), supabase };
-    }
-
-    if (sub?.status === "active" && periodActive(sub.current_period_end)) {
-      tier = planToTier(sub.plan);
-    }
+  if (subErr) {
+    console.error(`[${options.feature}] subscription lookup failed:`, subErr.message);
+    return { error: jsonResponse({ error: "Could not verify subscription" }, 500, options.corsHeaders), supabase };
   }
+
+  const tier: Tier = resolveAiTier(sub);
 
   if (TIER_RANK[tier] < TIER_RANK[options.minTier]) {
     return {
@@ -115,7 +89,6 @@ export async function requireAiAccess(req: Request, options: AccessOptions) {
     isTrial,
     dailyLimits: options.dailyLimits,
     lifetimeLimits: options.lifetimeLimits,
-    trialLifetimeLimit: options.trialLifetimeLimit,
   });
 
   if (quota.limit === null) {

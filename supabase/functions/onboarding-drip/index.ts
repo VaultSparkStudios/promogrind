@@ -97,14 +97,14 @@ const TRIAL_EXPIRY_EMAILS: Record<string, { subject: string; headline: string; b
   day4: {
     subject: "VaultSparked trial access changes in 3 days",
     headline: "Review your plan before trial access changes",
-    body: "Your seven-day VaultSparked Pro trial ends in three days. Review which Live Arb Scanner, +EV Scanner, and AI Action Plan features you use, then compare the monthly and annual plans if continued access fits your workflow.",
+    body: "Your seven-day VaultSparked Pro trial ends in three days. Review which Live Arb Scanner and +EV Scanner features you use, then compare the monthly and annual plans if continued access fits your workflow.",
     cta: "Review Plans →",
     ctaUrl: "https://promogrind.bet/upgrade",
   },
   day6: {
     subject: "VaultSparked trial access changes tomorrow",
     headline: "Choose the access level that fits your workflow",
-    body: "Your VaultSparked Pro trial ends tomorrow. Live Arb Scanner, +EV Scanner, and AI Action Plan access will then follow your selected plan. Review the options without urgency pressure and choose only if the features are useful to you.",
+    body: "Your VaultSparked Pro trial ends tomorrow. Live Arb Scanner and +EV Scanner access will then follow your selected plan. AI features are part of paid plans only. Review the options without urgency pressure and choose only if the features are useful to you.",
     cta: "Review Plans →",
     ctaUrl: "https://promogrind.bet/upgrade",
   },

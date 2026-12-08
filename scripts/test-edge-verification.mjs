@@ -7,7 +7,8 @@ import { discoverEdgeVerification, buildEdgeVerificationCommands, edgeVerificati
 
 const plan = discoverEdgeVerification();
 assert.equal(plan.entries.length, 16, "all 16 Edge Function entrypoints must be typechecked");
-assert.equal(plan.tests.length, 10, "all ten discovered Edge test files must execute");
+assert.equal(plan.tests.length, 11, "all eleven discovered Edge test files must execute");
+assert.ok(plan.tests.includes("supabase/functions/__tests__/ai-trial-access.test.ts"));
 assert.ok(plan.entries.includes("supabase/functions/publish-public-stats/index.ts"));
 assert.ok(plan.tests.includes("supabase/functions/_shared/public-stats_test.ts"));
 assert.ok(plan.tests.includes("supabase/functions/_shared/stats-publisher_test.ts"));

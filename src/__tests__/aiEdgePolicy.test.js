@@ -57,6 +57,18 @@ describe("server-owned AI quota policy", () => {
 });
 
 describe("AI edge perimeter", () => {
+  it("decides the AI tier from the subscription row, never from user-writable trial data", () => {
+    // 2026-12-08: user_metadata.trial_start is user-writable, and a trial grants no studio-paid AI.
+    const code = read("supabase/functions/_shared/ai-access.ts")
+      .split("\n")
+      .filter((line) => !line.trim().startsWith("//"))
+      .join("\n");
+    expect(code).not.toMatch(/user_metadata|trial_start|app_metadata/);
+    expect(code).toContain("const isTrial = false;");
+    expect(code).toContain("resolveAiTier(sub)");
+    expect(code).not.toContain("trialLifetimeLimit");
+  });
+
   it("reserves finite quota atomically before provider calls", () => {
     const access = read("supabase/functions/_shared/ai-access.ts");
     const migration = read("supabase/migrations/20260723021000_ai_quota_claim.sql");
@@ -75,11 +87,10 @@ describe("AI edge perimeter", () => {
     expect(vision).toContain("recordAiUsage(access.supabase");
   });
 
-  it("centralizes a non-renewing trial ceiling for every provider feature", () => {
+  it("gives no provider feature a trial allowance (a trial grants no studio-paid AI, 2026-12-08)", () => {
     expect(Object.values(AI_ENTITLEMENTS)).toHaveLength(5);
     for (const entitlement of Object.values(AI_ENTITLEMENTS)) {
-      expect(entitlement.trialLifetimeLimit).toBeGreaterThan(0);
-      expect(Number.isFinite(entitlement.trialLifetimeLimit)).toBe(true);
+      expect(entitlement.trialLifetimeLimit).toBeUndefined();
     }
   });
 });
