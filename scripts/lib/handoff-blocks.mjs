@@ -1,4 +1,7 @@
 const HEADER_RE = /^##\s+(Where We Left Off|Impact Summary)\s*\((?:(?:Session)\s+)?S?(\d+(?:\.\d+)?)(?:\s*(?:—|-)\s*|\s+)?([^)]*)\)\s*$/gim;
+// Compatibility export for consumers displaying the first identity match. Selection uses
+// currentHandoffSection below, not physical header order.
+export const HANDOFF_SESSION_HEADER_RE = /^(?:\*\*Session\s+(\d+)\*\*|##\s*(?:Where We Left Off|Impact Summary)\s*\((?:Session\s+)?S?(\d+(?:\.\d+)?)|#\s+.*?\bSession\s+(\d+)(?=\s*(?:→|->|—>|$)))/m;
 
 function kindFor(label) {
   return label.toLowerCase().startsWith('impact') ? 'impact-summary' : 'where-we-left-off';
@@ -31,6 +34,21 @@ export function latestHandoffBlock(text, { kind = 'where-we-left-off', session =
 export function latestStructuralSession(text = '') {
   const sessions = parseHandoffBlocks(text).map((block) => block.session).filter(Number.isFinite);
   return sessions.length ? Math.max(...sessions) : null;
+}
+
+/** Newest named session's own section; a physically earlier older entry never wins. */
+export function currentHandoffSection(text = '') {
+  const source = String(text).replace(/\r\n/g, '\n');
+  const headers = parseHandoffBlocks(source).map(h => ({ session: h.session, start: h.start }));
+  for (const re of [/^\*\*Session\s+(\d+)\*\*[^\n]*$/gm, /^#\s+.*?\bSession\s+(\d+)\s*(?:(?:→|->|—>)\s*\d+)?\s*$/gm]) {
+    for (const m of source.matchAll(re)) headers.push({ session: Number(m[1]), start: m.index });
+  }
+  headers.sort((a, b) => a.start - b.start);
+  if (!headers.length) return null;
+  const session = Math.max(...headers.map(h => h.session));
+  const first = headers.find(h => h.session === session);
+  const next = headers.find(h => h.start > first.start && h.session !== session);
+  return { session, body: source.slice(first.start, next?.start ?? source.length) };
 }
 
 /**

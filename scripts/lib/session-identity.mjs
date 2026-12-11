@@ -6,6 +6,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+// Bootstrap/concurrency fixtures copy this library standalone. Use the canonical parser
+// whenever its import closure is present; preserve the documented tiny-copy fallback.
+let canonicalClosedSession = null;
+try { ({ latestSilSession: canonicalClosedSession } = await import('./sil-ledger.mjs')); } catch { /* standalone copy */ }
+
 export function sessionIdFromLock(text) {
   const match = String(text || '').match(/^session[-_]?id:\s*([0-9]+)\s*$/mi);
   return match ? Number(match[1]) : null;
@@ -19,6 +24,7 @@ export function closedSessionFromStatus(status = {}) {
 }
 
 export function closedSessionFromSil(text) {
+  if (canonicalClosedSession) return canonicalClosedSession(text);
   const values = [];
   for (const match of String(text || '').matchAll(/^## .*?\bSession\s+([0-9]+)\b/gmi)) {
     values.push(Number(match[1]));
@@ -58,7 +64,18 @@ export function committedSessionFromGit(root, { maxLead = 50, floor = null, run 
   const out = typeof run === 'function' ? run() : text;
   if (typeof out !== 'string') return null;
   const values = [];
-  for (const match of out.matchAll(/\bS([0-9]{2,4})\b/g)) values.push(Number(match[1]));
+  // S367 (VEILOS 01K4E39Q) — a FORWARD reference is not a spent session. VEILOS's subject
+  // "renew obligations to S360" made the allocator hand S355 the number 361. Only tokens
+  // after a deadline preposition are skipped; every other label still counts, because a
+  // missed spent label REUSES a number (permanent ledger corruption) while an over-count
+  // merely skips one (cheap) — so restricting to scope-position labels would be the
+  // expensive error (census: many real labels sit outside the scope, e.g. "finalize S364").
+  const FORWARD = /\b(?:to|until|till|by|before|due|through|thru)\s+$/i;
+  for (const match of out.matchAll(/\bS([0-9]{2,4})\b/g)) {
+    const lineStart = out.lastIndexOf('\n', match.index) + 1;
+    if (FORWARD.test(out.slice(lineStart, match.index))) continue;
+    values.push(Number(match[1]));
+  }
   if (!values.length) return null;
   const bound = Number.isFinite(floor) ? floor + maxLead : Infinity;
   const plausible = values.filter(v => Number.isFinite(v) && v <= bound);

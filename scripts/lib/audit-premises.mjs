@@ -594,6 +594,16 @@ export function summarize(results = [], items = null, executionLog = null) {
     ? contradicted.filter((row) => !auditItemResolved(itemById.get(row.itemId), executionLog))
     : contradicted;
   const unverified = by(STATUS.UNVERIFIED);
+  // S368 [SIL][S368 #2] — an ABSENCE premise ("no X", expected false) on an item recorded as
+  // SHIPPED that still verifies: shipping should have made the absence false. Either the premise
+  // points at the wrong file (S368 #5/#8 grepped lib/ark.mjs; the code landed in new files) or
+  // the work is not where the item says. Preconditions (expected true) are excluded — "the
+  // capability map exists" is meant to stay true after shipping.
+  const shippedAbsencePersists = itemById
+    ? by(STATUS.VERIFIED)
+      .filter((r) => r.expected === false && r.actual === false && auditItemResolved(itemById.get(r.itemId), executionLog))
+      .map((r) => ({ itemId: r.itemId, slug: r.slug, claim: r.claim }))
+    : [];
   // S284 [audit #1] — an audit nothing could READ used to be indistinguishable
   // from one nothing disproved: both reported trustworthy:true. Unverifiable
   // coverage is now a first-class number so "we checked and it held" cannot be
@@ -607,6 +617,7 @@ export function summarize(results = [], items = null, executionLog = null) {
     contradicted: contradicted.length,
     resolvedContradicted: resolvedContradictions.length,
     openContradicted: openContradictions.length,
+    shippedAbsencePersists,
     unverified: unverified.length,
     // S321 [audit #5] — counted in its own column. Folding it into `unverified`
     // would say "we could not check this", which is wrong: we CAN check it, and the

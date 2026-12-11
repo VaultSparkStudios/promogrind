@@ -18,11 +18,70 @@
 // Threshold files (any context/ or docs/ file):
 //   Content length must not shrink below WIPE_THRESHOLD (default 50%) of HEAD.
 
-import { readFileSync, existsSync, realpathSync } from 'fs';
+import { readFileSync, existsSync, realpathSync, readdirSync } from 'fs';
 import { resolve, join, dirname, basename, relative, isAbsolute } from 'path';
 import { fileURLToPath } from 'url';
 import { spawnSync } from './safe-spawn.mjs';
 import { STUDIO_STATE_DIRS } from './studio-state-dirs.mjs';
+import { rotationLedgerSpecs, archiveNamePattern, sortArchiveNames, proveRotation } from './rotate-ledger.mjs';
+
+const ROTATION_LEDGERS = new Map(rotationLedgerSpecs().map((s) => [s.ledger, s]));
+
+/**
+ * S410 — a registered rotation ledger shrinks BY DESIGN when rotate-ledger archives its
+ * head; the closeout autopilot's wipe gate read the first real rotation (43MB → 1.9MB)
+ * as "shrunk to 5% of HEAD" and aborted. The exemption is the same exact proof the
+ * start-sync residue classifier uses, never a size or path allowance: the archives that
+ * are NOT in HEAD (rotation order; leading leftovers droppable) plus the working file
+ * must start with the committed text. Anything else still trips the guard.
+ *
+ * @returns {boolean} true only when the shrink is a proven lossless rotation
+ */
+export function provenRotationShrink(root, relPath, headContent, diskContent, { maxBuffer } = {}) {
+  const spec = ROTATION_LEDGERS.get(relPath);
+  if (!spec) return false;
+  const base = relPath.split('/').pop();
+  const re = archiveNamePattern(base);
+  let onDisk = [];
+  try { onDisk = readdirSync(join(root, spec.archiveDir)).filter((n) => re.test(n)); } catch { return false; }
+  const ls = spawnSync('git', ['ls-tree', '--name-only', 'HEAD', `${spec.archiveDir}/`], { cwd: root, encoding: 'utf8', windowsHide: true, maxBuffer });
+  if (ls.error || ls.status !== 0) return false;   // cannot tell which archives are new → no exemption
+  const tracked = new Set(ls.stdout.split('\n').filter(Boolean).map((p) => p.split('/').pop()));
+  const fresh = sortArchiveNames(onDisk.filter((n) => !tracked.has(n)), base);
+  if (!fresh.length) return false;
+  let buffers;
+  try { buffers = fresh.map((n) => readFileSync(join(root, spec.archiveDir, n))); } catch { return false; }
+  for (let i = 0; i < buffers.length; i++) {
+    if (proveRotation({ beforeText: headContent, afterText: diskContent, archiveBuffers: buffers.slice(i) }).proven) return true;
+  }
+  return false;
+}
+
+/**
+ * S436 - a "latest" file that is replaced by design (docs/visual-qa/LATEST.json) shrank to a
+ * third when a small receipt replaced a large one, and the closeout stopped. The exemption is a
+ * proof of preservation, never a path or size allowance: the committed content must exist,
+ * byte for byte, in a file in the same folder that is NOT in HEAD (so this change put it
+ * there). An accidental wipe does not come with an exact new copy of what it wiped. Anything
+ * unreadable or undecidable gives no exemption.
+ *
+ * @returns {string|null} the preserving file name, or null
+ */
+export function provenPreservedCopy(root, relPath, headContent, { maxBuffer } = {}) {
+  if (typeof headContent !== 'string' || !headContent.length) return null;
+  const dir = relPath.includes('/') ? relPath.slice(0, relPath.lastIndexOf('/')) : '.';
+  const base = relPath.split('/').pop();
+  const ls = spawnSync('git', ['ls-tree', '--name-only', 'HEAD', `${dir}/`], { cwd: root, encoding: 'utf8', windowsHide: true, maxBuffer });
+  if (ls.error || ls.status !== 0) return null;   // cannot tell which files are new
+  const tracked = new Set(ls.stdout.split('\n').filter(Boolean).map((p) => p.split('/').pop()));
+  let names = [];
+  try { names = readdirSync(join(root, dir), { withFileTypes: true }).filter((e) => e.isFile()).map((e) => e.name); } catch { return null; }
+  for (const name of names.sort()) {
+    if (name === base || tracked.has(name)) continue;
+    try { if (readFileSync(join(root, dir, name), 'utf8') === headContent) return name; } catch { /* unreadable: not a proof */ }
+  }
+  return null;
+}
 
 const WIPE_THRESHOLD = 0.5; // warn/abort if new content < 50% of existing
 
@@ -126,6 +185,10 @@ export function archivedAppendOnlyPreserved(existing,next,{filePath,root}={}) {
   return true;
 }
 
+// Every git read here returns whole file contents or whole listings. 512 MiB is far above
+// the largest tracked state file (a 21 MB ledger) and still a bound.
+export const GIT_READ_MAX_BUFFER = 512 * 1024 * 1024;
+
 // Files where content must only GROW (old content must be a prefix of new)
 const APPEND_ONLY = [
   'context/DECISIONS.md',
@@ -193,6 +256,12 @@ const GENERATED = [
   // a true wipe is still caught — declaring a false positive beats weakening the
   // detector.
   'portfolio/BLOCKER_DAG.json',
+  // S419 — check-canon-contradictions.mjs rewrites this report from scratch on every
+  // run; its size is the current flag count. It fell to 18% of HEAD when the repaired
+  // decision graph and two verified reconfirmations (D-S419.2) resolved both flags:
+  // same schema, flagCount 2 → 0, and new graph coverage stats. GENERATED (not
+  // SHRINK_ALLOWED), so the JSON branch still rejects an empty or corrupt payload.
+  'portfolio/CANON_CONTRADICTIONS.json',
 ];
 
 // Template-placeholder markers that signal an empty scaffold overwrote real
@@ -339,13 +408,29 @@ export function assertSafeWrite(filePath, newContent, opts = {}) {
  * @param {{ threshold?: number }} opts
  */
 export function checkContextFiles(root, opts = {}) {
-  const { threshold = WIPE_THRESHOLD } = opts;
+  // maxBuffer is an option so a test can force the overflow path with a small bound.
+  const { threshold = WIPE_THRESHOLD, maxBuffer = GIT_READ_MAX_BUFFER } = opts;
   const findings = [];
 
+  // S373 — this read stated no maxBuffer, so Node's 1 MiB default applied. An overflow
+  // returns status null with error ENOBUFS, and `status !== 0` then read as "untracked /
+  // new file — skip". context/SELF_IMPROVEMENT_LOOP.md (1.6 MB) and context/DECISIONS.md
+  // (1.2 MB) are both past that size: the two largest append-only records were not
+  // protected at all. Reproduced live — DECISIONS.md overwritten with one line produced
+  // zero findings. A read that did not complete is now a finding (fail closed); only a
+  // real non-zero git exit still means "not in HEAD".
+  const unreadable = new Set();
   function gitShow(file) {
     const r = spawnSync('git', ['show', `HEAD:${file}`], {
-      cwd: root, encoding: 'utf8', windowsHide: true,
+      cwd: root, encoding: 'utf8', windowsHide: true, maxBuffer,
     });
+    if (r.error || typeof r.status !== 'number') {
+      if (!unreadable.has(file)) {
+        unreadable.add(file);
+        findings.push({ file, issue: 'head-unreadable', ratio: null, detail: `git show did not complete (${r.error?.code || 'no exit status'}) — the file could not be compared with HEAD` });
+      }
+      return null;
+    }
     if (r.status !== 0) return null; // untracked / new file — skip
     return r.stdout;
   }
@@ -358,7 +443,7 @@ export function checkContextFiles(root, opts = {}) {
   function getChangedFiles(dirs) {
     const r = spawnSync(
       'git', ['diff', '--name-only', 'HEAD', '--', ...dirs],
-      { cwd: root, encoding: 'utf8', windowsHide: true },
+      { cwd: root, encoding: 'utf8', windowsHide: true, maxBuffer },
     );
     if (r.status !== 0 || r.error) return null; // fall back to full walk
     return new Set(r.stdout.trim().split('\n').filter(Boolean));
@@ -437,7 +522,7 @@ export function checkContextFiles(root, opts = {}) {
         continue;
       }
       const ratio = diskContent.length / headContent.length;
-      if (ratio < threshold) {
+      if (ratio < threshold && !provenRotationShrink(root, relPath, headContent, diskContent, { maxBuffer }) && !provenPreservedCopy(root, relPath, headContent, { maxBuffer })) {
         findings.push({ file: relPath, issue: 'content-wipe', ratio });
       }
     }
@@ -446,7 +531,12 @@ export function checkContextFiles(root, opts = {}) {
     for (const dir of CONTEXT_DIRS) {
       const dirPath = join(root, dir);
       if (!existsSync(dirPath)) continue;
-      const lsRes = spawnSync('git', ['ls-files', dir], { cwd: root, encoding: 'utf8', windowsHide: true });
+      const lsRes = spawnSync('git', ['ls-files', dir], { cwd: root, encoding: 'utf8', windowsHide: true, maxBuffer });
+      // Same rule as gitShow: a listing that did not complete is not "nothing tracked".
+      if (lsRes.error || typeof lsRes.status !== 'number') {
+        findings.push({ file: dir, issue: 'head-unreadable', ratio: null, detail: `git ls-files did not complete (${lsRes.error?.code || 'no exit status'}) — nothing under ${dir}/ was compared with HEAD` });
+        continue;
+      }
       if (lsRes.status !== 0) continue;
       const trackedFiles = lsRes.stdout.trim().split('\n').filter(Boolean);
       for (const relPath of trackedFiles) {
@@ -469,7 +559,7 @@ export function checkContextFiles(root, opts = {}) {
           continue;
         }
         const ratio = diskContent.length / headContent.length;
-        if (ratio < threshold) {
+        if (ratio < threshold && !provenRotationShrink(root, relPath, headContent, diskContent, { maxBuffer }) && !provenPreservedCopy(root, relPath, headContent, { maxBuffer })) {
           findings.push({ file: relPath, issue: 'content-wipe', ratio });
         }
       }

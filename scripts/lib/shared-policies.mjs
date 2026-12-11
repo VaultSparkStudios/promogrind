@@ -69,3 +69,29 @@ export const CONSOLE_TREE_DIRTY_GIT_ARGS = ['status', '--short', '--', 'studio-c
 // pre-sync — so the two must resolve the SAME ref, or one could call a tree
 // synced that the other calls behind.
 export const GIT_UPSTREAM_REF_ARGS = ['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}'];
+
+// Canonical "every dirty path, NUL-separated, untracked expanded" git status argv. The
+// stranded-closeout recorder and the dirty-tree age signal (S432) must enumerate the same
+// population, or one could call a path dirty that the other never saw.
+export const DIRTY_STATUS_Z_ARGS = Object.freeze(['status', '--porcelain', '-z', '--untracked-files=all']);
+
+// extracted S369 from scripts/lib/inflight-census.mjs <-> scripts/render-launch-control.mjs (similarity 1).
+// The Launch Control tiers whose founder actions are surfaced. Launch Control builds its
+// founder-action list from these tiers and the inflight-blocker census re-reads the same
+// artifact by the same tiers; if the two lists drifted, the census would count actions
+// Launch Control never surfaced (or miss ones it did) and still call itself complete.
+export const LAUNCH_FOUNDER_ACTION_TIERS = ['T1_READY', 'T2_MINOR_UNBLOCK', 'T3_FOUNDER_DECISION', 'T4_FAR_FROM_LAUNCH'];
+
+// extracted S370 from scripts/closeout-autopilot.mjs <-> scripts/start-sync.mjs (similarity 1).
+// Canonical `git diff` argv listing the paths that have anything STAGED, NUL-separated.
+// Closeout uses it to decide which paths a respect-staged commit must leave alone; the
+// /start sync uses it to decide which regenerated paths it may restore to HEAD. Both are
+// answering "does the index hold something for this path" and must ask the same way.
+export const STAGED_PATHS_GIT_ARGS = ['diff', '--cached', '--name-only', '-z'];
+
+// S398 — checklist residue proof and closeout coverage must name the same surfaces.
+export const CLOSEOUT_WRITEBACK_PATHS = Object.freeze([
+  'context/CURRENT_STATE.md', 'context/TASK_BOARD.md', 'context/LATEST_HANDOFF.md',
+  'logs/WORK_LOG.md', 'context/DECISIONS.md', 'context/SELF_IMPROVEMENT_LOOP.md',
+  'docs/CREATIVE_DIRECTION_RECORD.md', 'context/TRUTH_AUDIT.md', 'context/PROJECT_STATUS.json',
+]);

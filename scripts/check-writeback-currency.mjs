@@ -38,6 +38,8 @@ import {
   readRoutineReceipts,
   ROUTINE_RECEIPT_LEDGER as ROUTINE_SESSION_RECEIPT_LEDGER,
 } from './lib/routine-session-receipt.mjs';
+import { commitSessionFromTrailers } from './lib/session-trailer.mjs';
+import { evaluateDirtyTree, readDirtyEntries, receiptPredicate } from './lib/dirty-tree-age.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const JSON_OUT = process.argv.includes('--json');
@@ -59,6 +61,8 @@ export const WRITE_BACK_ANCHOR = 'context/SELF_IMPROVEMENT_LOOP.md';
 export const AUTOMATION_SUBJECT_RE =
   /^(?:chore\((?:routine-[\w-]+|closeout|ledgers?|proof|deps|release-please)\)|Merge (?:branch|pull request|remote-tracking)|Revert ")/i;
 export const ROUTINE_AUTOMATION_SUBJECT_RE = /^chore\(routine-[\w-]+\)/i;
+export const START_SYNC_SUBJECT_RE = /^chore\(start-sync\)/i;
+export const START_SYNC_LOCK_GAP_MS = 30 * 60 * 1000;
 export const ROUTINE_RECEIPT_ENFORCEMENT_AT = Date.parse('2026-08-23T06:00:00.000Z');
 
 /**
@@ -87,6 +91,20 @@ export const GENERATED_PATH_RES = [
 export function isGeneratedPath(file = '') {
   const p = String(file).replace(/\\/g, '/');
   return GENERATED_PATH_RES.some((re) => re.test(p));
+}
+
+/**
+ * S386 — an UNRECEIPTED routine commit stays debt (its run left no attestation), but one
+ * whose every file is generated output (the nightly lane's portfolio/reports/* briefing)
+ * holds no session's work: it can neither prove a later session lock late nor age the
+ * debt into "a session ended without closeout". Observed: 55594f66 "daily reports"
+ * (the routine receipted only its sibling commit) made S386's own closeout read cut off.
+ * A single non-generated file, or a non-routine subject, keeps every signal.
+ */
+export function isReportOnlyRoutineCommit(commit = {}) {
+  const files = Array.isArray(commit.files) ? commit.files : [];
+  return ROUTINE_AUTOMATION_SUBJECT_RE.test(String(commit.subject || '')) && files.length > 0
+    && files.every((f) => isGeneratedPath(f) || /^portfolio\/reports\//i.test(String(f).replace(/\\/g, '/')));
 }
 
 // ── S291 [audit #2] — A CORRECTION IS NOT AN OMISSION ────────────────────────
@@ -160,12 +178,55 @@ export function sessionOfCommit(commit = {}) {
 }
 
 /**
+ * S423 [audit #1] — the session a commit is attributed to, and by which declaration.
+ *
+ * Subject scope alone missed the commonest post-closeout shape: S422's
+ * `chore(ops): finalize S422 closeout after routine rebase` (358d046f) names its session
+ * only in prose, so it read as an abandoned session's debt and /arc F7 triage reported a
+ * cut-off for a session that closed out. 11 of the last 20 session-naming subjects used a
+ * non-session scope. The prepare-commit-msg hook already stamps those commits with
+ * `Studio-Session` + `Studio-Session-Start` from the lock — a structural declaration, not
+ * prose — so it is the second source. Subject scope still wins when present (it is the
+ * author's explicit claim). The trailer is read only through the shared fail-closed
+ * parser: a number without a start, contradictory values or an unreadable value attribute
+ * nothing. Like the subject and the author, the trailer is self-declared and unsigned;
+ * this widens attribution to a second declaration of equal trust, never to prose.
+ * A commit made after closeout cleared the lock carries no trailer and stays unattributed.
+ *
+ * S423 review — the number alone was a laundering path. closeout-autopilot deletes the
+ * lock as its LAST step, after the anchor is pushed; a closeout that dies in between
+ * leaves the lock on disk, and every later commit without a fresh /start is hook-stamped
+ * with the closed session's number. So the trailer counts only when its FULL claim
+ * (`S<n> @ <start>`) equals the anchor commit's own trailer claim (`anchorClaim`), and the
+ * caller withholds `anchorClaim` while a lock naming the anchor session is still on disk.
+ * Without an anchor claim, only the subject scope attributes.
+ */
+export function sessionClaimOfCommit(commit = {}) {
+  const t = commit.sessionTrailers;
+  return t ? commitSessionFromTrailers(t.values || [], t.starts || []) : null;
+}
+
+export function attributedSessionOfCommit(commit = {}, { anchorClaim = null } = {}) {
+  const bySubject = sessionOfCommit(commit);
+  if (bySubject !== null) return { session: bySubject, source: 'subject' };
+  const claim = sessionClaimOfCommit(commit);
+  const m = claim && anchorClaim && claim === anchorClaim ? /^S(\d+) @ /.exec(claim) : null;
+  return m ? { session: Number(m[1]), source: 'trailer' } : { session: null, source: 'none' };
+}
+
+/**
  * Does the SIL text record an addendum for this session? That is how a
  * post-closeout correction gets back into the record.
  */
+/** How many "Session N addendum" entries a SIL text carries. */
+export function countSessionAddenda(silText = '', session = null) {
+  if (!session || !silText) return 0;
+  return (String(silText).match(new RegExp(`Session\\s+${session}\\s+addendum`, 'gi')) || []).length;
+}
+
 export function hasSessionAddendum(silText = '', session = null) {
   if (!session || !silText) return false;
-  return new RegExp(`Session\\s+${session}\\s+addendum`, 'i').test(silText);
+  return countSessionAddenda(silText, session) > 0;
 }
 
 /**
@@ -243,7 +304,9 @@ export function applySessionAddendum(root = ROOT, result = null, { now = new Dat
   try { silText = fs.readFileSync(target, 'utf8'); } catch {
     return { applied: false, reason: `cannot read ${WRITE_BACK_ANCHOR}` };
   }
-  if (hasSessionAddendum(silText, evaluated.anchorSession)) {
+  // With the count rule (S373) the state above already means "no addendum newer than the
+  // anchor": an older addendum for the same session must not stop this one being written.
+  if (evaluated.addendumCheck !== 'count-vs-anchor' && hasSessionAddendum(silText, evaluated.anchorSession)) {
     return { applied: false, reason: `S${evaluated.anchorSession} addendum already present` };
   }
   const addendum = buildSessionAddendum(evaluated, { now });
@@ -324,7 +387,7 @@ export function isSubstantiveCommit(commit = {}, routineReceipts = [], receiptTa
  *   substantive commit is older than this do we call it an abandoned closeout.
  *   Bounded AGE, never calendar-day identity (S266 freshness rule).
  */
-function evaluateWriteBackAge({ commits = [], nowMs = null, staleHours = 12, silText = '', routineReceipts = [] } = {}) {
+function evaluateWriteBackAge({ commits = [], nowMs = null, staleHours = 12, silText = '', routineReceipts = [], anchorSilSession = null, anchorSilText = null, sessionLock = null } = {}) {
   const now = Number.isFinite(nowMs) ? nowMs : Date.now();
   const receiptTails = receiptTailShas(commits, routineReceipts);
   const enforcedRoutineCommits = commits.filter((commit) =>
@@ -344,12 +407,16 @@ function evaluateWriteBackAge({ commits = [], nowMs = null, staleHours = 12, sil
     (c.files || []).some((f) => String(f).replace(/\\/g, '/') === WRITE_BACK_ANCHOR));
 
   if (anchorIdx === -1) {
+    // S369 (ATLAS 01K2GTIT6L1DECB5157909E4FD) — this returned `ok: true`. Without an anchor
+    // nothing was compared, so the honest answer is "unmeasured", and unmeasured is not a
+    // pass: the doctor and the closeout gate read `ok`, and both read this as green.
     return {
-      ok: true,
+      ok: false,
       inFlight: false,
       debtCount: 0,
       anchor: null,
-      reason: `no ${WRITE_BACK_ANCHOR} commit in the inspected range — cannot measure write-back currency`,
+      state: 'unmeasured',
+      reason: `UNMEASURED — no ${WRITE_BACK_ANCHOR} commit in the inspected range — cannot measure write-back currency`,
       unmeasured: true,
       debt: [],
       ...routineReceiptSummary,
@@ -357,25 +424,64 @@ function evaluateWriteBackAge({ commits = [], nowMs = null, staleHours = 12, sil
   }
 
   const anchor = commits[anchorIdx];
-  const anchorSession = sessionOfCommit(anchor);
+  // S373 — the anchor's session came from its SUBJECT alone. A closeout committed as
+  // `chore(closeout): …` declares none, so anchorSession was null, the correction split
+  // never ran, and four `chore(S372)` follow-ups to a closed S372 read as an abandoned
+  // session. The anchor is by definition the commit that wrote the SIL, so the newest
+  // session in the SIL AS OF THAT COMMIT is the session it closed. The caller reads that
+  // blob (never the working tree: an uncommitted entry for the running session would
+  // turn its own in-flight commits into "corrections").
+  const subjectSession = sessionOfCommit(anchor);
+  const silAtAnchor = typeof anchorSilText === 'string' && anchorSilText !== '' ? anchorSilText : null;
+  const silSessionAtAnchor = Number.isInteger(anchorSilSession) ? anchorSilSession
+    : silAtAnchor !== null ? latestSilSession(silAtAnchor) : null;
+  const anchorSession = subjectSession ?? (Number.isInteger(silSessionAtAnchor) ? silSessionAtAnchor : null);
+  const anchorSessionSource = subjectSession !== null ? 'subject' : anchorSession !== null ? 'sil-at-anchor' : 'none';
   const after = commits.slice(0, anchorIdx).filter((commit) => isSubstantiveCommit(commit, routineReceipts, receiptTails));
 
   // S291 [audit #2] — split by attribution before judging anything. A commit
   // scoped to the session the anchor recorded is a correction to a CLOSED
   // session, not evidence that a session never closed.
+  // S423 — attributed by subject scope, else by a hook-stamped trailer whose full claim
+  // equals the anchor's own. Withheld while the lock on disk still names the anchor
+  // session: that lock outlived its closeout, so its stamps prove nothing.
+  // Review round 2 — fail CLOSED: the start instant identifies a session, and a lock the
+  // reader cannot parse (or a caller that supplies none) proves nothing, so only an absent
+  // lock or one with a readable, DIFFERENT start admits the anchor claim.
+  const rawAnchorClaim = sessionClaimOfCommit(anchor);
+  const anchorStart = rawAnchorClaim ? rawAnchorClaim.slice(rawAnchorClaim.indexOf(' @ ') + 3) : null;
+  const lockClosed = sessionLock?.state === 'absent'
+    || (sessionLock?.state === 'present' && typeof sessionLock.sessionStart === 'string'
+      && Number.isFinite(Date.parse(sessionLock.sessionStart))
+      && Date.parse(sessionLock.sessionStart) !== Date.parse(anchorStart));
+  const anchorClaim = rawAnchorClaim && anchorSession !== null
+    && rawAnchorClaim.startsWith(`S${anchorSession} @ `) && lockClosed ? rawAnchorClaim : null;
+  const attr = (c) => attributedSessionOfCommit(c, { anchorClaim });
   const corrections = anchorSession === null
     ? []
-    : after.filter((c) => sessionOfCommit(c) === anchorSession);
+    : after.filter((c) => attr(c).session === anchorSession);
   const correctionShas = new Set(corrections.map((c) => c.sha));
   const debt = after.filter((c) => !correctionShas.has(c.sha));
 
   const brief = (c) => ({ sha: c.sha, subject: c.subject, isoDate: c.isoDate });
-  const correctionsRecorded = corrections.length
-    ? hasSessionAddendum(silText, anchorSession)
-    : true;
+  const correctionBrief = (c) => ({ ...brief(c), attributedBy: attr(c).source });
+  // S373 review — "an addendum for this session exists" was the whole test, and nearly
+  // every closeout writes one IN the anchor commit. So an addendum older than the
+  // corrections covered them: measured on the live tree, four S372 commits read as
+  // recorded before anything about them had been written. Corrections land AFTER the
+  // anchor, so their record must too: the SIL on disk needs MORE addenda for the session
+  // than the SIL had at the anchor. Without the anchor's text the old presence test is all
+  // that can be asked, and the result says which test answered.
+  const addendumCheck = silAtAnchor !== null ? 'count-vs-anchor' : 'presence-only';
+  const correctionsRecorded = !corrections.length ? true
+    : silAtAnchor !== null
+      ? countSessionAddenda(silText, anchorSession) > countSessionAddenda(silAtAnchor, anchorSession)
+      : hasSessionAddendum(silText, anchorSession);
   const correctionBlock = {
     anchorSession,
-    corrections: corrections.map(brief),
+    anchorSessionSource,
+    addendumCheck,
+    corrections: corrections.map(correctionBrief),
     correctionCount: corrections.length,
     correctionsRecorded,
   };
@@ -425,7 +531,10 @@ function evaluateWriteBackAge({ commits = [], nowMs = null, staleHours = 12, sil
   // so oldest-anchoring stays correct for the in-flight case and strictly
   // stronger for the abandoned-closeout case.
   const newest = debt[0];
-  const oldest = debt[debt.length - 1];
+  // S386 — a report-only routine commit carries no session work, so it must not age the
+  // debt; when nothing else is in debt the original oldest-commit age stands.
+  const sessionDebt = debt.filter((c) => !isReportOnlyRoutineCommit(c));
+  const oldest = (sessionDebt.length ? sessionDebt : debt)[(sessionDebt.length ? sessionDebt : debt).length - 1];
   const oldestMs = Date.parse(oldest.isoDate);
   const ageHours = Number.isFinite(oldestMs) ? (now - oldestMs) / 3_600_000 : Infinity;
   const inFlight = ageHours < staleHours;
@@ -468,7 +577,19 @@ export function evaluateWriteBackCurrency(options = {}) {
   const lock = options.sessionLock;
   const newestSession = latestSilSession(options.silText || '');
   const debt = result.debt || [];
-  const oldestMs = Date.parse(result.oldest?.isoDate || '');
+  // S385 — /start step 0.8 (start-sync) commits recovered residue as `chore(start-sync)`
+  // BEFORE step 1 writes the lock, on start-sync's own advice. That commit stays debt this
+  // session must write back; it just cannot prove the lock arrived late. Bounded to the
+  // protocol's own gap so a stale residue commit cannot launder an older cut-off.
+  const lockStartMs = lock?.sessionStartMs;
+  const ownStartSync = (c) => START_SYNC_SUBJECT_RE.test(String(c.subject || ''))
+    && Number.isFinite(lockStartMs) && Number.isFinite(Date.parse(c.isoDate || ''))
+    && lockStartMs - Date.parse(c.isoDate) >= 0 && lockStartMs - Date.parse(c.isoDate) <= START_SYNC_LOCK_GAP_MS;
+  // `debt` rows are brief() summaries without files; read them from the input commits.
+  const bySha = new Map((options.commits || []).map((c) => [String(c.sha || '').toLowerCase(), c]));
+  const reportOnlyRoutine = (c) => isReportOnlyRoutineCommit(bySha.get(String(c.sha || '').toLowerCase()) || c);
+  const lockDebt = debt.filter((c) => !ownStartSync(c) && !reportOnlyRoutine(c));
+  const oldestMs = lockDebt.length ? Math.min(...lockDebt.map((c) => Date.parse(c.isoDate || ''))) : NaN;
   const signals = {
     lock_absent: lock?.state === 'absent',
     lock_postdates_debt: lock?.state === 'present' && Number.isFinite(lock.sessionStartMs)
@@ -549,39 +670,245 @@ export function repairPlanForWriteBackCurrency(result = {}) {
   ];
 }
 
-/** Read commits from git. Newest-first, with the file list per commit. */
+/** Read commits from git. Newest-first, with the file list per commit. [] when git fails. */
 export function readCommits(root = ROOT, limit = 60) {
+  return readCommitsResult(root, limit).commits;
+}
+
+/**
+ * S369 — the same read, but a git failure is reported instead of returned as an empty list.
+ * `[]` meant both "no commits" and "git could not answer", and the caller read the second
+ * as the first: no anchor, nothing to measure, exit 0.
+ */
+export function readCommitsResult(root = ROOT, limit = 60) {
+  // S423 — the session trailers ride on the header line, values joined by \x1e, so the
+  // multi-line trailer block can never be mistaken for the --name-only file list.
   const res = spawnSync('git', ['log', `-${limit}`, '--name-only', '--date=iso-strict',
-    '--format=%x00%H%x1f%ad%x1f%s'], { cwd: root, encoding: 'utf8', windowsHide: true });
-  if (res.status !== 0) return [];
+    '--format=%x00%H%x1f%ad%x1f%s%x1f%(trailers:key=Studio-Session,valueonly,unfold,separator=%x1e)%x1f%(trailers:key=Studio-Session-Start,valueonly,unfold,separator=%x1e)'],
+  { cwd: root, encoding: 'utf8', windowsHide: true, maxBuffer: 256 * 1024 * 1024 });
+  if (res.status !== 0) {
+    return { ok: false, commits: [], error: gitFailureText(res) };
+  }
   const commits = [];
   for (const block of String(res.stdout || '').split('\0')) {
     if (!block.trim()) continue;
     const [header, ...rest] = block.split('\n');
-    const [sha, isoDate, subject] = header.split('\x1f');
+    const [sha, isoDate, subject, trailerValues = '', trailerStarts = ''] = header.split('\x1f');
     if (!sha) continue;
+    const split = (s) => String(s).split('\x1e').map((v) => v.trim()).filter(Boolean);
     commits.push({
       sha: sha.slice(0, 8),
+      // S373 — the full id, for reads that must name exactly one object. An 8-character
+      // prefix can be ambiguous in a repository this size, and an ambiguous `git show`
+      // fails, which would silently drop the anchor reading.
+      fullSha: sha.trim(),
       isoDate: (isoDate || '').trim(),
       subject: (subject || '').trim(),
+      sessionTrailers: { values: split(trailerValues), starts: split(trailerStarts) },
       files: rest.map((l) => l.trim()).filter(Boolean),
     });
   }
-  return commits;
+  return { ok: true, commits, error: null };
+}
+
+function gitFailureText(res) {
+  const text = String(res?.stderr || res?.error?.message || '').trim().split(/\r?\n/)[0] || `exit ${res?.status}`;
+  return text.slice(0, 160);
+}
+
+/** The inspection window never grows past this many commits; deeper than that is reported, not guessed. */
+export const MAX_INSPECTED_COMMITS = 2000;
+const DEFAULT_INSPECTED_COMMITS = 60;
+
+/**
+ * S369 — find the last closeout anchor BEFORE sizing the window.
+ *
+ * The window was a fixed 60 commits. An hourly automation alone commits more than that in
+ * three days, so an anchor could fall out of view with no session work at all — and so
+ * could seventy commits of real un-written-back work, which then read as "cannot measure".
+ *
+ *   found        the anchor is `depth` commits behind HEAD
+ *   never        git answered, and no commit has ever touched the anchor file
+ *   shallow      history is truncated, so "never" cannot be told from "not fetched"
+ *   git-failed   git could not answer
+ */
+export function locateWriteBackAnchor(root = ROOT) {
+  const git = (args) => spawnSync('git', args, { cwd: root, encoding: 'utf8', windowsHide: true, maxBuffer: 256 * 1024 * 1024 });
+  // S369 review — shallowness is asked FIRST. A graft-boundary commit has no parent, so git
+  // reports it as adding every file in the tree, the anchor included: in a shallow clone
+  // the lookup below always finds 'an anchor', and a --depth 1 clone of a repository with
+  // unrecorded commits read as current. An anchor ON the boundary proves nothing.
+  const shallowAsk = git(['rev-parse', '--is-shallow-repository']);
+  if (shallowAsk.status !== 0) return { state: 'git-failed', error: gitFailureText(shallowAsk) };
+  const isShallow = String(shallowAsk.stdout).trim() === 'true';
+  const last = git(['log', '-1', '--format=%H', '--', WRITE_BACK_ANCHOR]);
+  if (last.status !== 0) return { state: 'git-failed', error: gitFailureText(last) };
+  const sha = String(last.stdout || '').trim();
+  if (!sha) return { state: isShallow ? 'shallow' : 'never' };
+  if (isShallow) {
+    const boundary = shallowBoundaryShas(root, git);
+    // An unreadable boundary list cannot clear the anchor either: unknown is not 'inside'.
+    if (!boundary || boundary.has(sha)) return { state: 'shallow', sha, onBoundary: true };
+  }
+  const count = git(['rev-list', '--count', `${sha}..HEAD`]);
+  const depth = Number(String(count.stdout || '').trim());
+  if (count.status !== 0 || !Number.isInteger(depth)) return { state: 'git-failed', error: gitFailureText(count) };
+  return { state: 'found', sha, depth };
+}
+
+/**
+ * S373 — the newest session recorded in the SIL as of the anchor commit, or null when it
+ * cannot be read. Only consulted when the anchor's subject declares no session.
+ */
+export function readAnchorSilText(root = ROOT, sha = '') {
+  if (!/^[0-9a-f]{7,64}$/i.test(String(sha))) return null;
+  const res = spawnSync('git', ['show', `${sha}:${WRITE_BACK_ANCHOR}`],
+    { cwd: root, encoding: 'utf8', windowsHide: true, maxBuffer: 256 * 1024 * 1024 });
+  if (res.status !== 0 || !res.stdout) return null;
+  return res.stdout;
+}
+
+/** The newest session recorded in the SIL as of `sha`, or null. */
+export function readAnchorSilSession(root = ROOT, sha = '') {
+  const text = readAnchorSilText(root, sha);
+  const session = text === null ? null : latestSilSession(text);
+  return Number.isInteger(session) ? session : null;
+}
+
+/** Graft-boundary commits of a shallow clone (the lines of .git/shallow), or null if unreadable. */
+function shallowBoundaryShas(root, git) {
+  const where = git(['rev-parse', '--git-path', 'shallow']);
+  if (where.status !== 0) return null;
+  try {
+    const text = fs.readFileSync(path.resolve(root, String(where.stdout).trim()), 'utf8');
+    return new Set(text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean));
+  } catch { return null; }
+}
+
+function unmeasuredResult(reason, extra = {}) {
+  return { ok: false, unmeasured: true, inFlight: false, state: 'unmeasured', debtCount: 0, debt: [], anchor: null,
+    reason: `UNMEASURED — ${reason} — cannot measure write-back currency`, ...extra };
+}
+
+/**
+ * S369 — the CLI exit code. Unmeasured fails like debt does, with one exception: a project
+ * that has never committed a closeout has no baseline to be behind. Its first closeout
+ * commits the anchor AFTER this gate runs, so failing there would abort every first closeout.
+ * That state is still `ok: false` — it is not a pass, it is just not a blocker.
+ */
+export function exitCodeForWriteBack(result = {}) {
+  if (result.state === 'no-baseline') return 0;
+  return result.ok ? 0 : 1;
+}
+
+/**
+ * S369 review — what the closeout gate says when this probe exits non-zero. The gate had one
+ * sentence ("substantive commits landed after the last closeout write-back") and used it for
+ * every failure, including "the anchor is past the inspection cap" and "this is a shallow
+ * clone" — verdicts in which no commit was compared at all.
+ */
+export function writeBackGateMessage(result, { why = null } = {}) {
+  // S369 review r2 — three cases, not two. When the checker did not START (spawn failure),
+  // crashed, or printed something that is not a verdict, the gate had `{}` in hand and said
+  // commits had landed. No verdict is its own message; and a null here used to throw.
+  const isVerdict = result !== null && typeof result === 'object' && !Array.isArray(result)
+    && (result.unmeasured === true || typeof result.state === 'string' || typeof result.ok === 'boolean');
+  if (!isVerdict) {
+    return `The write-back checker did not produce a verdict (${why || 'no verdict object was returned'}). Nothing is known about write-back currency; run \`node scripts/check-writeback-currency.mjs --explain\` and read its output before closing out.`;
+  }
+  if (result.unmeasured) {
+    // The checker's reason already reads "UNMEASURED — <why> — cannot measure write-back
+    // currency"; quote the middle, or the sentence says it three times.
+    const core = String(result.reason || 'no reason given')
+      .replace(/^UNMEASURED\s*—\s*/, '')
+      .replace(/\s*—\s*cannot measure write-back currency.*$/, '');
+    return `Write-back currency is UNMEASURED: ${core}. Nothing was compared, so this is not a finding of un-written-back work; fix the measurement (or re-run where full history is available) before closing out.`;
+  }
+  return 'Write-back currency failed — substantive commits landed after the last closeout write-back. Complete the write-back for that work (the --explain output lists the commit range and the exact surfaces), then re-run.';
+}
+
+/**
+ * S369 review r2 — the verdict of a `--json` run, or why there is none. A negative or absent
+ * exit code means the process did not run to completion; output that does not parse, or
+ * parses to something with no `ok`, is not a verdict either. Never defaults to `{}`.
+ */
+export function parseGateVerdict({ out = '', code = null } = {}) {
+  if (!Number.isInteger(code) || code < 0) {
+    return { verdict: null, why: `the checker did not run to completion (${code === null || code === undefined ? 'no exit code' : `exit ${code}`})` };
+  }
+  let parsed;
+  try { parsed = JSON.parse(String(out)); } catch { return { verdict: null, why: 'its output was not valid JSON' }; }
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed) || typeof parsed.ok !== 'boolean') {
+    return { verdict: null, why: 'its output carried no verdict' };
+  }
+  return { verdict: parsed, why: null };
 }
 
 export function run(root = ROOT, opts = {}) {
   if (!fs.existsSync(path.join(root, '.git'))) {
-    return { ok: true, unmeasured: true, debtCount: 0, debt: [], reason: 'not a git repository — write-back currency unmeasured' };
+    return unmeasuredResult('not a git repository');
   }
+  const located = locateWriteBackAnchor(root);
+  if (located.state === 'git-failed') return unmeasuredResult(`git could not read this repository (${located.error})`);
+  if (located.state === 'shallow') {
+    return unmeasuredResult(located.onBoundary
+      ? `shallow clone: the only ${WRITE_BACK_ANCHOR} commit visible is the graft boundary, which appears to add every file`
+      : `shallow clone with no ${WRITE_BACK_ANCHOR} commit in the fetched history`);
+  }
+  const cap = Number.isInteger(opts.maxInspected) && opts.maxInspected > 0 ? opts.maxInspected : MAX_INSPECTED_COMMITS;
+  if (located.state === 'found' && located.depth + 1 > cap) {
+    return unmeasuredResult(`the last ${WRITE_BACK_ANCHOR} commit is ${located.depth} commits back, beyond the ${cap}-commit inspection cap`, { anchorDepth: located.depth });
+  }
+  const limit = Math.max(opts.limit || DEFAULT_INSPECTED_COMMITS, located.state === 'found' ? located.depth + 1 : 0);
+  const read = readCommitsResult(root, limit);
+  if (!read.ok) return unmeasuredResult(`git log failed (${read.error})`);
   // S291 [audit #2] — the SIL text is how a post-closeout correction proves it
   // reached the record. Unreadable SIL means we cannot confirm an addendum, so
   // corrections stay reported rather than silently resolving.
   let silText = '';
   try { silText = fs.readFileSync(path.join(root, WRITE_BACK_ANCHOR), 'utf8'); } catch { silText = ''; }
   const routineReceipts = readRoutineReceipts(root).rows;
-  const result = evaluateWriteBackCurrency({ commits: readCommits(root, opts.limit || 60), silText, routineReceipts, sessionLock: readWriteBackLock(root), ...opts });
+  // The SIL as of the anchor: the SAME commit the evaluator picks (the newest one in the
+  // read that touches the anchor file), not a second lookup that could name another.
+  const anchorIndex = read.commits.findIndex((c) =>
+    (c.files || []).some((f) => String(f).replace(/\\/g, '/') === WRITE_BACK_ANCHOR));
+  const anchorCommit = anchorIndex >= 0 ? read.commits[anchorIndex] : null;
+  // Nothing after the anchor means nothing to attribute: skip the 1.6 MB read in the
+  // ordinary just-closed-out case (it added 0.3–0.6s to every probe and hook run).
+  const anchorSilText = anchorCommit && anchorIndex > 0
+    ? readAnchorSilText(root, anchorCommit.fullSha || anchorCommit.sha)
+    : null;
+  let result = evaluateWriteBackCurrency({ commits: read.commits, silText, routineReceipts, sessionLock: readWriteBackLock(root), anchorSilText, ...opts });
+  // S369 — git answered and no commit has ever touched the anchor: there is no closeout to
+  // be behind. Still not a pass (nothing was measured), but named apart from a failed read.
+  if (result.unmeasured && located.state === 'never') {
+    result = { ...result, state: 'no-baseline',
+      reason: `UNMEASURED — no closeout has ever been committed here (${WRITE_BACK_ANCHOR} has no commit) — cannot measure write-back currency until the first closeout lands` };
+  }
+  result = attachDirtyTree(result, opts.dirtyTree === undefined
+    ? evaluateDirtyTree({ entries: readDirtyEntries(root), nowMs: Date.now(), lock: readWriteBackLock(root), isReceiptLedger: receiptPredicate(root) })
+    : opts.dirtyTree);
   return labelSyncState(result, opts.syncState === undefined ? readSyncState(root, { fetch: Boolean(opts.fetch) }) : opts.syncState);
+}
+
+/**
+ * S432 [audit #6] — git history cannot see work that was never committed (Envolt S72: 989
+ * dirty paths for three days, F7 clean). Tracked changes past 24h with NO session lock are a
+ * cut-off on its own; otherwise past 12h it is a warning carried in the reason (with the lock's
+ * age when one is present); fresher is in flight. Pure: never lowers a failing verdict, and an
+ * unmeasured tree never fails a measured one.
+ */
+export function attachDirtyTree(result = {}, dirty = null) {
+  if (!dirty) return result;
+  const out = { ...result, dirtyTree: dirty };
+  const join = (a, b) => (a ? `${a} · ${b}` : b);
+  if (dirty.state === 'cut-off') {
+    return { ...out, ok: false, inFlight: false, cutOff: true,
+      state: result.ok ? 'cut-off-uncommitted' : (result.state || 'cut-off'),
+      reason: result.ok ? dirty.reason : join(result.reason, dirty.reason) };
+  }
+  if (dirty.state === 'aged' || dirty.state === 'unmeasured') out.reason = join(result.reason, dirty.reason);
+  return out;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
@@ -600,12 +927,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
       console.log(`   corrections recorded: ${applied.corrections.join(', ')}`);
       console.log('   the stub states only what is provable — fill the marked substance line before closeout.');
     } else console.log(`· writeback-currency --fix: ${applied.reason}`);
-    process.exit(applied.applied ? 0 : (result.ok ? 0 : 1));
+    process.exit(applied.applied ? 0 : exitCodeForWriteBack(result));
   }
   const payload = EXPLAIN ? { ...result, repairPlan: repairPlanForWriteBackCurrency(result) } : result;
   if (JSON_OUT) console.log(JSON.stringify(payload));
   else {
-    const glyph = result.state === 'corrections-unrecorded' ? '⚠' : (result.ok ? '✓' : '⛔');
+    // S369 — an unmeasured verdict gets its own mark: it is neither a pass nor a found debt.
+    const glyph = result.state === 'corrections-unrecorded' ? '⚠' : result.unmeasured ? '?' : (result.ok ? '✓' : '⛔');
     console.log(`${glyph} writeback-currency: ${result.reason}`);
     if (!result.ok) for (const c of result.debt) console.log(`   · ${c.sha} ${c.isoDate.slice(0, 10)} ${c.subject}`);
     if (result.state === 'corrections-unrecorded') {
@@ -614,5 +942,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
     }
     if (EXPLAIN) for (const s of repairPlanForWriteBackCurrency(result)) console.log(`- ${s.step}: ${s.action}`);
   }
-  process.exit(result.ok ? 0 : 1);
+  process.exit(exitCodeForWriteBack(result));
 }

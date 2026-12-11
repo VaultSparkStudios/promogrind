@@ -4,6 +4,8 @@
 // several historical header shapes. Session number, never document position, is
 // the ordering authority. Every consumer gets the same parsed block contract.
 
+import { V3_CATS } from './sil-categories.mjs';
+
 // `##` ONLY — a `###` sub-heading is an ADDENDUM to the session above it, not a
 // session of its own. Matching `###` here made every addendum a phantom duplicate
 // entry carrying `total: null`, and (because addenda are appended out of document
@@ -39,6 +41,17 @@ function revisionsBySession(markdown) {
   return map;
 }
 
+/**
+ * S372 [Vorn S386] — the display label of each canonical category key, DERIVED from
+ * the one list of keys (sil-categories.mjs) rather than typed a second time:
+ * `processQuality` → `Process Quality`. `crossRepoCoherence` is the only key whose
+ * label is not a plain word split.
+ */
+export const SIL_CATEGORY_LABELS = Object.freeze(Object.fromEntries(V3_CATS.map((key) => {
+  const words = key.replace(/([a-z])([A-Z])/g, '$1 $2');
+  return [key, (words[0].toUpperCase() + words.slice(1)).replace(/^Cross Repo\b/, 'Cross-Repo')];
+})));
+
 const CATEGORY_ALIASES = new Map([
   ['cross-repo coherence', 'Cross-Repo Coherence'],
   ['cross-repo coher', 'Cross-Repo Coherence'],
@@ -47,7 +60,23 @@ const CATEGORY_ALIASES = new Map([
   ['automation coverage', 'Automation Coverage'],
   ['automation cover', 'Automation Coverage'],
   ['engagement (infra)', 'Engagement'],
+  // S372 [Vorn S386] — some ledgers label their rows with the PROJECT_STATUS keys
+  // (`devHealth`, `processQuality`, …). Without these every category read as an
+  // unknown label, the forecaster found no series, and Vorn's brief published a
+  // projection of 0/1000 for five sessions. Keyed on the separator-free form, so
+  // `devHealth`, `dev_health`, `dev-health` and `Dev Health` are one label.
+  ...V3_CATS.map((key) => [key.toLowerCase(), SIL_CATEGORY_LABELS[key]]),
 ]);
+
+/** Row label → the one canonical label; an unknown label is returned as written. */
+function canonicalLabel(raw) {
+  const lookup = (text) => {
+    const lower = text.toLowerCase();
+    return CATEGORY_ALIASES.get(lower) ?? CATEGORY_ALIASES.get(lower.replace(/[\s_-]+/g, ''));
+  };
+  const bare = raw.replace(/\s*\([^)]*\)\s*$/, '');
+  return lookup(raw) ?? lookup(bare) ?? bare;
+}
 
 function numberMatch(text, label) {
   const re = new RegExp(`(?:\\*\\*)?${label}:(?:\\*\\*)?\\s*(\\d+)`, 'i');
@@ -87,8 +116,7 @@ function parseCategories(block) {
   const categories = {};
   const rowRe = /^\|\s*(?:\d+\s*\|\s*)?([A-Za-z][^|]+?)\s*\|([^\n]*)$/gm;
   for (const match of String(block).matchAll(rowRe)) {
-    let label = match[1].trim().replace(/\s+/g, ' ');
-    label = CATEGORY_ALIASES.get(label.toLowerCase()) ?? label.replace(/\s*\([^)]*\)\s*$/, '');
+    const label = canonicalLabel(match[1].trim().replace(/\s+/g, ' '));
     // A score is frequently emphasised when it MOVED (`**82**`), which is exactly the
     // row that matters most — so emphasis must be stripped before the numeric test,
     // or the contiguous run stops at `Prev` and the fix silently changes nothing.
@@ -96,10 +124,24 @@ function parseCategories(block) {
     const run = [];
     for (const c of cells) {
       if (/^\d+$/.test(c)) run.push(Number(c));
+      // Explicit ratio cells carry their own units. Bare historical integers retain
+      // their original values; this is not a historical rubric migration.
+      else if (/^\d+\s*\/\s*(?:25|100)$/.test(c)) {
+        const [score, max] = c.split('/').map(Number);
+        run.push(score * 100 / max);
+      }
       else if (run.length) break;            // contiguous run ended
       else if (c !== '') break;              // a non-numeric first cell: not a score row
     }
     if (run.length) categories[label] = run[run.length - 1];
+  }
+  // Legacy labelled ratio lines, e.g. `**Engagement:** 5/25`. Restrict this to an
+  // entire known category label and a score field, not arbitrary prose mentioning ratios.
+  const known = new Set(Object.values(SIL_CATEGORY_LABELS));
+  const prose = /^\s*(?:[-*]\s+)?(?:\*\*)?([A-Za-z][A-Za-z ()-]*?)(?::(?:\*\*)?|(?:\*\*)?:)\s*(\d+)\s*\/\s*(25|100)(?=\s|$)/gm;
+  for (const m of String(block).matchAll(prose)) {
+    const label = canonicalLabel(m[1].trim());
+    if (known.has(label) && categories[label] == null) categories[label] = Number(m[2]) * 100 / Number(m[3]);
   }
   return categories;
 }

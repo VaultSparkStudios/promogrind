@@ -14,6 +14,26 @@ export function signReleaseProof(receipt, key) {
   return crypto.createHmac('sha256', key).update(canonical(unsigned)).digest('hex');
 }
 
+export function runtimePolicyFindings(runtime) {
+  if (!runtime || typeof runtime !== 'object' || Array.isArray(runtime)) return ['runtime policy missing'];
+  const findings = [];
+  if (runtime.nodePath !== '/opt/vaultspark-maintenance/runtime/node' || runtime.bindTarget !== '/usr/bin/node') findings.push('runtime paths are not the reviewed dedicated binding');
+  if (!/^v\d+\.\d+\.\d+$/.test(runtime.nodeVersion || '')) findings.push('runtime version is malformed');
+  if (!/^[a-f0-9]{64}$/.test(runtime.nodeSha256 || '')) findings.push('runtime SHA-256 is malformed');
+  return findings;
+}
+
+export function verifyProofRuntime(observed, runtime) {
+  const findings = runtimePolicyFindings(runtime);
+  if (!observed || typeof observed !== 'object' || Array.isArray(observed)) findings.push('runtime execution evidence missing');
+  else {
+    if (observed.nodeVersion !== runtime?.nodeVersion) findings.push('executing Node version differs from runtime policy');
+    if (observed.nodeSha256 !== runtime?.nodeSha256) findings.push('executing Node hash differs from runtime policy');
+    if (observed.bindTarget !== runtime?.bindTarget || observed.boundTargetSha256 !== runtime?.nodeSha256) findings.push('namespace Node binding differs from runtime policy');
+  }
+  return { ok: findings.length === 0, findings };
+}
+
 export function verifyReleaseProof(receipt, { key, expectedSha, policy, now = Date.now() } = {}) {
   const findings = [];
   if (!receipt || typeof receipt !== 'object') return { ok: false, findings: ['receipt missing'] };
@@ -26,6 +46,7 @@ export function verifyReleaseProof(receipt, { key, expectedSha, policy, now = Da
   if (receipt.execution?.tempDirectory !== 'sha-bound-run-directory') findings.push('temporary writes are not confined to the SHA-bound run directory');
   if (receipt.execution?.noNewPrivileges !== true) findings.push('NoNewPrivileges is not proved');
   if (receipt.execution?.protectSystem !== 'strict') findings.push('ProtectSystem=strict is not proved');
+  if (policy?.runtime !== undefined) findings.push(...verifyProofRuntime(receipt.execution?.runtime, policy.runtime).findings);
   const assertions = Number(receipt.tests?.assertionsPassed || 0);
   if (assertions < Number(policy?.minimumAssertions || 0)) findings.push(`only ${assertions}/${policy?.minimumAssertions || 0} required assertions passed`);
   if (Number(receipt.tests?.filesPassed || 0) !== Number(policy?.tests?.length || 0)) findings.push('not every required proof file passed');
@@ -66,6 +87,19 @@ export function parseAssertionSummary(output) {
 
 
 /** Hash a declared check contract; the trusted policy comes from the owner, never the PR. */
+// S436: the source archive upload had a fixed 120 s limit. At 205 MB that needs a steady
+// 1.7 MB/s uplink, and a slower line was refused before any test ran. The limit now grows with
+// the archive: it assumes no better than 256 KiB/s, never drops under two minutes, and stops at
+// thirty. A size that cannot be read gets the ceiling, not the floor.
+export const UPLOAD_FLOOR_MS = 120_000;
+export const UPLOAD_CEILING_MS = 1_800_000;
+export const UPLOAD_MIN_BYTES_PER_SECOND = 256 * 1024;
+export function uploadTimeoutMs(bytes) {
+  if (!Number.isFinite(bytes) || bytes < 0) return UPLOAD_CEILING_MS;
+  const needed = Math.ceil(bytes / UPLOAD_MIN_BYTES_PER_SECOND) * 1000;
+  return Math.min(UPLOAD_CEILING_MS, Math.max(UPLOAD_FLOOR_MS, needed));
+}
+
 export function proofHash(value) {
   return crypto.createHash('sha256').update(typeof value === 'string' ? value : canonical(value)).digest('hex');
 }

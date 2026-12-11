@@ -69,6 +69,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { scopeSemanticFindings } from './lib/execution-contract.mjs';
+import { isControlPlane as sharedIsControlPlane } from './lib/control-plane.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const PROTOCOL = path.join(ROOT, 'docs', 'SESSION_PROTOCOL.md');
@@ -163,6 +164,10 @@ const GATES = {
     because: 'SESSION_PROTOCOL §2C step 2.5: "check-audit-premises.mjs --strict --audit <sidecar> BEFORE item 1. '
       + 'Exit non-zero ... = STOP" — a stop that no skill copy runs cannot stop anything.',
   },
+  'check-audit-plan-preflight': {
+    section: '§2C',
+    because: 'SESSION_PROTOCOL §2C step 3.5 requires selected candidate admission before item edits or full acceptance; nonzero diagnostics must be corrected first.',
+  },
   // §3 gates — added S280 [SIL][S280 #1], closing the blind spot this checker
   // published about itself on its first run. Same bar as §1: each cites the
   // protocol text that makes it unconditional, and anything judgment-shaped
@@ -252,8 +257,12 @@ const EXEMPT = {
 // hand all 27 repos an unfixable red on the checker's first run — a propagated
 // false positive is worse than no detector, because it teaches the fleet to
 // ignore the probe. The live copies are machine-global and are checked everywhere.
+// S373 — the rule lives in lib/control-plane.mjs. What this checker needs is narrower
+// than "is this Studio Ops": it asks whether a tracked skill snapshot EXISTS to compare,
+// so a control plane whose skills tree is missing must still be asked for it. The shared
+// rule answers true there (declared slug), and the missing snapshot is then reported.
 function isControlPlane(root = ROOT) {
-  return fs.existsSync(path.join(root, 'plugins', 'studio-os', 'skills'));
+  return sharedIsControlPlane(root);
 }
 
 function skillCopies(skill, { controlPlane = isControlPlane() } = {}) {
