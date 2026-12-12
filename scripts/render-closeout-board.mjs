@@ -24,19 +24,50 @@ import os from 'os';
 import path from 'path';
 import { spawnSync } from './lib/safe-spawn.mjs';
 import { formatTruthGenome } from './lib/project-status-contract.mjs';
-import { resolveTestSignal, testSignalSeverity, testSignalMark } from './lib/test-signal.mjs';
+import { resolveTestSignal, testSignalSeverity, testSignalMark, deferralCount } from './lib/test-signal.mjs';
 import { receiptSession, receiptSessionNumber, strictSession } from './lib/closeout-receipt.mjs';
 import { fileURLToPath } from 'url';
+import { printHelpIfRequested, readValueArg, CliUsageError } from './lib/cli-contract.mjs';
+import { CLOSEOUT_WRITEBACK_PATHS } from './lib/shared-policies.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const STUDIO_ROOT = path.resolve(__dirname, '..');
 
+// S370 [audit #3] — Atlas ran `--help` to inspect this CLI and it rewrote Studio Ops'
+// board: the flag was never read. Help exits before any path is resolved, and a
+// `--project` with no value is refused instead of silently targeting Studio Ops.
+//
+// S371 — main guard. This module also exports pure helpers (newestSessionSegment,
+// sessionShellHygiene), and with no guard every importer rendered and REWROTE the Studio Ops
+// board as a side effect of `import` (tier1-closeout-board-shipped-selector did, on every
+// run). When imported, the argv belongs to the importer: it is not read, nothing can exit,
+// and the render at the bottom of the file does not run.
+// realpath + case-fold (the scripts/orchestrate.mjs idiom): a symlinked or differently-cased
+// invocation must still render — a closeout that silently wrote no board would be worse than
+// no guard at all.
+const isMain = (() => {
+  if (!process.argv[1]) return false;
+  const self = fileURLToPath(import.meta.url).toLowerCase();
+  try { return fs.realpathSync(process.argv[1]).toLowerCase() === self; }
+  catch { return path.resolve(process.argv[1]).toLowerCase() === self; }
+})();
+const ARGS = isMain ? process.argv.slice(2) : [];
+const USAGE = `Usage:\n  node scripts/render-closeout-board.mjs [--project <localPath>] [--stdout]\n  node scripts/render-closeout-board.mjs --help\n\nWrites docs/CLOSEOUT_STATUS_BOARD.md in the target project (Studio Ops without --project).\n--stdout prints the board and writes nothing.`;
+if (isMain && printHelpIfRequested(ARGS, USAGE)) process.exit(0);
+
 // S114 — accept --project <path> to render for a project repo other than studio-ops.
 // Without --project, renders for studio-ops itself (backward-compatible).
-const projectArgIdx = process.argv.indexOf('--project');
-const PROJECT_ROOT = projectArgIdx >= 0 && process.argv[projectArgIdx + 1]
-  ? path.resolve(process.cwd(), process.argv[projectArgIdx + 1])
-  : STUDIO_ROOT;
+let PROJECT_ROOT = STUDIO_ROOT;
+try {
+  // Review S370 #7: `--project=<path>` matched nothing and silently targeted Studio Ops.
+  const equalsForm = ARGS.find((a) => a.startsWith('--project='));
+  if (equalsForm !== undefined && !equalsForm.slice('--project='.length)) throw new CliUsageError('--project requires a value');
+  const projectArg = equalsForm !== undefined ? equalsForm.slice('--project='.length) : readValueArg(ARGS, '--project');
+  if (projectArg) PROJECT_ROOT = path.resolve(process.cwd(), projectArg);
+} catch (error) {
+  console.error(`⛔ ${error.message}\n${USAGE}`);
+  process.exit(error.exitCode ?? 2);
+}
 
 const ROOT = PROJECT_ROOT;                                          // back-compat alias
 const STATUS_PATH = path.join(PROJECT_ROOT, 'context', 'PROJECT_STATUS.json');
@@ -45,6 +76,8 @@ const REGISTRY_PATH = path.join(STUDIO_ROOT, 'portfolio', 'PROJECT_REGISTRY.json
 const GENIUS_CACHE = path.join(PROJECT_ROOT, '.cache', 'genius-list.json');
 const OUT_PATH = path.join(PROJECT_ROOT, 'docs', 'CLOSEOUT_STATUS_BOARD.md');
 
+// Read only by the main-guarded render at the bottom, so an importer's argv cannot act on it.
+// (tier2-render-closeout-board pins this exact expression.)
 const STDOUT_MODE = process.argv.includes('--stdout');
 
 const W = 62;
@@ -315,17 +348,7 @@ function agentMemoryRecentlyTouched() {
 }
 
 function writeBackCoverage() {
-  const TARGETS = [
-    'context/CURRENT_STATE.md',
-    'context/TASK_BOARD.md',
-    'context/LATEST_HANDOFF.md',
-    'logs/WORK_LOG.md',
-    'context/DECISIONS.md',
-    'context/SELF_IMPROVEMENT_LOOP.md',
-    'docs/CREATIVE_DIRECTION_RECORD.md',
-    'context/TRUTH_AUDIT.md',
-    'context/PROJECT_STATUS.json',
-  ];
+  const TARGETS = CLOSEOUT_WRITEBACK_PATHS;
   const s = sh('git status --short');
   const touched = new Set();
   for (const ln of s.out.split('\n')) {
@@ -368,7 +391,8 @@ function validationBadge(status) {
     return clean ? `shard-clean ${shardCount}/${shardCount}` : `shard-partial ${executed || '?'}/${shardCount}`;
   }
   if (/changed/i.test(mode)) return 'changed-fresh';
-  if ((status?.testsDeferred || []).length || status?.testsBudgetExhausted) return 'full-deferred';
+  // S369 — run-tests records deferrals as testsAssertionsDeferred; count both surfaces.
+  if (deferralCount(status) || status?.testsBudgetExhausted) return 'full-deferred';
   if (status?.testsLastRun) return 'full-fresh';
   return 'unknown';
 }
@@ -607,12 +631,15 @@ function render() {
   return header + lines.join('\n') + footer;
 }
 
-const out = render();
-if (STDOUT_MODE) {
-  process.stdout.write(out);
-} else {
-  fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
-  fs.writeFileSync(OUT_PATH, out);
-  const sessionTag = (readJson(STATUS_PATH) || {}).currentSession ?? '?';
-  console.log(`✓ Closeout board → docs/CLOSEOUT_STATUS_BOARD.md  (Session ${sessionTag})`);
+// S371 — only a direct invocation renders. See the main guard at the top of the file.
+if (isMain) {
+  const out = render();
+  if (STDOUT_MODE) {
+    process.stdout.write(out);
+  } else {
+    fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
+    fs.writeFileSync(OUT_PATH, out);
+    const sessionTag = (readJson(STATUS_PATH) || {}).currentSession ?? '?';
+    console.log(`✓ Closeout board → docs/CLOSEOUT_STATUS_BOARD.md  (Session ${sessionTag})`);
+  }
 }

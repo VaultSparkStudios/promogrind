@@ -1,10 +1,12 @@
 <!-- truth-audit-version: 1.1 -->
 # Truth Audit
 
-Last reviewed:2026-10-08 (S133)
-Overall status: green-repo-owned-with-history-and-external-proof-follow-ups
-Next action:complete existing launch proofs, owner workflow adoption and source-backed revenue evidence.
+Last reviewed: 2026-12-12 (S134)
+Overall status: yellow — local checks pass, hosted acceptance pending
+Next action: verify isolated hosted account configuration and exact-candidate promotion. Keep independent beta feedback and lifecycle approvals open.
 Production deploy host: **Cloudflare Pages**. The active workflow verifies stable staging and production at exact owned origins; GitHub Pages is a historical fallback. Rollback is a forward revert through staging.
+
+The local contract is calculator API 1.1. The hosted API observation remains 1.0. The current local site fixes the Profit Boost CTA, and the previous hosted artifact still serves the existing guide. The traffic sample is scoped to the routes observed. Account signups remain unattributed in the historical dataset.
 
 ---
 

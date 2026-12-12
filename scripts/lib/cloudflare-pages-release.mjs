@@ -79,6 +79,21 @@ export function validateStagingReceipt(receipt, { artifactDigest, commit, releas
   return { commit, artifactDigest, domain: staging.domain };
 }
 
+export const STAGING_ACCOUNT_CHECKS = Object.freeze([
+  'sign-in', 'workspace-read', 'workspace-save', 'fresh-browser-restore', 'fixture-cleanup', 'sign-out', 'production-backend-blocked',
+]);
+
+export function validateStagingAccountReceipt(receipt, { releaseBinding, deployedAt, backend, now = Date.now() }) {
+  const verified = Date.parse(receipt?.verifiedAt ?? '');
+  if (!backend || receipt?.site !== `https://${resolveReleaseTarget('staging').domain}` || receipt.stagedBackend !== backend
+    || !['commit', 'contentDigest', 'indexSha256'].every((key) => receipt[key] === releaseBinding[key])
+    || !(verified >= Date.parse(deployedAt) && verified <= now)
+    || !Array.isArray(receipt.checks) || !STAGING_ACCOUNT_CHECKS.every((check) => receipt.checks.includes(check))) {
+    throw new Error('Production promotion requires the matching isolated staging browser receipt.');
+  }
+  return { verifiedAt: receipt.verifiedAt, site: receipt.site, stagedBackend: backend, checks: STAGING_ACCOUNT_CHECKS };
+}
+
 export function prepareCloudflareArtifact(root) {
   const required = ["index.html", "_redirects", "_health"];
   const missing = required.filter((name) => !fs.existsSync(path.join(root, name)));

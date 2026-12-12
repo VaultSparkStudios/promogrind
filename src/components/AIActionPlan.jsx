@@ -1,6 +1,6 @@
 import React from "react";
 import { supabase } from "../auth.js";
-import { invokeProjectFunction, readJsonCache, writeJsonCache } from "../ai/gateway.js";
+import { invokeProjectFunction } from "../ai/gateway.js";
 import { AppDataCtx, useToast } from "../contexts.jsx";
 import { FeatureUnavailableCard } from "../ui.jsx";
 import { K, font, fontD } from "../lib/shared.js";
@@ -9,6 +9,8 @@ import { normalizeFeatureTier, useFeatureFlag } from "../lib/featureFlags.js";
 import { appendWorkflow } from "../workflows/store.js";
 import { buildActionPlanContext, buildVerificationFirstPlan, canInvokeActionPlanModel, validateGroundedActionPlan } from "../ai/actionPlanContext.js";
 import { createEntityId } from "../lib/entityId.js";
+
+let lastPlan;
 
 function readLocalValue(key) {
   try { return localStorage.getItem(key); } catch { return null; }
@@ -19,29 +21,27 @@ function readLocalJson(key, fallback = null) {
 }
 
 export function AIActionPlan({ proStatus }) {
+  const { user } = React.useContext(AppDataCtx) || {};
+  return <AccountActionPlan key={user?.id ?? 'guest'} accountId={user?.id} proStatus={proStatus} />;
+}
+
+function AccountActionPlan({ accountId, proStatus }) {
   const { appData, syncAppData } = React.useContext(AppDataCtx) || {};
   const toast = useToast();
   const { enabled: actionPlanEnabled } = useFeatureFlag("aiActionPlan", {
     tier: normalizeFeatureTier(proStatus?.plan),
   });
   const isActive = proStatus?.status === 'active' || proStatus?.status === 'trial';
-  const [plan, setPlan] = React.useState(null);
+  const [saved, setSaved] = React.useState(() => lastPlan?.accountId === accountId ? lastPlan : null);
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState(null);
   const [includeProfile, setIncludeProfile] = React.useState(false);
-  const [lastGenDate, setLastGenDate] = React.useState(() => { try { return localStorage.getItem('pg_action_plan_date'); } catch { return null; } });
-
+  const isMounted = React.useRef(false);
   React.useEffect(() => {
-    const today = new Date().toISOString().split('T')[0];
-    if (lastGenDate === today) {
-      const cached = readJsonCache("pg_action_plan_cache");
-      if (cached?.contextVersion === 1 && ["model", "rule_engine"].includes(cached?.analysisSource)) setPlan(cached);
-      else {
-        setLastGenDate(null);
-        try { localStorage.removeItem("pg_action_plan_date"); } catch {}
-      }
-    }
-  }, []);
+    isMounted.current = true;
+    if (lastPlan?.accountId !== accountId) lastPlan = undefined;
+    return () => { isMounted.current = false; };
+  }, [accountId]);
 
   const previewContext = React.useMemo(() => buildActionPlanContext({
     observations: readLocalJson("pg_promo_observations_v1", {}),
@@ -49,6 +49,12 @@ export function AIActionPlan({ proStatus }) {
     includeProfile,
     bankroll: includeProfile ? readLocalValue("pg_bankroll") : null,
   }), [appData, includeProfile]);
+  const evidence = new Map(previewContext.observations.map((observation) => [observation.evidenceRef, observation]));
+  const today = new Date().toISOString().split('T')[0];
+  const savedPlan = saved?.date === today ? saved.data : null;
+  const stale = savedPlan?.analysisSource === 'model'
+    && savedPlan.actions.some((action) => action.evidenceRefs.some((ref) => !evidence.has(ref)));
+  const plan = stale ? null : savedPlan;
 
   const generate = async () => {
     setLoading(true); setError(null);
@@ -64,17 +70,18 @@ export function AIActionPlan({ proStatus }) {
         data = buildVerificationFirstPlan(context);
       } else {
         const { data: { session } } = await supabase.auth.getSession();
-        if (!session) throw new Error('Not authenticated');
+        if (!accountId || session?.user?.id !== accountId) throw new Error('Sign in again to rank this evidence.');
         const response = await invokeProjectFunction(supabase, "ai-action-plan", { session, body: context });
         data = validateGroundedActionPlan(response, context);
       }
-      setPlan(data);
-      const today = new Date().toISOString().split('T')[0];
-      try { localStorage.setItem('pg_action_plan_date', today); } catch {}
-      writeJsonCache("pg_action_plan_cache", data);
-      setLastGenDate(today);
-    } catch (e) { setError(e.message || 'Failed to generate plan'); }
-    finally { setLoading(false); }
+      if (isMounted.current) {
+        const next = { accountId, date: new Date().toISOString().split('T')[0], data };
+        lastPlan = next;
+        setSaved(next);
+        setIncludeProfile(false);
+      }
+    } catch (e) { if (isMounted.current) setError(e.message || 'Failed to generate plan'); }
+    finally { if (isMounted.current) setLoading(false); }
   };
 
   const queueAction = (action, index) => {
@@ -117,8 +124,7 @@ export function AIActionPlan({ proStatus }) {
     </div></div>
   );
 
-  const today = new Date().toISOString().split('T')[0];
-  const alreadyToday = lastGenDate === today;
+  const alreadyToday = Boolean(plan);
   const modelGeneratedToday = alreadyToday && plan?.analysisSource === "model";
 
   return (
@@ -130,6 +136,7 @@ export function AIActionPlan({ proStatus }) {
       {!plan&&!loading&&(
         <div>
           <div style={{fontSize:14,color:K.mt,marginBottom:12,lineHeight:1.7}}>
+            {stale && <p role="status">The previous plan’s evidence changed. Review the current observations before acting.</p>}
             {previewContext.observations.length
               ? `${previewContext.observations.length} current observation${previewContext.observations.length === 1 ? " is" : "s are"} eligible for evidence-bound ranking. Every action will still require a terms recheck.`
               : "No current Seen observation exists. PromoGrind will build a local verification-first plan and will not call an AI provider."}
@@ -184,7 +191,10 @@ export function AIActionPlan({ proStatus }) {
                         Tags: {action.opsTags.join(" · ")}
                       </div>
                     )}
-                    {Array.isArray(action.evidenceRefs) && action.evidenceRefs.length > 0 && <div style={{fontSize:12,color:K.mt,marginTop:4}}>Evidence ref: {action.evidenceRefs[0]}</div>}
+                    {action.evidenceRefs?.map((ref) => {
+                      const observation = evidence.get(ref);
+                      return observation && <div key={ref} style={{fontSize:12,color:K.mt,marginTop:4}}>Your sportsbook observation · {observation.promoLabel} · <time dateTime={observation.observedAt}>{observation.observedAt.slice(0, 10)} UTC</time></div>;
+                    })}
                     {action.nextStep && <div style={{ fontSize: 12, color: K.ac, marginTop: 4 }}>Next: {action.nextStep}</div>}
                     <button
                       onClick={() => queueAction(action, i)}

@@ -29,6 +29,7 @@ import { MODELS, callClaude, withLongCache, priceForModel } from './lib/model-ro
 import { getSecret } from './lib/secrets.mjs';
 import { archiveBeforeMutate } from './lib/archive-then-compact.mjs';
 import { handoffDigest } from './lib/handoff-digest.mjs';
+import { trimHandoffText } from './lib/handoff-trim.mjs';
 
 const ROOT = process.cwd();
 const HANDOFF = path.join(ROOT, 'context', 'LATEST_HANDOFF.md');
@@ -47,20 +48,19 @@ if (trim) {
   const raw = readText(HANDOFF);
   if (!raw) { console.error('No LATEST_HANDOFF.md found.'); process.exit(1); }
 
-  // Split on "## Where We Left Off" session boundaries (robust to \r\n + \n)
-  const normalized = raw.replace(/\r\n/g, '\n');
-  const sections = normalized.split(/\n(?=## Where We Left Off)/);
-  const header   = sections[0].trimStart().startsWith('## Where We Left Off') ? '' : sections.shift();
-  const sessions = sections; // each starts with "## Where We Left Off ..."
-
+  // Split on "## Where We Left Off" session boundaries (robust to \r\n + \n).
+  // S366 [audit #1] — split + rejoin live in lib/handoff-trim.mjs so the boundary
+  // newline the split consumes is restored (the old join('') fused the header onto
+  // the first kept session and aborted S365's closeout at Step 3q).
   const KEEP = 2;
-  if (sessions.length <= KEEP) {
-    console.log(`= LATEST_HANDOFF.md already has ${sessions.length} session(s) — no trim needed.`);
+  const result = trimHandoffText(raw, KEEP);
+  if (!result.trimmed) {
+    console.log(`= LATEST_HANDOFF.md already has ${result.kept.length} session(s) — no trim needed.`);
     process.exit(0);
   }
 
-  const toKeep    = sessions.slice(0, KEEP);
-  const toArchive = sessions.slice(KEEP);
+  const toKeep    = result.kept;
+  const toArchive = result.archived;
 
   console.log(`✂ Trimming LATEST_HANDOFF.md: keeping ${KEEP} sessions, archiving ${toArchive.length}`);
   toArchive.forEach(s => {
@@ -77,9 +77,9 @@ if (trim) {
     });
     // Append archived sessions to HANDOFF_ARCHIVE.md
     const archiveHeader = `\n\n---\n<!-- archived: ${new Date().toISOString().slice(0, 10)} -->\n\n`;
-    fs.appendFileSync(ARCHIVE, archiveHeader + toArchive.join(''));
+    fs.appendFileSync(ARCHIVE, archiveHeader + result.archiveText);
     // Rewrite LATEST_HANDOFF with just the keeper sections
-    fs.writeFileSync(HANDOFF, header + toKeep.join(''));
+    fs.writeFileSync(HANDOFF, result.text);
     console.log(`✓ LATEST_HANDOFF.md trimmed (${toKeep.length} sessions kept)`);
     console.log(`✓ ${toArchive.length} session(s) appended to context/HANDOFF_ARCHIVE.md`);
   } else {

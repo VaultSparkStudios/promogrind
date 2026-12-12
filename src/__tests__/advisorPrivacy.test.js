@@ -44,10 +44,44 @@ describe("advisor privacy envelope", () => {
     expect(envelope.receipt.profileFields).toEqual(["bankroll", "books"]);
   });
 
+  it("uses only valid consented values and preserves an explicit zero", () => {
+    const appData = { bankroll: "500 estimated", done: { "<private>": true, "555 123 4567": true, "Member A123456": true } };
+    const invalid = buildAdvisorPrivacyEnvelope({ includeProfile: true, appData });
+    expect(invalid.body.userContext).toBeUndefined();
+    expect(invalid.body.personalizationConsent).toBe(false);
+    expect(invalid.receipt.profileFields).toEqual([]);
+    const zero = buildChatPrivacyEnvelope({ includeProfile: true, appData: { ...appData, bankroll: "0" } });
+    expect(zero.body.userContext).toEqual({ bankroll: 0 });
+    expect(zero.receipt.profileFields).toEqual(["bankroll"]);
+    const invalidConsent = buildChatPrivacyEnvelope({ includeProfile: "false", appData: { bankroll: "100", done: { FanDuel: true } } });
+    expect(invalidConsent.body.userContext).toBeUndefined();
+    expect(invalidConsent.body.personalizationConsent).toBe(false);
+  });
+
   it("renders personalization as an unchecked explicit opt-in", () => {
     const source = fs.readFileSync(path.resolve("src/components/PromoAdvisorPanel.jsx"), "utf8");
     expect(source).toContain("const [personalize, setPersonalize] = useState(false)");
     expect(source).toContain("only those named fields leave this browser");
+  });
+
+  it("keeps an exact repeat inside one session with bounded retention", async () => {
+    const { buildCacheKey, createSessionPromptCache } = await import("../ai/gateway.js");
+    const body = buildAdvisorPrivacyEnvelope({ promoText: "50% profit boost with a $25 maximum stake" }).body;
+    const key = buildCacheKey("advisor-v4", body);
+    const session = createSessionPromptCache({ maxAgeMs: 600000, maxEntries: 1 });
+    const separateSession = createSessionPromptCache({ maxAgeMs: 600000 });
+    const accepted = { verdict: "Review hedge price", evidenceGrade: "partial" };
+
+    session.write(key, accepted);
+    expect(session.read(buildCacheKey("advisor-v4", { ...body }))).toEqual(accepted);
+    expect(separateSession.read(key)).toBeNull();
+    expect(session.read(buildCacheKey("advisor-v4", { ...body, personalizationConsent: true }))).toBeNull();
+
+    session.write("different offer", accepted);
+    expect(session.read(key)).toBeNull();
+    const expired = createSessionPromptCache({ maxAgeMs: 0 });
+    expired.write(key, accepted);
+    expect(expired.read(key)).toBeNull();
   });
 
   it("sanitizes chat message and history while keeping profile local by default", () => {

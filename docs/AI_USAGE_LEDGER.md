@@ -1,9 +1,9 @@
 <!-- generated-by: scripts/render-ai-usage-ledger.mjs -->
-<!-- generated-at: 2026-10-08T03:12:49.601Z -->
+<!-- generated-at: 2026-12-12T04:07:53.090Z -->
 
 # AI Usage Ledger
 
-Source: Supabase vault_events since 2026-09-24T03:12:48.786Z
+Source: Supabase vault_events since 2026-11-28T04:07:52.279Z
 
 - Window: 14 days
 - Total AI feature events: 0

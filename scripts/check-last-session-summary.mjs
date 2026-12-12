@@ -16,7 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { latestSilSession as latestLedgerSession, parseSilSessions } from './lib/sil-ledger.mjs';
-import { writeProjectStatus } from './lib/write-project-status.mjs';
+import { mutateStatusWhenNeeded } from './lib/status-transaction.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const JSON_OUT = process.argv.includes('--json');
@@ -94,27 +94,34 @@ export function deriveSummaryFromSil(silText = '') {
 // names the expected (latest-completed) session; otherwise (S264) fall back to a
 // summary DERIVED from the latest SIL ledger entry — never fabricated, always
 // sourced from the append-only session record.
-export function fix(root = ROOT) {
-  const statusPath = path.join(root, 'context', 'PROJECT_STATUS.json');
-  const status = readJson(statusPath, {});
-  const silText = readText(path.join(root, 'context', 'SELF_IMPROVEMENT_LOOP.md'));
+// S404 — the heal itself, pure: fix() writes its result and the closeout fail-fast
+// simulates it, so the early gate judges the summary Step 3p2 would actually leave.
+export function healLastSessionSummary(status, silText = '') {
   const verdict = evaluateLastSessionSummary({ status, silText });
   if (verdict.ok) return { ...verdict, healed: false };
   const focusSession = extractSessionId(status.currentFocus);
-  let healedFrom = null;
   if (focusSession && focusSession === verdict.expected) {
     status.lastSessionSummary = String(status.currentFocus);
-    healedFrom = 'currentFocus';
-  } else {
-    const derived = deriveSummaryFromSil(silText);
-    if (!derived) {
-      return { ...verdict, healed: false, healable: false,
-        reason: `${verdict.reason}; currentFocus names S${focusSession ?? '?'} (not S${verdict.expected}) and SIL entry unparsable — cannot auto-heal` };
-    }
-    status.lastSessionSummary = derived;
-    healedFrom = 'sil-ledger';
+    return { ...verdict, healed: true, healedFrom: 'currentFocus' };
   }
-  writeProjectStatus(root, status, { touchLastUpdated: false });
+  const derived = deriveSummaryFromSil(silText);
+  if (!derived) {
+    return { ...verdict, healed: false, healable: false,
+      reason: `${verdict.reason}; currentFocus names S${focusSession ?? '?'} (not S${verdict.expected}) and SIL entry unparsable — cannot auto-heal` };
+  }
+  status.lastSessionSummary = derived;
+  return { ...verdict, healed: true, healedFrom: 'sil-ledger' };
+}
+
+export function fix(root = ROOT) {
+  const silText = readText(path.join(root, 'context', 'SELF_IMPROVEMENT_LOOP.md'));
+  const { heal } = mutateStatusWhenNeeded(root, status => {
+    const heal = healLastSessionSummary(status, silText);
+    return { heal, write: heal.healed };
+  });
+  if (!heal.healed) return heal;
+  const healedFrom = heal.healedFrom;
+  const status = readJson(path.join(root, 'context', 'PROJECT_STATUS.json'), {});
   const after = evaluateLastSessionSummary({ status, silText });
   return { ...after, healed: true, reason: `healed from ${healedFrom} → S${after.actual}` };
 }

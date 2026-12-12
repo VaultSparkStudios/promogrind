@@ -5,6 +5,13 @@ import { captureException, initAnalytics } from "./analytics.js";
 
 const App = React.lazy(() => import("./App.jsx"));
 
+// Start the core calculator module while its shared shell is loading.
+if (/^\/tools\/profit-boost\/?$/.test(location.pathname)) {
+  import("./calculators/ProfitBoost.jsx").catch(() => {});
+} else if (/^\/tools\/bonus-bet\/?$/.test(location.pathname)) {
+  import("./calculators/BonusBet.jsx").catch(() => {});
+}
+
 class BootErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
@@ -50,6 +57,8 @@ function scheduleBackgroundWork(callback) {
 
 scheduleBackgroundWork(() => {
   import("./sw-register.js").then(({ registerSW }) => registerSW()).catch(() => {});
+  import("./ai/gateway.js").then(({ clearRetiredPromptCaches }) => clearRetiredPromptCaches()).catch(() => {});
+  import("./lib/trustReceipts.js").then(({ clearRetiredReceiptDedupeKeys }) => clearRetiredReceiptDedupeKeys()).catch(() => {});
   initAnalytics();
 });
 

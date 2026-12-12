@@ -29,39 +29,6 @@
   <url><loc>https://promogrind.bet/sports-betting-tools/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://promogrind.bet/arbitrage-betting/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 
-  <!-- Convert — highest-traffic calculators -->
-  <url><loc>https://promogrind.bet/bonus-bet</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://promogrind.bet/profit-boost</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://promogrind.bet/first-bet</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://promogrind.bet/deposit-match</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://promogrind.bet/insurance</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-
-  <!-- Calculate -->
-  <url><loc>https://promogrind.bet/no-vig</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://promogrind.bet/no-vig-3way</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://promogrind.bet/ev</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://promogrind.bet/kelly</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://promogrind.bet/arb-2way</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://promogrind.bet/arb-3way</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://promogrind.bet/parlay-hedge</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://promogrind.bet/middle</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://promogrind.bet/odds-convert</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://promogrind.bet/line-shop</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://promogrind.bet/rollover</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://promogrind.bet/teaser</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://promogrind.bet/round-robin</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://promogrind.bet/parlay-builder</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://promogrind.bet/sgp-estimator</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://promogrind.bet/hold-calc</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://promogrind.bet/bet-sizer</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://promogrind.bet/income-estimator</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://promogrind.bet/deposit-optimizer</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://promogrind.bet/hedge-validator</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://promogrind.bet/promo-guarantee</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://promogrind.bet/gut-check</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-
-  <url><loc>https://promogrind.bet/promo-stacking</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-
   <!-- Track -->
   <url><loc>https://promogrind.bet/sportsbooks</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://promogrind.bet/bet-tracker</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -78,7 +45,6 @@
   <url><loc>https://promogrind.bet/promo-board</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://promogrind.bet/glossary</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://promogrind.bet/refer-earn</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://promogrind.bet/upgrade</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://promogrind.bet/team-accounts</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://promogrind.bet/vs-competitors</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://promogrind.bet/promo-arb-finder</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
@@ -186,4 +152,38 @@
   <url><loc>https://promogrind.bet/creator-program/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 
   <url><loc>https://promogrind.bet/stats</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://promogrind.bet/tools</loc></url>
+  <url><loc>https://promogrind.bet/workspace</loc></url>
+  <url><loc>https://promogrind.bet/learn</loc></url>
+  <url><loc>https://promogrind.bet/help</loc></url>
+  <url><loc>https://promogrind.bet/methodology</loc></url>
+  <url><loc>https://promogrind.bet/tools/bonus-bet</loc></url>
+  <url><loc>https://promogrind.bet/tools/profit-boost</loc></url>
+  <url><loc>https://promogrind.bet/tools/first-bet</loc></url>
+  <url><loc>https://promogrind.bet/tools/deposit-match</loc></url>
+  <url><loc>https://promogrind.bet/tools/insurance</loc></url>
+  <url><loc>https://promogrind.bet/tools/no-vig</loc></url>
+  <url><loc>https://promogrind.bet/tools/no-vig-3way</loc></url>
+  <url><loc>https://promogrind.bet/tools/ev</loc></url>
+  <url><loc>https://promogrind.bet/tools/kelly</loc></url>
+  <url><loc>https://promogrind.bet/tools/arb-2way</loc></url>
+  <url><loc>https://promogrind.bet/tools/arb-3way</loc></url>
+  <url><loc>https://promogrind.bet/tools/parlay-hedge</loc></url>
+  <url><loc>https://promogrind.bet/tools/middle</loc></url>
+  <url><loc>https://promogrind.bet/tools/odds-convert</loc></url>
+  <url><loc>https://promogrind.bet/tools/line-shop</loc></url>
+  <url><loc>https://promogrind.bet/tools/rollover</loc></url>
+  <url><loc>https://promogrind.bet/tools/teaser</loc></url>
+  <url><loc>https://promogrind.bet/tools/round-robin</loc></url>
+  <url><loc>https://promogrind.bet/tools/parlay-builder</loc></url>
+  <url><loc>https://promogrind.bet/tools/sgp-estimator</loc></url>
+  <url><loc>https://promogrind.bet/tools/hold-calc</loc></url>
+  <url><loc>https://promogrind.bet/tools/bet-sizer</loc></url>
+  <url><loc>https://promogrind.bet/tools/income-estimator</loc></url>
+  <url><loc>https://promogrind.bet/tools/deposit-optimizer</loc></url>
+  <url><loc>https://promogrind.bet/tools/hedge-validator</loc></url>
+  <url><loc>https://promogrind.bet/tools/promo-guarantee</loc></url>
+  <url><loc>https://promogrind.bet/tools/gut-check</loc></url>
+  <url><loc>https://promogrind.bet/tools/promo-stacking</loc></url>
+  <url><loc>https://promogrind.bet/tools/taxes-estimator</loc></url>
 </urlset>

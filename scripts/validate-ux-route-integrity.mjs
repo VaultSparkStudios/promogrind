@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { appRoutePath, isPublicTool, PUBLIC_TOOLS, ROUTE_ALIASES } from "../src/app/appRoutes.js";
 
 const root = process.cwd();
 const publicDir = path.join(root, "public");
@@ -22,7 +23,6 @@ const requiredAppSlugs = [
   "bet-tracker",
   "ledger",
   "pricing",
-  "upgrade",
 ];
 
 const requiredPublicPages = [
@@ -75,6 +75,7 @@ function isInternalPageRoute(href) {
 }
 
 const errors = [];
+const toolPaths = new Set(["tools", "workspace", "account", "learn", "help", "methodology", ...ROUTE_ALIASES.keys(), ...PUBLIC_TOOLS.map(({ slug }) => routeSlug(appRoutePath(slug)))]);
 
 for (const slug of requiredAppSlugs) {
   if (!appSlugs.has(slug)) errors.push(`app route metadata missing required slug: ${slug}`);
@@ -96,9 +97,16 @@ for (const file of htmlFiles) {
   for (const href of hrefs) {
     if (!isInternalPageRoute(href)) continue;
     const slug = routeSlug(href);
-    if (!publicPathExists(href) && !appSlugs.has(slug)) {
+    if (!publicPathExists(href) && !appSlugs.has(slug) && !toolPaths.has(slug)) {
       errors.push(`${rel}: internal href does not resolve to a public page or app route: ${href}`);
     }
+  }
+}
+
+for (const [page, slug] of [["profit-boost", "profit-boost"], ["profit-boost-es", "profit-boost"], ["bonus-bet", "bonus-bet"], ["no-vig", "no-vig"], ["ev-calculator", "ev"], ["kelly-criterion", "kelly"], ["parlay-calculator", "parlay-builder"]]) {
+  const html = fs.readFileSync(path.join(publicDir, page, "index.html"), "utf8");
+  if (!isPublicTool(slug) || !html.includes(`href="${appRoutePath(slug)}"`)) {
+    errors.push(`${page}: missing executable calculator link for ${slug}`);
   }
 }
 

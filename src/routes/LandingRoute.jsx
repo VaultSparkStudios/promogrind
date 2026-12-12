@@ -1,95 +1,64 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { K, font, fontD } from "../lib/shared.js";
-import { APP_DASHBOARD_PATH, getAbsoluteAppUrl, getProjectAuthHref } from "../launchState.js";
-import { trackEvent } from "../analytics.js";
+import { getProjectAuthHref } from "../launchState.js";
+import { appRoutePath, PUBLIC_TOOLS } from "../app/appRoutes.js";
+import { campaignLabel, isReferralAccountId, trackEvent } from "../analytics.js";
 import { useViewport } from "../app/responsive.js";
 import { AppFooter } from "../app/AppChrome.jsx";
 import PublicStats from '../components/PublicStats.jsx';
 
 const CALCULATOR_PRESETS = {
-  "bonus-bet": { name: "Bonus Bet Converter", slug: "bonus-bet", desc: "Convert bonus bets into modeled cash with the exact hedge amount." },
-  "profit-boost": { name: "Profit Boost Calculator", slug: "profit-boost", desc: "Find the boosted edge and lock in the right hedge before the line moves." },
-  "first-bet": { name: "First Bet Safety Net", slug: "first-bet", desc: "Turn insured first-bet offers into a controlled, high-clarity playbook." },
-  "arb": { name: "Arbitrage Calculator", slug: "arb-2way", desc: "Size both sides cleanly when books drift apart and a risk-reduced window opens." },
-  "kelly": { name: "Kelly Criterion Sizer", slug: "kelly", desc: "Know exactly how much of bankroll to allocate when you actually have an edge." },
-  "ev": { name: "+EV Calculator", slug: "ev", desc: "Compare your price to fair probability and see whether the bet is worth taking." },
+  "bonus-bet": { name: "Bonus Bet Converter", slug: "bonus-bet", desc: "Model the cash outcomes of converting a bonus bet." },
+  "profit-boost": { name: "Profit Boost Calculator", slug: "profit-boost", desc: "Check how a boost cap and both prices change the modeled result." },
+  "first-bet": { name: "First Bet Safety Net", slug: "first-bet", desc: "Compare the win and refund outcomes of a first-bet offer." },
+  "arb": { name: "Arbitrage Calculator", slug: "arb-2way", desc: "Compare both outcomes at the prices and stakes you enter." },
+  "kelly": { name: "Kelly Criterion Sizer", slug: "kelly", desc: "Model stake size using your estimated probability and bankroll." },
+  "ev": { name: "+EV Calculator", slug: "ev", desc: "Compare the offered price against your estimate of a fair price." },
 };
 
-const VALUE_PILLS = [
-  "16+ free calculators",
-  "Track real P/L",
-  "Works on every device",
-  "Free account for sync",
-];
-
 const FEATURE_ROWS = [
-  { icon: "🧮", title: "Calculator stack", body: "Bonus bets, boosts, arb, EV, Kelly, parlay hedge, no-vig, insurance, rollover, and more." },
-  { icon: "📈", title: "Your results, together", body: "Log outcomes, review your weekly results, and see what worked for you." },
-  { icon: "⚡", title: "Fast first action", body: "Referral pages can drop friends into the exact calculator that matches the promo they just found." },
-  { icon: "🛡", title: "Understand the limits", body: "Review the assumptions, eligibility, and risks alongside each calculation." },
+  { title: "Review the offer", body: "Find the cap, minimum price, expiry, and settlement conditions.", href: '/promo-intake' },
+  { title: "Check both outcomes", body: "Use the cash you can commit and the prices you can actually get.", href: '/tools/profit-boost?demo=1' },
+  { title: "Review what settled", body: "Compare realized cash with the original model in your workspace.", href: '/workspace' },
 ];
-
-const SOCIAL_PROOF = [
-  ["Free", "Core access"],
-  ["29", "Calculators"],
-  ["21+", "Age required"],
-  ["Live", "On promogrind.bet"],
-];
-
-function statCard(value, label) {
-  return (
-    <div
-      key={label}
-      style={{
-        padding: "14px 16px",
-        background: K.s1,
-        border: `1px solid ${K.bd}`,
-        borderRadius: 14,
-      }}
-    >
-      <div style={{ fontFamily: fontD, fontSize: 24, fontWeight: 800, color: K.gn, lineHeight: 1 }}>{value}</div>
-      <div style={{ fontSize: 12, color: K.mt, textTransform: "uppercase", letterSpacing: "1.2px", marginTop: 6 }}>{label}</div>
-    </div>
-  );
-}
 
 export default function LandingRoute({ darkMode, toggleTheme }) {
   const location = useLocation();
   const navigate = useNavigate();
   const viewport = useViewport();
   const searchParams = new URLSearchParams(location.search);
-  const creator = location.pathname.replace(/^\/land\//, "").split("/")[0] || "promo";
+  const referralPage = location.pathname.startsWith("/land/");
+  const creatorValue = referralPage ? location.pathname.split("/")[2] : "";
+  const creator = /^[a-z0-9][a-z0-9-]{0,47}$/i.test(creatorValue || "") ? creatorValue : null;
 
-  const utmSource = searchParams.get("utm_source") || creator;
-  const utmMedium = searchParams.get("utm_medium") || "referral";
-  const utmCampaign = searchParams.get("utm_campaign") || creator;
+  const qualifiedReferral = referralPage || isReferralAccountId(searchParams.get('ref'));
+  const utmSource = campaignLabel(searchParams.get("utm_source"), qualifiedReferral ? "referral" : "direct");
+  const utmMedium = campaignLabel(searchParams.get("utm_medium"), qualifiedReferral ? "referral" : "direct");
+  const utmCampaign = campaignLabel(searchParams.get("utm_campaign"), "direct");
   const calcPreset = searchParams.get("calc") || null;
 
-  const displayName = creator.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-  const preset = calcPreset && CALCULATOR_PRESETS[calcPreset] ? CALCULATOR_PRESETS[calcPreset] : null;
+  const displayName = creator?.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  const preset = Object.hasOwn(CALCULATOR_PRESETS, calcPreset) ? CALCULATOR_PRESETS[calcPreset] : null;
+  const lastMeasurement = useRef(null);
 
   useEffect(() => {
+    if (lastMeasurement.current === location.key) return;
+    lastMeasurement.current = location.key;
     try {
-      localStorage.setItem("pg_ref", creator);
-      localStorage.setItem("pg_utm_source", utmSource);
-      localStorage.setItem("pg_utm_medium", utmMedium);
-      localStorage.setItem("pg_utm_campaign", utmCampaign);
+      if (!localStorage.getItem("pg_utm_source")) localStorage.setItem("pg_utm_source", utmSource);
+      if (!localStorage.getItem("pg_utm_medium")) localStorage.setItem("pg_utm_medium", utmMedium);
+      if (!localStorage.getItem("pg_utm_campaign")) localStorage.setItem("pg_utm_campaign", utmCampaign);
     } catch {}
     trackEvent("landing_page_view", {
-      creator,
       utm_source: utmSource,
       utm_medium: utmMedium,
       utm_campaign: utmCampaign,
-      calc_preset: calcPreset || null,
+      calc_preset: preset?.slug || null,
     });
-  }, [creator, utmSource, utmMedium, utmCampaign, calcPreset]);
+  }, [location.key, utmSource, utmMedium, utmCampaign, preset]);
 
-  const appUrl = getAbsoluteAppUrl("dashboard");
-  const signupUrl = getProjectAuthHref(
-    "signup",
-    `${appUrl}?ref=${encodeURIComponent(creator)}&utm_source=${encodeURIComponent(utmSource)}&utm_medium=${encodeURIComponent(utmMedium)}&utm_campaign=${encodeURIComponent(utmCampaign)}`,
-  );
+  const signupUrl = getProjectAuthHref("signup", new URL('/account', window.location.origin));
 
   const surfacePadding = viewport.isPhone ? "18px 16px 36px" : viewport.isTablet ? "28px 20px 44px" : "40px 28px 60px";
 
@@ -107,7 +76,11 @@ export default function LandingRoute({ darkMode, toggleTheme }) {
       }}
     >
       <div style={{ maxWidth: viewport.contentMaxWidth, margin: "0 auto", padding: surfacePadding }}>
-        <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 12 }}>
+        <nav aria-label="Main navigation" style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap", justifyContent: "flex-end", marginBottom: 12 }}>
+          <a href="/tools" style={{ color: K.tx }}>Tools</a>
+          <a href="/workspace" style={{ color: K.tx }}>Workspace</a>
+          <a href="/learn" style={{ color: K.tx }}>Learn</a>
+          <a href="/?auth=signin" style={{ color: K.tx }}>Sign in</a>
           <button
             type="button"
             onClick={toggleTheme}
@@ -126,7 +99,7 @@ export default function LandingRoute({ darkMode, toggleTheme }) {
           >
             {darkMode ? "☀" : "☾"}
           </button>
-        </div>
+        </nav>
         <div
           style={{
             display: "grid",
@@ -149,45 +122,34 @@ export default function LandingRoute({ darkMode, toggleTheme }) {
           >
             <div style={{ position: "absolute", inset: 0, background: `linear-gradient(135deg, ${K.gn}08, transparent 48%)`, pointerEvents: "none" }} />
             <div style={{ position: "relative" }}>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
-                {VALUE_PILLS.map((pill) => (
-                  <span key={pill} style={{ padding: "5px 10px", borderRadius: 999, background: `${K.s3}90`, border: `1px solid ${K.bd2}`, color: K.dm, fontSize: 12, letterSpacing: "0.6px", textTransform: "uppercase" }}>
-                    {pill}
-                  </span>
-                ))}
-              </div>
               <div style={{ fontFamily: fontD, fontSize: viewport.isPhone ? 20 : 24, fontWeight: 800, color: K.gn, letterSpacing: "-0.6px", marginBottom: 6 }}>
                 PROMOGRIND
               </div>
-              <div style={{ fontSize: 12, color: K.mt, letterSpacing: "1.8px", textTransform: "uppercase", marginBottom: 16 }}>
-                Free sportsbook promo operating system
-              </div>
-
-              <div style={{ marginBottom: 16, padding: "12px 14px", borderRadius: 14, background: `${K.gn}10`, border: `1px solid ${K.gn}30` }}>
+              {displayName && <div style={{ marginBottom: 16, padding: "12px 14px", borderRadius: 14, background: `${K.gn}10`, border: `1px solid ${K.gn}30` }}>
                 <div style={{ fontSize: 12, color: K.mt, marginBottom: 4 }}>Referred by</div>
                 <div style={{ fontSize: 18, fontWeight: 700, color: K.gn }}>{displayName}</div>
                 {preset && <div style={{ fontSize: 12, color: K.dm, marginTop: 6 }}>Recommended entry: <span style={{ color: K.ac, fontWeight: 700 }}>{preset.name}</span></div>}
-              </div>
+              </div>}
 
               <h1 style={{ fontFamily: fontD, fontSize: viewport.isPhone ? 30 : viewport.isTablet ? 40 : 52, lineHeight: 1.02, letterSpacing: "-1.6px", marginBottom: 14, maxWidth: 760 }}>
                 Convert sportsbook promos into clearer, faster profit decisions.
               </h1>
               <p style={{ fontSize: viewport.isPhone ? 14 : 15, lineHeight: 1.75, color: K.dm, maxWidth: 720, marginBottom: 18 }}>
-                {preset ? preset.desc : "PromoGrind gives you the calculator stack, tracking surface, and operator-style dashboard to work through bonus bets, boosts, arbitrage, EV, and bankroll decisions without a bloated subscription wall."} Create a free PromoGrind account if you want sync across devices. No credit card required.
+                {preset ? preset.desc : `Use ${PUBLIC_TOOLS.length} free calculators to check sportsbook offer terms, model both sides of a hedge, and see how the result changes before you commit cash.`} Start as a guest and make a free account when you want to sync your work.
               </p>
 
               <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginBottom: 20 }}>
                 <button
-                  onClick={() => navigate("/dashboard")}
+                  onClick={() => navigate(preset ? appRoutePath(preset.slug) : '/tools')}
                   style={{ padding: "14px 18px", background: K.gn, border: "none", borderRadius: 12, color: K.ink, fontSize: 14, fontWeight: 800, cursor: "pointer", fontFamily: font, minWidth: viewport.isPhone ? "100%" : 210 }}
                 >
-                  Open PromoGrind App →
+                  {preset ? `Open ${preset.name}` : "Find a free calculator"}
                 </button>
                 <button
-                  onClick={() => navigate(`/${preset ? preset.slug : "bonus-bet"}`)}
+                  onClick={() => navigate('/tools/profit-boost?demo=1')}
                   style={{ padding: "14px 18px", background: K.s2, border: `1px solid ${K.bd2}`, borderRadius: 12, color: K.tx, fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: font, minWidth: viewport.isPhone ? "100%" : 220 }}
                 >
-                  {preset ? `Jump to ${preset.name} →` : "Start with Bonus Bet →"}
+                  Try a worked example
                 </button>
                 <a
                   href={signupUrl}
@@ -197,21 +159,17 @@ export default function LandingRoute({ darkMode, toggleTheme }) {
                 </a>
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: viewport.isPhone ? "1fr 1fr" : "repeat(4, minmax(0, 1fr))", gap: 10 }}>
-                {SOCIAL_PROOF.map(([value, label]) => statCard(value, label))}
-              </div>
             </div>
           </section>
 
           <section style={{ display: "grid", gap: 12 }}>
             <div style={{ padding: viewport.isPhone ? "16px" : "18px", borderRadius: 20, background: K.s1, border: `1px solid ${K.bd}`, boxShadow: "0 14px 42px rgba(0,0,0,0.18)" }}>
-              <div style={{ fontSize: 12, color: K.mt, textTransform: "uppercase", letterSpacing: "1.3px", marginBottom: 10 }}>What you get</div>
+              <h2 style={{ fontFamily: fontD, fontSize: 21, margin: "0 0 6px" }}>From offer to outcome</h2>
               <div style={{ display: "grid", gap: 10 }}>
                 {FEATURE_ROWS.map((item) => (
-                  <div key={item.title} style={{ display: "grid", gridTemplateColumns: "28px 1fr", gap: 12, alignItems: "start", padding: "10px 0", borderBottom: `1px solid ${K.bd}` }}>
-                    <div style={{ fontSize: 18, lineHeight: 1.2 }}>{item.icon}</div>
+                  <div key={item.title} style={{ padding: "10px 0", borderBottom: `1px solid ${K.bd}` }}>
                     <div>
-                      <div style={{ fontSize: 14, fontWeight: 800, color: K.tx, marginBottom: 4 }}>{item.title}</div>
+                      <a href={item.href} style={{ fontSize: 14, fontWeight: 800, color: K.tx, marginBottom: 4 }}>{item.title}</a>
                       <div style={{ fontSize: 14, color: K.mt, lineHeight: 1.65 }}>{item.body}</div>
                     </div>
                   </div>
@@ -225,7 +183,7 @@ export default function LandingRoute({ darkMode, toggleTheme }) {
                 {Object.values(CALCULATOR_PRESETS).map(({ name, slug }) => (
                   <button
                     key={slug}
-                    onClick={() => navigate(`/${slug}`)}
+                    onClick={() => navigate(appRoutePath(slug))}
                     style={{ minHeight: 44, padding: "12px 14px", background: `${K.s3}88`, border: `1px solid ${K.bd2}`, borderRadius: 12, color: K.tx, fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: font, textAlign: "left" }}
                   >
                     {name}
@@ -237,10 +195,6 @@ export default function LandingRoute({ darkMode, toggleTheme }) {
         </div>
 
         <PublicStats />
-        <div style={{ fontSize: 12, color: K.dm, textAlign: "center", lineHeight: 1.8, padding: viewport.isPhone ? "0 6px" : 0 }}>
-          <a href={APP_DASHBOARD_PATH} style={{ color: K.gn, textDecoration: "none", fontWeight: 700, minHeight: 44, display: "inline-flex", alignItems: "center" }}>Open the app</a>
-          {" "}— free PromoGrind account unlocks sync across devices. Results are estimates. Verify lines before placing bets. Must be 21+ and in a legal jurisdiction.
-        </div>
       </div>
       <footer aria-label="PromoGrind legal and studio information">
         <AppFooter />

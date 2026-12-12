@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import { supabase } from "../auth.js";
 import { AppDataCtx } from "../contexts.jsx";
-import { buildCacheKey, estimateAiSpendUsd, getBudgetState, hasStreamingGateway, invokeProjectFunction, readDailyUsage, readTimedCache, recordAiSpend, streamProjectFunction, writeDailyUsage, writeTimedCache } from "../ai/gateway.js";
+import { buildCacheKey, createSessionPromptCache, estimateAiSpendUsd, getBudgetState, hasStreamingGateway, invokeProjectFunction, readDailyUsage, recordAiSpend, streamProjectFunction, writeDailyUsage } from "../ai/gateway.js";
 import { getProjectAuthHref } from "../launchState.js";
 import { FeatureUnavailableCard } from "../ui.jsx";
 import { useFeatureFlag } from "../lib/featureFlags.js";
@@ -36,6 +36,8 @@ export const PromoAdvisorPanel = ({ user, proStatus, onClose }) => {
   const [streamingText, setStreamingText] = useState('');
   const [personalize, setPersonalize] = useState(false);
   const abortRef = useRef(null);
+  const analysisCache = useMemo(() => createSessionPromptCache({ maxAgeMs: 10 * 60 * 1000 }), []);
+  useEffect(() => () => abortRef.current?.abort(), []);
   const toast = useToast();
   const privacyPreview = useMemo(() => buildAdvisorPrivacyEnvelope({
     promoText,
@@ -65,6 +67,7 @@ export const PromoAdvisorPanel = ({ user, proStatus, onClose }) => {
     setLoading(true); setError(''); setResult(null); setStreamingText('');
     try {
       const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user?.id !== user.id || controller.signal.aborted) return;
       const privacyEnvelope = buildAdvisorPrivacyEnvelope({
         promoText,
         includeProfile: personalize,
@@ -73,7 +76,7 @@ export const PromoAdvisorPanel = ({ user, proStatus, onClose }) => {
       const { body } = privacyEnvelope;
       const privacyReceipt = privacyEnvelope.receipt;
       const cacheKey = buildCacheKey(`promo-advisor:v${ADVISOR_RECEIPT_CONTRACT_VERSION}`, body);
-      const cached = readTimedCache(cacheKey, 12 * 60 * 60 * 1000, null);
+      const cached = analysisCache.read(cacheKey);
       if (cached) {
         noteCacheHit(cached?.usage?.input_tokens || cached?.usage?.inputTokens || 0);
         setResult({ ...cached, cacheHit: true });
@@ -82,58 +85,45 @@ export const PromoAdvisorPanel = ({ user, proStatus, onClose }) => {
       }
 
       noteCacheMiss();
+      const finish = (data, envelope = data) => {
+        if (controller.signal.aborted) return;
+        const newUses = Number.isFinite(envelope?.remaining) ? DAILY_LIMIT - envelope.remaining : uses + 1;
+        setUses(newUses);
+        writeDailyUsage("pg_advisor_uses", newUses);
+        setResult(data);
+        if (data?.verdict && data?.evidenceGrade) analysisCache.write(cacheKey, data);
+        const isRule = data?.analysisSource === "rule_engine";
+        const verifiedPrivacy = data?.privacyReceipt;
+        const profileIncluded = !isRule && verifiedPrivacy?.profileIncluded === true;
+        const redactionCount = Number.isInteger(verifiedPrivacy?.redactionCount) ? verifiedPrivacy.redactionCount : privacyReceipt.redactionCount;
+        const summary = isRule
+          ? "PromoGrind reviewed the offer with rules and made zero model requests."
+          : `PromoGrind redacted ${redactionCount} sensitive value(s) before analysis. ${profileIncluded ? "The model received the approved profile fields." : "Model request profile fields: none reported."}`;
+        recordAiSpend(estimateAiSpendUsd({ ...envelope, analysisSource: data?.analysisSource }), { feature: "promo-advisor", source: data?.analysisSource || "ai" });
+        recordTrustReceipt({
+          type: "ai",
+          title: "Promo Advisor analyzed an offer",
+          summary,
+          stored: ["daily usage count", "privacy receipt counts"],
+          notStored: ["raw password", "payment data"],
+          undo: "Close Advisor to clear analyses from this session.",
+          dedupeKey: "ai:advisor:analysis",
+          dedupeMs: 12 * 60 * 60 * 1000,
+        });
+        setStreamingText("");
+      };
       if (hasStreamingGateway()) {
         await streamProjectFunction("promo-advisor", {
           session,
           body,
+          retry: false,
           signal: controller.signal,
           onDelta: (evt) => setStreamingText((prev) => prev + (evt.text || "")),
-          onDone: (evt) => {
-            const data = evt.result;
-            const newUses = Number.isFinite(evt.remaining) ? DAILY_LIMIT - evt.remaining : uses + 1;
-            setUses(newUses);
-            writeDailyUsage("pg_advisor_uses", newUses);
-            setResult(data);
-            writeTimedCache(cacheKey, data);
-            recordAiSpend(estimateAiSpendUsd(evt), { feature: "promo-advisor", source: data?.analysisSource || "ai", privacyReceipt });
-            recordTrustReceipt({
-              type: "ai",
-              title: "Promo Advisor analyzed an offer",
-              summary: data?.analysisSource === "rule_engine"
-                ? "PromoGrind resolved this promo with local offer rules instead of spending a model call."
-                : `PromoGrind redacted ${privacyReceipt.redactionCount} sensitive value(s) before analysis and ${privacyReceipt.profileIncluded ? "included the two consented profile fields" : "kept bankroll and active books in this browser"}.`,
-              stored: ["daily usage count", "cached analysis result", "privacy receipt counts (not redacted values)"],
-              notStored: ["raw password", "payment data", ...(!privacyReceipt.profileIncluded ? ["bankroll", "active books"] : [])],
-              undo: "Clear browser data to remove local cached analyses.",
-              dedupeKey: `ai:advisor:${cacheKey}`,
-              dedupeMs: 12 * 60 * 60 * 1000,
-            });
-            setStreamingText("");
-          },
+          onDone: (evt) => finish(evt.result, evt),
         });
       } else {
-        const data = await invokeProjectFunction(supabase, "promo-advisor", {
-          session,
-          body,
-        });
-        const newUses = Number.isFinite(data?.remaining) ? DAILY_LIMIT - data.remaining : uses + 1;
-        setUses(newUses);
-        writeDailyUsage("pg_advisor_uses", newUses);
-        setResult(data);
-        writeTimedCache(cacheKey, data);
-        recordAiSpend(estimateAiSpendUsd(data), { feature: "promo-advisor", source: data?.analysisSource || "ai", privacyReceipt });
-        recordTrustReceipt({
-          type: "ai",
-          title: "Promo Advisor analyzed an offer",
-          summary: data?.analysisSource === "rule_engine"
-            ? "PromoGrind resolved this promo with local offer rules instead of spending a model call."
-            : `PromoGrind redacted ${privacyReceipt.redactionCount} sensitive value(s) before analysis and ${privacyReceipt.profileIncluded ? "included the two consented profile fields" : "kept bankroll and active books in this browser"}.`,
-          stored: ["daily usage count", "cached analysis result", "privacy receipt counts (not redacted values)"],
-          notStored: ["raw password", "payment data", ...(!privacyReceipt.profileIncluded ? ["bankroll", "active books"] : [])],
-          undo: "Clear browser data to remove local cached analyses.",
-          dedupeKey: `ai:advisor:${cacheKey}`,
-          dedupeMs: 12 * 60 * 60 * 1000,
-        });
+        const data = await invokeProjectFunction(supabase, "promo-advisor", { session, body });
+        finish(data);
       }
     } catch(e) {
       if (e?.name !== 'AbortError') {

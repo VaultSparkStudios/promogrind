@@ -11,11 +11,9 @@ global.localStorage = {
 const mocks = vi.hoisted(() => ({
   getSession: vi.fn(),
   rpc: vi.fn().mockResolvedValue({ data: null, error: null }),
-  upsert: vi.fn().mockResolvedValue({ data: null, error: null }),
   maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
   tableSelect: vi.fn().mockResolvedValue({ data: [], error: null }),
   tableMaybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
-  tableUpsert: vi.fn().mockResolvedValue({ data: null, error: null }),
 }));
 
 vi.mock('../auth.js', () => ({
@@ -29,16 +27,13 @@ vi.mock('../auth.js', () => ({
           return { maybeSingle: () => mocks.tableMaybeSingle(table) };
         }),
       })),
-      upsert: (...args) => {
-        if (table === 'promogrind_data') return mocks.upsert(...args);
-        return mocks.tableUpsert(table, ...args);
-      },
     })),
     rpc: mocks.rpc,
   },
 }));
 
-import { loadData, saveData, readSyncDiagnostics } from '../sync.js';
+import { loadData, saveData, readSyncDiagnostics, triggerQueueFlush } from '../sync.js';
+import { buildProfitBoostReceipt, profitBoostReceiptWorkflow } from '../lib/profitBoostReceipt.js';
 
 const NO_SESSION = { data: { session: null } };
 const WITH_SESSION = { data: { session: { user: { id: 'test-user-1' } } } };
@@ -47,12 +42,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
   mocks.getSession.mockResolvedValue(NO_SESSION);
-  mocks.rpc.mockResolvedValue({ data: null, error: null });
-  mocks.upsert.mockResolvedValue({ data: null, error: null });
+  mocks.rpc.mockImplementation(async (name) => ({ data: name === 'save_promogrind_workspace' ? new Date().toISOString() : true, error: null }));
   mocks.maybeSingle.mockResolvedValue({ data: null, error: null });
   mocks.tableSelect.mockResolvedValue({ data: [], error: null });
   mocks.tableMaybeSingle.mockResolvedValue({ data: null, error: null });
-  mocks.tableUpsert.mockResolvedValue({ data: null, error: null });
 });
 describe('loadData', () => {
   it('returns an empty object when localStorage is empty and there is no session', async () => {
@@ -98,15 +91,28 @@ describe('loadData', () => {
     expect(result).toEqual({});
   });
 
-  it('pushes local data to Supabase on first authenticated load (no remote row)', async () => {
+  it('does not attach an unowned device workspace on first authenticated load', async () => {
     mocks.getSession.mockResolvedValue(WITH_SESSION);
     mocks.maybeSingle.mockResolvedValue({ data: null, error: null }); // no remote row
     localStorage.setItem('promo_engine_v3', JSON.stringify({ ledger: [{ id: 5 }] }));
-    await loadData();
-    expect(mocks.upsert).toHaveBeenCalledWith(
-      expect.objectContaining({ user_id: 'test-user-1' }),
-      expect.any(Object),
-    );
+    await expect(loadData()).resolves.toEqual({});
+    expect(mocks.rpc).not.toHaveBeenCalled();
+    await expect(loadData(null)).resolves.toMatchObject({ ledger: [{ id: 5 }] });
+  });
+
+  it('retains a saved receipt when a fresh account snapshot contains more than 250 newer workflows', async () => {
+    const receipt = buildProfitBoostReceipt({ stake: '50', odds: '+200', boostPct: '50', maxExtra: '25', hedgeOdds: '-220' },
+      { settlement: 'unknown' }, new Date('2026-01-01T00:00Z'));
+    const saved = profitBoostReceiptWorkflow(receipt);
+    const recent = Array.from({ length: 260 }, (_, index) => ({ id: `work-${index}`, updatedAt: new Date(1794000000000 + index * 1000).toISOString() }));
+    mocks.getSession.mockResolvedValue(WITH_SESSION);
+    mocks.maybeSingle.mockResolvedValue({ data: { ledger: [], updated_at: '2026-12-11T22:00:00Z', tracker: {
+      _compat: { snapshotVersion: 1 }, workflowInbox: [...recent, saved],
+    } }, error: null });
+    const workspace = await loadData('test-user-1');
+    expect(workspace.workflowInbox).toHaveLength(251);
+    expect(workspace.workflowInbox[0].id).toBe('work-259');
+    expect(workspace.workflowInbox.find(({ id }) => id === saved.id).decisionReceipt).toEqual(receipt);
   });
 
   it('returns remote data when the remote row is newer than local', async () => {
@@ -120,7 +126,7 @@ describe('loadData', () => {
       },
       error: null,
     });
-    localStorage.setItem('promo_engine_v3', JSON.stringify({ ledger: [], _updated: Date.now() - 5_000 }));
+    localStorage.setItem('promo_engine_v3_account:test-user-1', JSON.stringify({ ledger: [], _updated: Date.now() - 5_000 }));
     const result = await loadData();
     expect(result.ledger).toHaveLength(1);
     expect(result.ledger[0].id).toBe(7);
@@ -129,7 +135,7 @@ describe('loadData', () => {
   it('merges newer local entity slices over a newer remote row', async () => {
     mocks.getSession.mockResolvedValue(WITH_SESSION);
     const now = Date.now();
-    localStorage.setItem('promo_engine_v3', JSON.stringify({
+    localStorage.setItem('promo_engine_v3_account:test-user-1', JSON.stringify({
       ledger: [{ id: 1, profit: '5' }],
       workflowInbox: [{ id: 'local-wf', title: 'Local workflow' }],
       _updated: now - 2000,
@@ -160,7 +166,7 @@ describe('loadData', () => {
 
   it('keeps both local and remote ledger entries when devices append independently', async () => {
     mocks.getSession.mockResolvedValue(WITH_SESSION);
-    localStorage.setItem('promo_engine_v3', JSON.stringify({
+    localStorage.setItem('promo_engine_v3_account:test-user-1', JSON.stringify({
       ledger: [
         { id: 'local-ledger', book: 'DraftKings', profit: '12.50', date: '2026-04-16' },
       ],
@@ -188,7 +194,7 @@ describe('loadData', () => {
   it('does not resurrect a remotely stale ledger row after an offline deletion', async () => {
     mocks.getSession.mockResolvedValue(WITH_SESSION);
     const deletedAt = Date.now();
-    localStorage.setItem('promo_engine_v3', JSON.stringify({
+    localStorage.setItem('promo_engine_v3_account:test-user-1', JSON.stringify({
       ledger: [],
       _tombstones: { ledger: { 'ledger-gone': deletedAt } },
       _updated: deletedAt,
@@ -210,7 +216,7 @@ describe('loadData', () => {
   it('allows an explicit edit newer than a tombstone to restore the same entity id', async () => {
     mocks.getSession.mockResolvedValue(WITH_SESSION);
     const deletedAt = Date.now();
-    localStorage.setItem('promo_engine_v3', JSON.stringify({
+    localStorage.setItem('promo_engine_v3_account:test-user-1', JSON.stringify({
       ledger: [],
       _tombstones: { ledger: { 'ledger-restored': deletedAt } },
       _updated: deletedAt,
@@ -231,7 +237,7 @@ describe('loadData', () => {
   it('applies tombstones independently across workflow and journal domains', async () => {
     mocks.getSession.mockResolvedValue(WITH_SESSION);
     const deletedAt = Date.now();
-    localStorage.setItem('promo_engine_v3', JSON.stringify({
+    localStorage.setItem('promo_engine_v3_account:test-user-1', JSON.stringify({
       workflowInbox: [],
       journal: [],
       _tombstones: {
@@ -259,7 +265,7 @@ describe('loadData', () => {
 
   it('ignores malformed tombstone clocks instead of suppressing valid remote evidence', async () => {
     mocks.getSession.mockResolvedValue(WITH_SESSION);
-    localStorage.setItem('promo_engine_v3', JSON.stringify({
+    localStorage.setItem('promo_engine_v3_account:test-user-1', JSON.stringify({
       ledger: [],
       _tombstones: { ledger: { 'ledger-valid': 'not-a-clock' } },
       _updated: Date.now() - 1000,
@@ -279,7 +285,7 @@ describe('loadData', () => {
 
   it('prefers the newer workflow row while preserving other workflows from both devices', async () => {
     mocks.getSession.mockResolvedValue(WITH_SESSION);
-    localStorage.setItem('promo_engine_v3', JSON.stringify({
+    localStorage.setItem('promo_engine_v3_account:test-user-1', JSON.stringify({
       workflowInbox: [
         {
           id: 'wf-shared',
@@ -336,7 +342,7 @@ describe('loadData', () => {
 
   it('unions workflow history rows from both local and remote stores', async () => {
     mocks.getSession.mockResolvedValue(WITH_SESSION);
-    localStorage.setItem('promo_engine_v3', JSON.stringify({
+    localStorage.setItem('promo_engine_v3_account:test-user-1', JSON.stringify({
       workflowHistory: [
         {
           eventKey: 'wf-local:queued:2026-04-16T12:00:00.000Z',
@@ -388,7 +394,7 @@ describe('loadData', () => {
 
   it('merges promo value history per promo key instead of replacing the whole tracker slice', async () => {
     mocks.getSession.mockResolvedValue(WITH_SESSION);
-    localStorage.setItem('promo_engine_v3', JSON.stringify({
+    localStorage.setItem('promo_engine_v3_account:test-user-1', JSON.stringify({
       promoValueHistory: {
         'DraftKings-Bonus Bet': [
           { date: '2026-04-15', value: 22 },
@@ -430,7 +436,7 @@ describe('loadData', () => {
 
   it('keeps both local and remote journal entries when devices add notes independently', async () => {
     mocks.getSession.mockResolvedValue(WITH_SESSION);
-    localStorage.setItem('promo_engine_v3', JSON.stringify({
+    localStorage.setItem('promo_engine_v3_account:test-user-1', JSON.stringify({
       journal: [
         { id: 'journal-local', book: 'DraftKings', type: 'Bonus Bet', profit: '12', date: '2026-04-16' },
       ],
@@ -460,7 +466,7 @@ describe('loadData', () => {
 
   it('preserves newer local odds-compare edits while keeping remote rows from other devices', async () => {
     mocks.getSession.mockResolvedValue(WITH_SESSION);
-    localStorage.setItem('promo_engine_v3', JSON.stringify({
+    localStorage.setItem('promo_engine_v3_account:test-user-1', JSON.stringify({
       oddsCompare: [
         {
           id: 'shared-row',
@@ -607,16 +613,20 @@ describe('loadData', () => {
     expect(result.customFlag).toBe('entity-tracker');
   });
 
-  it('flushes queued writes before reading remote state', async () => {
+  it('replays only the current account’s queued writes', async () => {
     mocks.getSession.mockResolvedValue(WITH_SESSION);
+    const other = { userId: 'other-user', data: { ledger: [{ id: 10 }] }, queuedAt: Date.now() };
+    const legacy = { data: { ledger: [{ id: 11 }] }, queuedAt: Date.now() };
     localStorage.setItem('pg_sync_queue', JSON.stringify([
-      { data: { ledger: [{ id: 9 }], _updated: Date.now() }, queuedAt: Date.now() },
+      other, legacy, { userId: 'test-user-1', data: { ledger: [{ id: 9 }], _updated: Date.now() }, queuedAt: Date.now() },
     ]));
     mocks.maybeSingle.mockResolvedValue({ data: null, error: null });
 
-    await loadData();
-    expect(mocks.upsert).toHaveBeenCalled();
-    expect(JSON.parse(localStorage.getItem('pg_sync_queue'))).toEqual([]);
+    await triggerQueueFlush('test-user-1');
+    expect(mocks.rpc.mock.calls.filter(([name]) => name === 'save_promogrind_workspace')).toEqual([
+      ['save_promogrind_workspace', expect.objectContaining({ p_account: 'test-user-1', p_ledger: [{ id: 9 }] })],
+    ]);
+    expect(JSON.parse(localStorage.getItem('pg_sync_queue'))).toEqual([other, legacy]);
   });
 
   it('reports compact sync diagnostics after a successful remote save', async () => {

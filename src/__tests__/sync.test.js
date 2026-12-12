@@ -23,11 +23,9 @@ global.localStorage = {
 const mocks = vi.hoisted(() => ({
   getSession:  vi.fn(),
   rpc:         vi.fn().mockResolvedValue({ data: null, error: null }),
-  upsert:      vi.fn().mockResolvedValue({ data: null, error: null }),
   maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
   tableSelect: vi.fn().mockResolvedValue({ data: [], error: null }),
   tableMaybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
-  tableUpsert: vi.fn().mockResolvedValue({ data: null, error: null }),
 }));
 
 vi.mock('../auth.js', () => ({
@@ -45,12 +43,6 @@ vi.mock('../auth.js', () => ({
           return { maybeSingle: () => mocks.tableMaybeSingle(table) };
         }),
       })),
-      upsert: (...args) => {
-        if (table === 'promogrind_data') {
-          return mocks.upsert(...args);
-        }
-        return mocks.tableUpsert(table, ...args);
-      },
     })),
     rpc: mocks.rpc,
   },
@@ -58,6 +50,7 @@ vi.mock('../auth.js', () => ({
 
 import * as syncApi from '../sync.js';
 import { saveData, loadData, readSyncDiagnostics } from '../sync.js';
+import { saveBetSettlement } from '../lib/betSettlement.js';
 
 // ── Session fixtures ──────────────────────────────────────────────────────────
 const NO_SESSION   = { data: { session: null } };
@@ -67,12 +60,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
   mocks.getSession.mockResolvedValue(NO_SESSION);
-  mocks.rpc.mockResolvedValue({ data: null, error: null });
-  mocks.upsert.mockResolvedValue({ data: null, error: null });
+  mocks.rpc.mockImplementation(async (name) => ({ data: name === 'save_promogrind_workspace' ? new Date().toISOString() : true, error: null }));
   mocks.maybeSingle.mockResolvedValue({ data: null, error: null });
   mocks.tableSelect.mockResolvedValue({ data: [], error: null });
   mocks.tableMaybeSingle.mockResolvedValue({ data: null, error: null });
-  mocks.tableUpsert.mockResolvedValue({ data: null, error: null });
 });
 
 // ── saveData ──────────────────────────────────────────────────────────────────
@@ -102,83 +93,118 @@ describe('saveData', () => {
     expect(original._updated).toBeUndefined();
   });
 
-  it('triggers a Supabase upsert when a session is active', async () => {
-    mocks.getSession.mockResolvedValue(WITH_SESSION);
-    await saveData({ ledger: [] });
-    expect(mocks.upsert).toHaveBeenCalled();
-  });
-
-  it('persists dedicated ledger and tracker state when a session is active', async () => {
-    mocks.getSession.mockResolvedValue(WITH_SESSION);
-    await saveData({ ledger: [{ id: 1 }], done: { DraftKings: true }, notes: ['keep'] });
-    expect(mocks.tableUpsert).toHaveBeenCalledWith(
-      'ledger_state',
-      expect.objectContaining({ user_id: 'test-user-1', ledger: [{ id: 1 }] }),
-      expect.any(Object),
-    );
-    expect(mocks.tableUpsert).toHaveBeenCalledWith(
-      'tracker_state',
-      expect.objectContaining({
-        user_id: 'test-user-1',
-        tracker: expect.objectContaining({ done: { DraftKings: true }, notes: ['keep'] }),
-      }),
-      expect.any(Object),
-    );
-  });
-
-  it('reduces the legacy blob when tracker and workflow entity tables save successfully', async () => {
+  it('commits a full snapshot and its reporting mirrors in one RPC', async () => {
     mocks.getSession.mockResolvedValue(WITH_SESSION);
     await saveData({
       ledger: [{ id: 1 }],
       resultFeedback: [{ id: 'rf-1', status: 'queued' }],
       workflowInbox: [{ id: 'wf-1', title: 'Workflow' }],
-      workflowHistory: [{ eventKey: 'wf-1:queued:2026-04-16T12:00:00.000Z', workflowId: 'wf-1', status: 'queued', eventAt: '2026-04-16T12:00:00.000Z' }],
       promoValueHistory: { 'DraftKings-Bonus Bet': [{ date: '2026-04-16', value: 24 }] },
-      journal: [{ id: 'journal-1', book: 'DraftKings', type: 'Bonus Bet', profit: '12', date: '2026-04-16' }],
-      oddsCompare: [{ id: 'odds-1', event: 'Chiefs ML', odds: { DraftKings: '-110' } }],
     });
-
-    expect(mocks.upsert).toHaveBeenCalledWith(
-      expect.objectContaining({
-        tracker: expect.objectContaining({
-          _compat: expect.objectContaining({
-            blobMode: 'compact',
-            trackerStateSaved: true,
-            workflowStateSaved: true,
-          }),
-        }),
-      }),
-      expect.any(Object),
-    );
-
-    const tracker = mocks.upsert.mock.calls.at(-1)[0].tracker;
-    expect(tracker.resultFeedback).toBeUndefined();
-    expect(tracker.workflowInbox).toBeUndefined();
-    expect(tracker.workflowHistory).toBeUndefined();
-    expect(tracker.promoValueHistory).toBeUndefined();
-    expect(tracker.journal).toBeUndefined();
-    expect(tracker.oddsCompare).toBeUndefined();
+    expect(mocks.rpc).toHaveBeenCalledWith('save_promogrind_workspace', expect.objectContaining({
+      p_account: 'test-user-1', p_expected: null, p_ledger: [expect.objectContaining({ id: 1 })],
+      p_tracker: expect.objectContaining({ workflowInbox: [{ id: 'wf-1', title: 'Workflow' }] }),
+      p_workflows: expect.arrayContaining([expect.objectContaining({ workflow_id: 'wf-1' })]),
+      p_history: expect.arrayContaining([expect.objectContaining({ workflow_id: 'wf-1' })]),
+    }));
   });
 
-  it('keeps the full legacy blob when dedicated entity tables are unavailable', async () => {
+  it('retains local data when a dedicated legacy read returns a PostgREST error', async () => {
     mocks.getSession.mockResolvedValue(WITH_SESSION);
-    mocks.tableUpsert.mockRejectedValue(new Error('missing table'));
+    mocks.tableMaybeSingle.mockResolvedValueOnce({ data: null, error: { message: 'missing table' } });
+    await expect(saveData({ ledger: [{ id: 'offline' }] })).rejects.toEqual({ message: 'missing table' });
+    expect(mocks.rpc).not.toHaveBeenCalled();
+    expect(syncApi.readLocalWorkspace('test-user-1').ledger).toEqual([expect.objectContaining({ id: 'offline' })]);
+  });
 
-    await expect(saveData({
-      resultFeedback: [{ id: 'rf-1', status: 'queued' }],
-      workflowInbox: [{ id: 'wf-1', title: 'Workflow' }],
-      promoValueHistory: { 'DraftKings-Bonus Bet': [{ date: '2026-04-16', value: 24 }] },
-    })).resolves.toBeUndefined();
-
-    const tracker = mocks.upsert.mock.calls.at(-1)[0].tracker;
-    expect(tracker._compat).toEqual(expect.objectContaining({
-      blobMode: 'full',
-      trackerStateSaved: false,
-      workflowStateSaved: false,
+  it('refetches after a revision conflict and preserves both devices’ tracked bets', async () => {
+    mocks.getSession.mockResolvedValue(WITH_SESSION);
+    const remoteRevision = new Date(Date.now() - 500).toISOString();
+    mocks.rpc.mockResolvedValueOnce({ data: null, error: null });
+    mocks.maybeSingle.mockResolvedValueOnce({ data: null, error: null }).mockResolvedValueOnce({
+      error: null,
+      data: { ledger: [], updated_at: remoteRevision, tracker: {
+        _compat: { snapshotVersion: 1 }, bets: [{ id: 'other-device', date: '2026-12-11' }],
+      } },
+    });
+    const result = await saveData({ bets: [{ id: 'this-device', date: '2026-12-11' }] });
+    const both = expect.arrayContaining([expect.objectContaining({ id: 'this-device' }), expect.objectContaining({ id: 'other-device' })]);
+    expect(result.data.bets).toEqual(both);
+    expect(mocks.rpc).toHaveBeenNthCalledWith(2, 'save_promogrind_workspace', expect.objectContaining({
+      p_expected: remoteRevision, p_tracker: expect.objectContaining({ bets: both }),
     }));
-    expect(tracker.resultFeedback).toHaveLength(1);
-    expect(tracker.workflowInbox).toHaveLength(1);
-    expect(tracker.promoValueHistory['DraftKings-Bonus Bet']).toHaveLength(1);
+  });
+
+  it('preserves a different tab’s changes when a stale render saves a new row', async () => {
+    const old = { id: 'original', profit: '1', date: '2026-12-10' };
+    const observed = { ledger: [old], bankroll: 100 };
+    const changed = { ...old, profit: '7', updatedAt: '2026-12-11T20:00:00Z' };
+    const secondTab = { id: 'second-tab', profit: '3', date: '2026-12-11' };
+    localStorage.setItem('promo_engine_v3', JSON.stringify({ ledger: [changed, secondTab], bankroll: 200, _updated: Date.now() - 30_000 }));
+
+    const { data } = await saveData({ ...observed, ledger: [old, { id: 'first-tab', profit: '5' }] }, null, observed);
+
+    expect(data.ledger).toEqual(expect.arrayContaining([changed, secondTab, expect.objectContaining({ id: 'first-tab' })]));
+    expect(data.ledger).toHaveLength(3);
+    expect(data._tombstones.ledger).toEqual({});
+    expect(data.bankroll).toBe(200);
+  });
+
+  it('writes an explicit ledger edit without treating an unedited row as a new mutation', async () => {
+    const original = { id: 'edit', profit: '1', date: '2026-12-10' };
+    const unedited = { id: 'leave', profit: '3', date: '2026-12-10' };
+    const previous = { ledger: [original, unedited] };
+    const { data } = await saveData({ ledger: [{ ...original, profit: '7' }, unedited] }, null, previous);
+    expect(data.ledger).toEqual([
+      expect.objectContaining({ id: 'edit', profit: '7', updatedAt: expect.any(String) }),
+      unedited,
+    ]);
+  });
+
+  it('rejects a conflicting settlement during a cloud revision retry and keeps the acknowledged cash', async () => {
+    mocks.getSession.mockResolvedValue(WITH_SESSION);
+    const base = { bets: [{ id: 'shared-slip', stake: '100', status: 'open', book: 'Test book' }], ledger: [] };
+    const proposed = (id, cash) => saveBetSettlement(base, 'shared-slip', {
+      accepted: '100', parts: [{ id, date: '2026-12-10', kind: 'cash', stake: '40', cash }],
+    }).data;
+    const firstDevice = proposed('posted-first', '50');
+    const secondDevice = proposed('draft-on-second', '0');
+    const asRow = (snapshot, updated_at) => ({ data: { ledger: snapshot.ledger, updated_at,
+      tracker: { bets: snapshot.bets, _compat: { snapshotVersion: 1 } } }, error: null });
+    mocks.maybeSingle.mockResolvedValueOnce(asRow(base, '2026-12-10T00:00:00Z')).mockResolvedValueOnce(asRow(firstDevice, '2026-12-11T00:00:00Z'));
+    mocks.rpc.mockResolvedValueOnce({ data: null, error: null });
+    localStorage.setItem('promo_engine_v3_account:test-user-1', JSON.stringify(base));
+
+    await expect(saveData(secondDevice, 'test-user-1', base)).rejects.toThrow('This settlement changed in another session.');
+    expect(mocks.rpc).toHaveBeenCalledTimes(1);
+    expect(syncApi.readLocalWorkspace('test-user-1').ledger).toMatchObject([{ profit: '10.00' }]);
+    expect(readSyncDiagnostics('test-user-1').hasPendingWrites).toBe(false);
+  });
+
+  it.each(['stale deletion', 'stale settlement'])('keeps the authoritative tracker after a %s', async (scenario) => {
+    const accountId = 'test-user-1';
+    const opened = { bets: [{ id: 'shared-slip', stake: '100', status: 'open' }], ledger: [] };
+    const posted = saveBetSettlement(opened, 'shared-slip', {
+      accepted: '100', parts: [{ id: 'portion', date: '2026-12-10', kind: 'cash', stake: '40', cash: '50' }],
+    }).data;
+    const removed = { bets: [], ledger: [], _tombstones: { bets: { 'shared-slip': Date.now() } } };
+    const deleting = scenario === 'stale deletion';
+    const acknowledged = deleting ? posted : removed;
+    const proposal = deleting ? removed : posted;
+    const { ledger, ...tracker } = acknowledged;
+    mocks.getSession.mockResolvedValue(WITH_SESSION);
+    mocks.maybeSingle.mockResolvedValue({ error: null, data: {
+      ledger, updated_at: new Date().toISOString(), tracker: { ...tracker, _compat: { snapshotVersion: 1 } },
+    } });
+    localStorage.setItem(`promo_engine_v3_account:${accountId}`, JSON.stringify(opened));
+
+    await expect(saveData(proposal, accountId, opened)).rejects.toThrow('This settlement changed in another session.');
+    expect(mocks.rpc).not.toHaveBeenCalled();
+    const workspace = syncApi.readLocalWorkspace(accountId);
+    expect(workspace.bets).toHaveLength(deleting ? 1 : 0);
+    if (deleting) expect(workspace.ledger).toMatchObject([{ profit: '10.00' }]);
+    else expect(workspace.ledger).toEqual([]);
+    expect(readSyncDiagnostics(accountId).hasPendingWrites).toBe(false);
   });
 
   it('tracks per-entity timestamps for changed sync domains', async () => {
@@ -212,16 +238,15 @@ describe('saveData', () => {
     expect(parsed.ledger).toHaveLength(1);
   });
 
-  it('preserves collection tombstones in the compact compatibility payload', async () => {
+  it('preserves collection tombstones in the revisioned snapshot', async () => {
     mocks.getSession.mockResolvedValue(WITH_SESSION);
-    localStorage.setItem('promo_engine_v3', JSON.stringify({
+    localStorage.setItem('promo_engine_v3_account:test-user-1', JSON.stringify({
       workflowInbox: [{ id: 'wf-gone', title: 'Remove me', status: 'queued' }],
       _updated: Date.now() - 5000,
     }));
 
     await saveData({ workflowInbox: [] });
-    const tracker = mocks.upsert.mock.calls.at(-1)[0].tracker;
-    expect(tracker._compat.blobMode).toBe('compact');
+    const tracker = mocks.rpc.mock.calls[0][1].p_tracker;
     expect(tracker._tombstones.workflowInbox['wf-gone']).toBeTypeOf('number');
   });
 
@@ -237,7 +262,7 @@ describe('saveData', () => {
 
   it('queues a failed remote write for later retry', async () => {
     mocks.getSession.mockResolvedValue(WITH_SESSION);
-    mocks.upsert.mockRejectedValueOnce(new Error('offline'));
+    mocks.rpc.mockResolvedValueOnce({ data: null, error: new Error('offline') });
 
     await expect(saveData({ ledger: [{ id: 1 }] })).rejects.toThrow('offline');
     const queue = JSON.parse(localStorage.getItem('pg_sync_queue'));

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { buildCacheKey, estimateAiSpendUsd, hasStreamingGateway, incrementDailyUsage, readDailyUsage, readTimedCache, recordAiSpend, streamProjectFunction, writeTimedCache } from "../ai/gateway.js";
+import { buildCacheKey, createSessionPromptCache, estimateAiSpendUsd, hasStreamingGateway, incrementDailyUsage, readDailyUsage, recordAiSpend, streamProjectFunction } from "../ai/gateway.js";
 import { K, font, fontD } from "../lib/shared.js";
 import { getProjectAuthHref } from "../launchState.js";
 import { supabase, getSubscription } from "../auth.js";
@@ -36,6 +36,7 @@ const PromoChat = ({ navigate, mobile = false }) => {
   const [subLoading, setSubLoading] = useState(true);
   const messagesEndRef = useRef(null);
   const abortRef = useRef(null);
+  const [responseCache] = useState(() => createSessionPromptCache({ maxAgeMs: 10 * 60 * 1000 }));
   const { enabled: promoChatEnabled } = useFeatureFlag("promoChat", {
     tier: normalizeFeatureTier(subPlan),
     userId: session?.user?.id ?? null,
@@ -101,7 +102,7 @@ const PromoChat = ({ navigate, mobile = false }) => {
       const requestBody = privacy.body;
       setPrivacyReceipt(privacy.receipt);
       const cacheKey = buildCacheKey("promo-chat", requestBody);
-      const cached = readTimedCache(cacheKey, 6 * 60 * 60 * 1000, null);
+      const cached = responseCache.read(cacheKey);
       if (cached) {
         noteCacheHit(cached?.usage?.input_tokens || cached?.usage?.inputTokens || 0);
         setMessages((prev) => prev.map((message) =>
@@ -121,6 +122,7 @@ const PromoChat = ({ navigate, mobile = false }) => {
       await streamProjectFunction("promo-chat", {
         session,
         body: requestBody,
+        retry: false,
         signal: controller.signal,
         onDelta: (evt) => {
           fullText += evt.text || "";
@@ -132,7 +134,7 @@ const PromoChat = ({ navigate, mobile = false }) => {
           incUsesToday();
           const newRemaining = dailyLimit === Infinity ? Infinity : Math.max(0, dailyLimit - getUsesToday());
           setChatRemaining(newRemaining);
-          writeTimedCache(cacheKey, { message: fullText || "No response.", suggestions: evt.suggestions || [] });
+          if (fullText.trim()) responseCache.write(cacheKey, { message: fullText, suggestions: evt.suggestions || [] });
           recordAiSpend(estimateAiSpendUsd(evt), { feature: "promo-chat", source: "ai" });
           if (evt.privacy) setPrivacyReceipt(evt.privacy);
           setMessages((prev) => prev.map((message) =>

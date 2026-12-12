@@ -1,45 +1,45 @@
 {
   "vectorVersion": "1.0",
-  "generatedAt": "2026-10-08",
-  "generatedAtMs": 1791434472109,
-  "session": 133,
-  "vectorHash": "d7c681d7d8503132",
-  "silTotal": 877,
+  "generatedAt": "2026-12-12",
+  "generatedAtMs": 1797049220670,
+  "session": 134,
+  "vectorHash": "a5464bb508b6c613",
+  "silTotal": 844,
   "silMax": 1000,
-  "silAvg3": 868.7,
-  "velocity": 6,
-  "debt": "down",
+  "silAvg3": 863.3,
+  "velocity": null,
+  "debt": "flat",
   "runway": "unknown",
   "intentRate": "unknown",
   "openNow": 4,
-  "openNext": 3,
+  "openNext": 4,
   "openBlocked": 0,
   "topNow": [
-    "[x] **OBSERVED S133** seven succeeded daily stats dispatches October1–7 and Octo",
-    "Complete Zoho alias/DNS/delivery/reply proof and live Obelisk human+agent delega",
-    "Complete production auth confirmation/resend/recovery and a real Stripe checkout"
+    "Confirm and configure an eligible isolated hosted staging backend and a dedicate",
+    "Run target-verified backend compatibility and migrations, verify candidate check",
+    "Record hosted telemetry coverage, attributable activation and public performance"
   ],
   "topNext": [
+    "**S134 audit 10–16** Complete agent/browser schema parity, measured performance ",
     "Receive and verify Studio Ops owner propagation of the generated Node24 brief-fo",
-    "Refresh revenue evidence from actual source records; do not renew old zero-reven",
-    "Reconcile canonical Studio cost truth through Ark and obtain distinct post-proof"
+    "Refresh revenue evidence from actual source records; do not renew old zero-reven"
   ],
   "health": "green",
-  "truthStatus": "green-repo-owned-with-history-and-external-proof-follow-ups",
+  "truthStatus": "yellow — local checks pass, hosted acceptance pending",
   "genome": "24/25",
   "ignisScore": 43354,
   "ignisGrade": "FORGE",
-  "ignisAgeDays": 0,
+  "ignisAgeDays": 65,
   "name": "PromoGrind",
   "slug": "promogrind",
   "type": "app",
   "lifecycle": "deployed",
-  "nextMilestone": "Complete existing launch proofs and verify owner Node24 workflow propagation; do not auto-expand completed scope.",
-  "currentFocus": "S133 customer website clarity/readability, current project runtime and exact release evidence delivered.",
+  "nextMilestone": "Verify an isolated hosted account journey, then promote and read back the exact candidate.",
+  "currentFocus": "S134 candidate verified locally. Hosted promotion pending isolated staging.",
   "lastShipped": "see LATEST_HANDOFF.md",
   "blockers": [
+    "The candidate requires an isolated hosted staging backend and current account smoke proof.",
     "Five fully redacted credential findings remain in historical commit b1205ce; current tracked tree is clean, but rotation and approved history remediation are unproved.",
-    "The contact@promogrind.bet Zoho send/receive alias, MX/SPF/DKIM/DMARC posture, delivery, and reply-as-alias identity remain unproved; Brevo is transactional/app email only.",
-    "Live Obelisk human account delegation and agent identity exchange remain unproved."
+    "The contact@promogrind.bet Zoho send/receive alias, MX/SPF/DKIM/DMARC posture, delivery, and reply-as-alias identity remain unproved; Brevo is transactional/app email only."
   ]
 }

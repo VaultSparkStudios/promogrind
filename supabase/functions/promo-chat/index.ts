@@ -33,7 +33,7 @@ serve(async (req: Request) => {
     const burst = inMemoryRateLimit(clientKey(req, "promo_chat"), 6, 10_000);
     if (!burst.allowed) return rateLimitResponse(req, burst.retryAfterMs / 1000, corsHeaders);
 
-    const privacy = sanitizeChatPayload(await req.json());
+    const privacy = sanitizeChatPayload(await req.json().catch(() => null));
     if (!privacy.ok) return json(req, { error: privacy.error }, 400);
 
     const access = await requireAiAccess(req, {
@@ -53,16 +53,7 @@ serve(async (req: Request) => {
     });
     if (durableLimit) return durableLimit;
 
-    const { message, history, userContext } = privacy;
-
-    // Build context note from user profile
-    let contextNote = "";
-    if (userContext) {
-      const parts: string[] = [];
-      if (userContext.bankroll) parts.push(`bankroll: $${userContext.bankroll}`);
-      if (userContext.books?.length) parts.push(`active books: ${userContext.books.slice(0, 5).join(", ")}`);
-      if (parts.length) contextNote = `\n\nUser context: ${parts.join(" | ")}`;
-    }
+    const { message, history, profileText } = privacy;
 
     const trimmedHistory = history.slice(-10);
     const messages = [
@@ -73,7 +64,7 @@ serve(async (req: Request) => {
     const systemBlocks: Array<{ type: "text"; text: string; cache_control?: { type: "ephemeral" } }> = [
       { type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } },
     ];
-    if (contextNote) systemBlocks.push({ type: "text", text: contextNote });
+    if (profileText) systemBlocks.push({ type: "text", text: profileText });
 
     const wantsStream = req.headers.get("accept") === "text/event-stream";
 
@@ -95,8 +86,7 @@ serve(async (req: Request) => {
     });
 
     if (!anthropicRes.ok) {
-      const err = await anthropicRes.text();
-      console.error("Anthropic error:", err);
+      console.error("Anthropic request failed", { status: anthropicRes.status });
       return json(req, { error: "AI service error" }, 502);
     }
 
@@ -187,6 +177,9 @@ serve(async (req: Request) => {
       input_tokens: aiData.usage?.input_tokens ?? 0,
       output_tokens: aiData.usage?.output_tokens ?? 0,
       tier: access.tier,
+      privacy_contract: privacy.receipt.contractVersion,
+      redaction_count: privacy.receipt.redactionCount,
+      profile_included: privacy.receipt.profileIncluded,
     });
 
     const combined = (message + responseText).toLowerCase();
@@ -208,8 +201,8 @@ serve(async (req: Request) => {
       privacy: privacy.receipt,
     });
 
-  } catch (err) {
-    console.error("promo-chat error:", err);
+  } catch {
+    console.error("Promo Chat could not complete the request");
     return json(req, { error: "Internal server error" }, 500);
   }
 });

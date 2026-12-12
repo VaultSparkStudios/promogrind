@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculatorForPromo, parsePromoText } from "../intake/parse.js";
+import { calculatorForPromo, parsePromoText, reviewBoostTerms } from "../intake/parse.js";
 
 describe("parsePromoText", () => {
   it("detects a DraftKings bonus-bet promo with expiry", () => {
@@ -63,5 +63,34 @@ describe("parsePromoText", () => {
   it("exposes calculator slug lookup without re-parsing", () => {
     expect(calculatorForPromo("bonus_bet")).toBe("bonus-bet");
     expect(calculatorForPromo("nope")).toBeNull();
+  });
+});
+
+describe("reviewBoostTerms", () => {
+  it("keeps the eligible stake and extra-winnings cap distinct", () => {
+    expect(reviewBoostTerms("50% Profit Boost. Maximum eligible stake: $50. Max extra winnings $25.")).toMatchObject([
+      { key: "boost", value: 50, state: "matched" },
+      { key: "extra", value: 25, state: "matched" },
+      { key: "stake", value: 50, state: "matched" },
+    ]);
+  });
+  it("requires review for an ambiguous or conflicting cap and preserves an explicit zero", () => {
+    expect(reviewBoostTerms("50% Profit Boost up to $100")[1]).toMatchObject({ value: null, state: "check" });
+    expect(reviewBoostTerms("Max profit $10.")[1]).toMatchObject({ value: null, state: "check" });
+    expect(reviewBoostTerms("Max extra profit $10. Max extra winnings $25.")[1]).toMatchObject({ value: null, state: "conflict" });
+    expect(reviewBoostTerms("Max extra winnings $0.")[1]).toMatchObject({ value: 0, state: "matched" });
+  });
+
+  it('reads a leading decimal as one token and leaves negative boost terms unfilled', () => {
+    expect(reviewBoostTerms('.5% Profit Boost')[0]).toMatchObject({ value: 0.5, state: 'matched' });
+    expect(reviewBoostTerms('−50% Profit Boost')[0]).toMatchObject({ value: null, state: 'check' });
+    expect(reviewBoostTerms('-50% Profit Boost')[0]).toMatchObject({ value: null, state: 'check' });
+  });
+
+  it('validates the original cash token before accepting a cap or a maximum stake', () => {
+    const values = reviewBoostTerms('Maximum extra winnings $25.0000000000000001. Maximum eligible stake $12,34.50.');
+    expect(values.slice(1)).toMatchObject([{ state: 'check', value: null }, { state: 'check', value: null }]);
+    const normal = reviewBoostTerms('Maximum extra winnings $25.50. Maximum eligible stake $1,234.50.');
+    expect(normal.slice(1)).toMatchObject([{ state: 'matched', inputValue: '25.50' }, { state: 'matched', inputValue: '1234.50' }]);
   });
 });

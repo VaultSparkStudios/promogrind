@@ -1,24 +1,22 @@
 import { PROMO_SCHED } from "../data/promoSchedule.js";
 import { normalizePromoType } from "../promograph/index.js";
-import { getPromoFreshness, normalizePromoObservations, promoObservationKey } from "../lib/promoObservations.js";
+import { normalizePromoObservations, promoObservationKey } from "../lib/promoObservations.js";
+import { parseRealizedOutcomeValue, realizedOutcomeValue } from "../lib/realizedOutcome.js";
+import { isCurrentActionPlanObservation } from "../../supabase/functions/_shared/action-plan-freshness.mjs";
 
 export const ACTION_PLAN_CONTEXT_VERSION = 1;
 
-function finite(value) {
-  const parsed = Number.parseFloat(value);
-  return Number.isFinite(parsed) ? parsed : null;
-}
 function observationRef(key, observedAt) {
   return `local-observation:${key}:${String(observedAt).replace(/[^0-9TZ.-]/g, "")}`;
 }
 
 export function buildActionPlanContext({ observations, appData = {}, includeProfile = false, bankroll = null, now = new Date() } = {}) {
   const normalized = normalizePromoObservations(observations);
+  const asOf = new Date(now);
   const current = PROMO_SCHED.flatMap((promo) => {
     const key = promoObservationKey(promo);
     const observation = normalized[key];
-    const freshness = getPromoFreshness(promo, normalized, now);
-    if (!observation || observation.status !== "confirmed" || freshness.needsVerification) return [];
+    if (!observation || observation.status !== "confirmed" || !isCurrentActionPlanObservation(Date.parse(observation.observedAt), asOf.getTime())) return [];
     return [{
       evidenceRef: observationRef(key, observation.observedAt),
       observationKey: key,
@@ -34,7 +32,7 @@ export function buildActionPlanContext({ observations, appData = {}, includeProf
   const context = {
     contextVersion: ACTION_PLAN_CONTEXT_VERSION,
     evidencePolicy: "operator-confirmed-within-7-days",
-    generatedAt: new Date(now).toISOString(),
+    generatedAt: asOf.toISOString(),
     observations: current,
     profileConsent: Boolean(includeProfile),
     profile: null,
@@ -44,10 +42,11 @@ export function buildActionPlanContext({ observations, appData = {}, includeProf
     const ledger = Array.isArray(appData?.ledger) ? appData.ledger : [];
     const feedback = Array.isArray(appData?.resultFeedback) ? appData.resultFeedback : [];
     const settled = feedback.filter((entry) => entry?.status === "settled");
-    const bankrollValue = finite(bankroll ?? appData?.bankroll);
+    const recentLedger = [...ledger].sort((a, b) => String(b?.date || '').localeCompare(String(a?.date || ''))).slice(0, 10);
+    const bankrollValue = parseRealizedOutcomeValue(bankroll ?? appData?.bankroll);
     const profile = {
       bankroll: bankrollValue,
-      recentRealizedProfit: Number(ledger.slice(-10).reduce((sum, entry) => sum + (finite(entry?.profit) || 0), 0).toFixed(2)),
+      recentRealizedProfit: Number(recentLedger.reduce((sum, entry) => sum + realizedOutcomeValue(entry), 0).toFixed(2)),
       ledgerCount: ledger.length,
       settledWorkflowCount: settled.length,
       activeBooks: Object.entries(appData?.done || {}).filter(([, done]) => Boolean(done)).map(([book]) => book).slice(0, 12),

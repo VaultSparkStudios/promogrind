@@ -65,7 +65,8 @@ if (errors.length === 0) {
   assertIncludes("src/App.jsx", 'pathname.startsWith("/land/")', "creator landing route guard", errors);
   assertIncludes("src/App.jsx", "LandingRoute", "creator landing route component", errors);
   assertIncludes("src/routes/LandingRoute.jsx", "landing_page_view", "landing page analytics event", errors);
-  assertIncludes("src/routes/LandingRoute.jsx", "pg_ref", "creator attribution storage", errors);
+  assertIncludes("src/routes/LandingRoute.jsx", "campaignLabel(searchParams.get", "bounded campaign labels", errors);
+  assertIncludes("src/app/usePromoAuthSession.js", 'if (isReferralAccountId(ref)) localStorage.setItem("pg_ref", ref)', "validated account referral storage", errors);
 
   const trustPages = [
     "public/bonus-bet/index.html",

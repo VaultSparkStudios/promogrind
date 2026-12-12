@@ -28,8 +28,10 @@ function prefix(value, label, kind, owner, overrides = {}) {
 export const STORAGE_REGISTRY = Object.freeze([
   // Durable operator memory and financial records.
   exact("promo_engine_v3", "Operator workspace", "financial", "storage/sync"),
+  prefix("promo_engine_v3_account:", "Account-scoped workspace cache", "financial", "storage/sync", { exportable: false, restorable: false }),
   exact("pg_bankroll", "Bankroll preference", "financial", "dashboard"),
   exact("pg_usage_log", "Calculator usage log", "operator", "app-shell"),
+  exact("pg_session_valid_calculations", "Calculator activation dedupe", "session", "calculators", { storage: "session" }),
   exact("pg_user_state", "Jurisdiction preference", "preference", "calculators"),
   exact("pg_calc_favorites", "Calculator favorites", "preference", "app-shell"),
   exact("pg_calc_history", "Calculator history index", "operator", "calculator-prewarm"),

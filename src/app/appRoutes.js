@@ -1,5 +1,6 @@
 export const DEFAULT_SLUG = "dashboard";
 export const SUBCATS = ["All", "Promo", "Arbitrage", "Value & EV", "Advanced"];
+export const ROUTE_ALIASES = new Map([["community-promos", "promo-board"], ["upgrade", "pricing"]]);
 
 export function buildAppTabs(c) {
   return [
@@ -70,8 +71,6 @@ export function buildAppTabs(c) {
       { n: "Promo Board", slug: "promo-board", c: c.PromoBoard },
       { n: "Glossary", slug: "glossary", c: c.Glossary },
       { n: "Refer & Earn", slug: "refer-earn", c: c.ReferralHub },
-      { n: "Community Promos", slug: "community-promos", c: c.PromoBoard },
-      { n: "Upgrade", slug: "upgrade", c: c.PricingPage },
       { n: "Team Accounts", slug: "team-accounts", c: c.TeamAccounts },
       { n: "vs Competitors", slug: "vs-competitors", c: c.CompetitorComparison },
       { n: "Promo Arb Finder", slug: "promo-arb-finder", c: c.PromoArbFinder },
@@ -80,7 +79,7 @@ export function buildAppTabs(c) {
 }
 
 export function buildSlugMap(tabs) {
-  const slugMap = {};
+  const slugMap = Object.create(null);
   tabs.forEach((group, gi) => group.items.forEach((item, ti) => { slugMap[item.slug] = { gi, ti }; }));
   return slugMap;
 }
@@ -91,4 +90,24 @@ export function getAllCalcs(tabs) {
 
 export function getCalcGroupIndex(tabs) {
   return tabs.findIndex((tab) => tab.group === "Calculate");
+}
+
+export const PUBLIC_TOOLS = buildAppTabs({})
+  .filter(({ group }) => group === "Convert" || group === "Calculate")
+  .flatMap(({ group, items }) => items.map(({ slug, n, subcat }) => ({ slug, name: n, group, category: subcat ?? "Promo" })));
+
+const publicToolSlugs = new Set(PUBLIC_TOOLS.map(({ slug }) => slug));
+
+export const isPublicTool = (slug) => publicToolSlugs.has(slug);
+
+export function appRoutePath(slug) {
+  const canonical = ROUTE_ALIASES.get(slug) ?? slug;
+  return isPublicTool(canonical) ? `/tools/${canonical}` : `/${canonical}`;
+}
+
+export function appRouteSlug(pathname) {
+  const match = /^\/tools\/([a-z0-9-]+)\/?$/.exec(pathname);
+  if (match) return isPublicTool(match[1]) ? match[1] : null;
+  const slug = pathname.replace(/^\/+|\/+$/g, "") || DEFAULT_SLUG;
+  return ROUTE_ALIASES.get(slug) ?? slug;
 }

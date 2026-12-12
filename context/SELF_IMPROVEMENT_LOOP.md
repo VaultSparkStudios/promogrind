@@ -11,10 +11,10 @@ The Rolling Status header is overwritten each closeout. Entries are append-only 
 
 <!-- rolling-status-start -->
 ## Rolling Status (auto-updated each closeout)
-Sparkline (last5): S128:998 | S129:1000 | S131:860 | S132:869 | S133:877
-Avgs -3:868.7 |5:920.8 |10:960.2 |25:984 |all:935.2 (normalized /1000; calibration sessions excluded)
-Velocity:6 selected outcomes |Debt:down |Intent:achieved for selected technical scope
-Last session:2026-10-08 |Session133 |Total:877/1000 |Velocity:6
+Sparkline (last5): S129:1000 | S131:860 | S132:869 | S133:877 | S134:844
+Avgs — 3: 863.3 | 5: 890 | 10: 944.6 | 25: 964.2 | all: 889.6 (recorded /1000 sessions; calibration excluded)
+Velocity:0 verified outcomes | Debt:flat | Intent:partial closeout with hosted acceptance open
+Last session:2026-12-12 | Session134 | Total:844/1000 | Velocity:0
 <!-- rolling-status-end -->
 
 ---
@@ -1970,3 +1970,27 @@ Closeout verification found an old test that demanded a live forecast of at leas
 **Brainstorm:** compact artifact identifiers prevent path-only credential noise; freeze sources and assert route identity before reviewing pixels. These patterns do not authorize added scope.
 
 **Committed follow-up(s):** verify owner Node24 propagation; complete existing launch proofs; source-backed revenue refresh.
+
+## 2026-12-12 — Session 134 | Total: 844/1000 | Velocity: 0 | Debt: flat
+
+| Category | Score | vs Last | Notes |
+|---|---:|:---:|---|
+| Dev Health | 95 | -1 | Local launch gate passed 774 app tests, 91 Edge tests and Chromium. Exact hosted proof is open. |
+| Creative Alignment | 96 | -1 | Guest tools, reviewable offers, clear data boundaries and scoped desktop/mobile evidence. |
+| Momentum | 70 | -24 | Substantial local implementation. No audit item has complete recorded acceptance. |
+| Engagement | 66 | -2 | Partial traffic data and instrumented activation. Independent adoption and usefulness remain unmeasured. |
+| Process Quality | 90 | -3 | Current premises, reviewed fixes and reusable proof. Long route to hosted evidence. |
+| Cross-Repo Coherence | 88 | -3 | Runtime reconciliation preserves project-owned behavior. External hosting prerequisites remain open. |
+| Security Posture | 83 | +5 | Isolated save/restore, consent validation and release gates verified locally. Historical remediation remains open. |
+| Ecosystem Integration | 82 | -3 | Shared calculator contract and evidence design implemented locally. Live identity and support proof remain open. |
+| Capital Efficiency | 79 | -1 | Existing tooling and rules used without new provider calls. Live unit costs remain unmeasured. |
+| Automation Coverage | 95 | 0 | Browser and exact-artifact gates work with isolated fixtures and simulated guard failures. |
+| **Total** | **844 / 1000** | **-33** | Local engineering evidence is complete for the stated checks. External acceptance remains open. |
+
+**Top win:** a guest can reach the correct model, replay its inputs, and reproduce results through the versioned calculator contract in the local candidate.
+
+**Top gap:** hosted isolation and candidate delivery remain open. Traffic covers part of the site and signup attribution remains unknown.
+
+**Tool-profile lens:** 12 throttled mobile runs measured 1.735 seconds at p75 from the guide CTA to a usable result. Field speed and independent adoption remain unmeasured. Visual review covered 290 scoped captures.
+
+**Carry forward:** prove the isolated hosted account journey [SIL:1], then record exact promotion, observed activation and independent feedback [SIL:1].

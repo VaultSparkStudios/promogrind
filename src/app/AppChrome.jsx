@@ -29,14 +29,14 @@ export const AppFooter = () => (
         <span style={{ color: K.dm, fontWeight: 600 }}>Access:</span> {APP_CHROME_COPY.footerAccess}
       </p>
       <p style={{ fontSize: 12, color: K.mt, lineHeight: 1.9, marginBottom: 8 }}>
-        {APP_CHROME_COPY.footerDisclaimer.replace("1-800-GAMBLER", "")}
+        {APP_CHROME_COPY.footerDisclaimer.split("1-800-GAMBLER")[0]}
         <span style={{ color: K.rd, fontWeight: 600 }}>1-800-GAMBLER</span>.
       </p>
       <p style={{ fontSize: 12, color: K.mt, marginTop: 12, display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center", lineHeight: 1.8 }}>
         <span>© 2026 <a href="https://vaultsparkstudios.com/" rel="author" target="_blank" style={{ ...footerLinkStyle, color: "inherit" }}>VaultSpark Studios LLC</a>. All rights reserved.</span>
         <a href="/" style={footerLinkStyle}>Home</a>
         <a href="/stats" style={footerLinkStyle}>Stats</a>
-        <a href="/knowledge-base" style={footerLinkStyle}>Learn</a>
+        <a href="/learn" style={footerLinkStyle}>Learn</a>
         <a href="/pricing" style={footerLinkStyle}>Pricing</a>
         <a href="/dashboard" style={footerLinkStyle}>Open App</a>
         <a href="/privacy/" style={footerLinkStyle}>Privacy</a>

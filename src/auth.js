@@ -20,14 +20,20 @@ import { trackEvent } from './analytics.js';
 import { CANONICAL_APP_URL, getProjectAuthHref } from './launchState.js';
 import { recordTrustReceipt } from './lib/trustReceipts.js';
 import { buildMarketingConsent } from './lib/marketingConsent.js';
+import { browserBackend, isHostedStaging } from './lib/runtimeBackend.js';
 
-const SUPABASE_URL      = import.meta.env.VITE_SUPABASE_URL;
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const SUPABASE_URL = browserBackend?.origin;
+const SUPABASE_ANON_KEY = browserBackend?.key;
 if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
-  console.error('[PromoGrindAuth] Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY in .env');
+  console.error('[PromoGrindAuth] Browser backend configuration is unavailable');
 }
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+export const supabase = browserBackend
+  ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : createClient('https://staging.invalid', 'unconfigured', {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { fetch: async () => { throw new Error('The isolated staging backend is unavailable.'); } },
+  });
 
 const SESSION_HASH_TYPES = new Set([
   'vault_access',
@@ -58,7 +64,9 @@ function readCheckoutAttribution() {
 
 function getAuthRedirectUrl(mode = 'signin') {
   try {
-    const current = typeof window !== 'undefined' ? window.location.href : CANONICAL_APP_URL;
+    const current = new URL(typeof window !== 'undefined' ? window.location.href : CANONICAL_APP_URL);
+    current.search = '';
+    current.hash = '';
     return getProjectAuthHref(mode, current);
   } catch {
     return getProjectAuthHref(mode, CANONICAL_APP_URL);
@@ -119,7 +127,7 @@ export async function checkAuth() {
  */
 export async function signOut() {
   await supabase.auth.signOut();
-  window.location.href = CANONICAL_APP_URL;
+  window.location.href = isHostedStaging ? new URL('/', window.location.origin).href : CANONICAL_APP_URL;
 }
 
 export async function signInToPromoGrind({ email, password }) {
@@ -177,7 +185,7 @@ export async function createPromoGrindAccount({
     stored: ["email", "display name", "marketing preference", "PromoGrind signup source"],
     notStored: ["Studio membership claim", "password in app storage"],
     undo: "Use account help for deletion or sign out from the account menu.",
-    dedupeKey: `account:signup:${cleanEmail}`,
+    dedupeKey: 'account:signup',
   });
   return data;
 }

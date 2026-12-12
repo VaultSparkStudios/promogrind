@@ -12,30 +12,11 @@
  * Import in App.jsx and extracted components to avoid duplication.
  */
 
+import { modelProfitBoost, profitBoostDecimalOdds } from "../../supabase/functions/_shared/profit-boost.mjs";
+import { toD, toA, f, calcBonus, calcArb2, calcNV, calcEV, calcKelly } from "../../supabase/functions/_shared/public-calculators.mjs";
+export { toD, toA, f, calcBonus, calcArb2, calcNV, calcEV, calcKelly };
+
 // ─── Odds Converters ──────────────────────────────────────────────────────────
-
-/** Any odds format → decimal */
-export const toD = (v) => {
-  const s = String(v).trim();
-  if (!s) return 0;
-  if (s.includes("/")) {
-    const [n, d] = s.split("/").map(Number);
-    return d ? n / d + 1 : 0;
-  }
-  const o = parseFloat(s);
-  if (isNaN(o) || o === 0) return 0;
-  if (s.startsWith("+") || o < 0) return o > 0 ? o / 100 + 1 : 100 / Math.abs(o) + 1;
-  if (o >= 100) return o / 100 + 1;
-  if (o >= 1.01) return o;
-  return 0;
-};
-
-/** Decimal → American */
-export const toA = (d) => {
-  if (d >= 2) return "+" + Math.round((d - 1) * 100);
-  if (d > 1) return "" + Math.round(-100 / (d - 1));
-  return "0";
-};
 
 /** Decimal → implied probability % */
 export const toP = (d) => (d > 0 ? (1 / d) * 100 : 0);
@@ -52,10 +33,6 @@ export const toF = (d) => {
 const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
 
 // ─── Formatters & Utilities ───────────────────────────────────────────────────
-
-/** Format number to fixed decimal places */
-export const f = (n, dp = 2) =>
-  (typeof n === "number" ? n : parseFloat(n || 0)).toFixed(dp);
 
 /** ROI percentage (profit / wagered) */
 export const calcROI = (profit, wagered) =>
@@ -77,14 +54,6 @@ export const bestOdds = (entries) =>
 
 // ─── Calculator Math ──────────────────────────────────────────────────────────
 
-/** Bonus bet (bonus-bet / free-bet) hedge */
-export const calcBonus = (sz, bO, hO) => {
-  const bd = toD(bO), hd = toD(hO);
-  if (bd <= 1 || hd <= 1 || !sz) return null;
-  const wp = sz * (bd - 1), hs = wp / hd, pBW = wp - hs, pHW = hs * (hd - 1), g = Math.min(pBW, pHW);
-  return { hs: f(hs), pBW: f(pBW), pHW: f(pHW), g: f(g), r: f((g / sz) * 100, 1) };
-};
-
 /** First-bet insurance hedge */
 export const calcFirst = (s, o, hO) => {
   const d = toD(o), hd = toD(hO);
@@ -95,20 +64,13 @@ export const calcFirst = (s, o, hO) => {
 
 /** Profit boost / odds boost */
 export const calcBoost = (s, o, bp, mx, hO) => {
-  const d = toD(o), hd = toD(hO), b = parseFloat(bp) / 100;
-  if (d <= 1 || hd <= 1 || !s || !b) return null;
-  const np = s * (d - 1), ba = Math.min(np * b, parseFloat(mx) || Infinity),
-    tp = s + np + ba, ed = tp / s, hs = tp / hd,
-    pBW = tp - s - hs, pHW = hs * hd - hs - s, g = Math.min(pBW, pHW);
-  return { eo: toA(ed), ed2: f(ed, 4), bv: f(ba), hs: f(hs), pBW: f(pBW), pHW: f(pHW), g: f(g), tp: f(tp) };
-};
-
-/** 2-way arbitrage */
-export const calcArb2 = (o1, o2, t) => {
-  const d1 = toD(o1), d2 = toD(o2);
-  if (d1 <= 1 || d2 <= 1 || !t) return null;
-  const m = 1 / d1 + 1 / d2, s1 = (t * (1 / d1)) / m, s2 = (t * (1 / d2)) / m, p = s1 * d1;
-  return { ok: m < 1, mg: f((1 - m) * 100), s1: f(s1), s2: f(s2), p: f(p), pr: f(p - t), roi: f(((p - t) / t) * 100) };
+  const model = modelProfitBoost({ stake: s, odds: o, boostPct: bp, maxExtra: mx, hedgeOdds: hO });
+  if (model.error) return null;
+  return {
+    eo: toA(model.effectiveOdds), ed2: f(model.effectiveOdds, 4), bv: f(model.boostValue), hs: f(model.hedgeStake),
+    pBW: f(model.profitIfBoostedWins), pHW: f(model.profitIfHedgeWins), g: f(model.modeledMinimum), tp: f(model.boostedPayout),
+    cashRequired: f(model.cashRequired), formula: model.formula, uncapped: model.uncapped,
+  };
 };
 
 /** 3-way arbitrage */
@@ -120,15 +82,6 @@ export const calcArb3 = (o1, o2, o3, t) => {
   return { ok: m < 1, mg: f((1 - m) * 100), s1: f(s1), s2: f(s2), s3: f(s3), pr: f(p - t), roi: f(((p - t) / t) * 100) };
 };
 
-/** No-vig fair odds (2-way) */
-export const calcNV = (o1, o2) => {
-  const d1 = toD(o1), d2 = toD(o2);
-  if (d1 <= 1 || d2 <= 1) return null;
-  const p1 = 1 / d1, p2 = 1 / d2, t = p1 + p2, v = (t - 1) * 100,
-    f1 = p1 / t, f2 = p2 / t;
-  return { v: f(v, 1), ip1: f(p1 * 100, 1), ip2: f(p2 * 100, 1), fp1: f(f1 * 100, 1), fp2: f(f2 * 100, 1), fo1: toA(1 / f1), fo2: toA(1 / f2) };
-};
-
 /** No-vig fair odds (3-way) */
 export const calcNV3 = (o1, o2, o3) => {
   const d1 = toD(o1), d2 = toD(o2), d3 = toD(o3);
@@ -136,14 +89,6 @@ export const calcNV3 = (o1, o2, o3) => {
   const p1 = 1 / d1, p2 = 1 / d2, p3 = 1 / d3, t = p1 + p2 + p3, v = (t - 1) * 100,
     f1 = p1 / t, f2 = p2 / t, f3 = p3 / t;
   return { v: f(v, 1), ip1: f(p1 * 100, 1), ip2: f(p2 * 100, 1), ip3: f(p3 * 100, 1), fp1: f(f1 * 100, 1), fp2: f(f2 * 100, 1), fp3: f(f3 * 100, 1), fo1: toA(1 / f1), fo2: toA(1 / f2), fo3: toA(1 / f3) };
-};
-
-/** Expected value */
-export const calcEV = (yo, fo, s) => {
-  const yd = toD(yo), fd = toD(fo);
-  if (yd <= 1 || fd <= 1 || !s) return null;
-  const fp = 1 / fd, ev = fp * (yd - 1) * s - (1 - fp) * s;
-  return { ev: f(ev), roi: f((ev / s) * 100, 1), fp: f(fp * 100, 1), edge: f(((yd - fd) / fd) * 100, 1), ok: ev > 0 };
 };
 
 /** Parlay hedge */
@@ -180,14 +125,6 @@ export const calcDeposit = (dep, pct, mx, ro, vg) => {
   const bonus = Math.min(d * p, m), tw = bonus * r, cost = tw * v,
     net = bonus - cost, minDep = m / p;
   return { bonus: f(bonus), tw: f(tw), cost: f(cost), net: f(net), ok: net > 0, minDep: f(minDep, 0), roi: f((net / d) * 100, 1), fill: d >= minDep };
-};
-
-/** Kelly criterion bet sizing */
-export const calcKelly = (wp, odds, br, frac) => {
-  const p = parseFloat(wp) / 100, d = toD(odds), b = d - 1, fr = parseFloat(frac) || 1;
-  if (!p || p <= 0 || p >= 1 || d <= 1 || !br) return null;
-  const q = 1 - p, k = (p * b - q) / b, ak = k * fr, bet = parseFloat(br) * Math.max(0, ak);
-  return { k: f(k * 100, 2), ak: f(ak * 100, 2), bet: f(bet), ev: f((p * b - q) * 100, 2), ok: k > 0 };
 };
 
 /** Insurance cost/benefit */
@@ -298,8 +235,9 @@ export const sensitivityBonus = (sz, bO, hO) => {
 export const sensitivityBoost = (s, o, bp, mx, hO) => {
   const base = calcBoost(s, o, bp, mx, hO);
   if (!base) return null;
-  const lo = calcBoost(s, o, bp, mx, perturb(hO, -0.1));
-  const hi = calcBoost(s, o, bp, mx, perturb(hO,  0.1));
+  const odds = profitBoostDecimalOdds(hO);
+  const lo = calcBoost(s, o, bp, mx, (1 + (odds - 1) * 0.9).toFixed(12));
+  const hi = calcBoost(s, o, bp, mx, (1 + (odds - 1) * 1.1).toFixed(12));
   return sensitivityBand(base.g, lo?.g, hi?.g);
 };
 

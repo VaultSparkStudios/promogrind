@@ -54,7 +54,8 @@ describe("App.jsx composition boundary", () => {
     expect(appSource).not.toMatch(/const PromoGuarantee\s*=/);
     expect(appSource).not.toMatch(/const GutCheck\s*=/);
     expect(appSource).not.toMatch(/const PromoArbFinder\s*=/);
-    expect(appSource).toContain("./calculators/PromoDecisionCalculators.jsx");
+    expect(ownershipSource).toContain('lazy(() => import("../calculators/PromoDecisionCalculators.jsx")');
+    expect(appSource).not.toContain('from "./calculators/PromoDecisionCalculators.jsx"');
   });
 
   it("keeps the App monolith under the current decomposition ceiling", () => {

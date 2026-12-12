@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-10-08T04:39:08.383Z",
+  "generatedAt": "2026-12-12T04:20:26.901Z",
   "artifact": "docs/STARTUP_BRIEF.md",
-  "briefSha256": "c852add826a3d0bc3f2d6fdeb86b863f14db75c5914acc1aa2c17a9f540f99e0",
+  "briefSha256": "e4de9b531928febcd139f33e405d8405d5d6273862d351e6eda34da094e7f9d1",
   "rendererVersion": "3.2",
-  "targetSession": 134,
-  "sourceSession": 133,
+  "targetSession": 135,
+  "sourceSession": 134,
   "sources": {
     "projectProfile": {
       "medium": "app",
@@ -13,8 +13,8 @@
       "source": "canonical-status+fresh-cache"
     },
     "truth": {
-      "status": "green-repo-owned-with-history-and-external-proof-follow-ups",
-      "classification": "green"
+      "status": "yellow — local checks pass, hosted acceptance pending",
+      "classification": "warning"
     },
     "compliance": {
       "state": "not-tracked",
@@ -22,7 +22,7 @@
     },
     "revenue": {
       "source": "docs/REVENUE_SIGNALS.md",
-      "ageDays": 68
+      "ageDays": 133
     },
     "context": {
       "confidence": "measured",
@@ -37,7 +37,7 @@
   "claims": [
     {
       "id": "sil-avg3",
-      "rendered": "Avg3: 868.7"
+      "rendered": "Avg3: 863.3"
     },
     {
       "id": "notional-cost",

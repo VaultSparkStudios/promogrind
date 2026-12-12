@@ -1,20 +1,31 @@
 {
   "schemaVersion": "1.0",
-  "lastUpdated": "2026-07-26",
+  "lastUpdated": "2026-12-11",
   "name": "PromoGrind Calculator API",
-  "version": "1.0",
+  "version": "1.1",
   "candidateBaseUrl": "https://fjnpzjjyhnpmunfoycrp.supabase.co/functions/v1/calc-api",
   "attribution": "PromoGrind — promogrind.bet",
   "endpoints": [
     {
       "slug": "bonus-bet",
       "path": "/bonus-bet",
-      "params": { "bonusBetSize": "number", "bonusOdds": "odds", "hedgeOdds": "odds" }
+      "params": { "bonusBetSize": "number", "bonusOdds": "odds", "hedgeOdds": "odds" },
+      "assumptions": ["The bonus stake is excluded from winnings. The cash hedge covers the opposite outcome under matching settlement rules. Stakes and payouts use cents."],
+      "examples": [
+        { "input": { "bonusBetSize": 10.03, "bonusOdds": "+125", "hedgeOdds": "+125" }, "expected": { "hedgeStake": 5.57, "profitIfBonusWins": 6.97, "profitIfHedgeWins": 6.96, "modeledMinimum": 6.96 } },
+        { "input": { "bonusBetSize": "12.50", "bonusOdds": "+101", "hedgeOdds": "+105" }, "expected": { "hedgeStake": 6.16, "profitIfBonusWins": 6.47, "profitIfHedgeWins": 6.47, "modeledMinimum": 6.47 } }
+      ]
     },
     {
       "slug": "arb-2way",
       "path": "/arb-2way",
-      "params": { "odds1": "odds", "odds2": "odds", "totalStake": "number" }
+      "params": { "odds1": "odds", "odds2": "odds", "totalStake": "number" },
+      "assumptions": ["The two positions cover opposite outcomes under matching settlement rules. Profit uses the lower payout from the cent-rounded stakes."],
+      "examples": [
+        { "input": { "odds1": "+110", "odds2": "+140", "totalStake": 10.01 }, "expected": { "stake1": 5.34, "stake2": 4.67, "payout": 11.21, "profit": 1.20, "outcome1Payout": 11.21, "outcome2Payout": 11.21 } },
+        { "input": { "odds1": "+101", "odds2": "101.0", "totalStake": "1.00" }, "expected": { "stake1": 0.5, "stake2": 0.5, "payout": 1.01, "profit": 0.01, "outcome1Payout": 1.01, "outcome2Payout": 1.01 } },
+        { "input": { "odds1": "+110", "odds2": "+140", "totalStake": "0.03" }, "expected": { "stake1": 0.01, "stake2": 0.02, "payout": 0.02, "profit": -0.01, "outcome1Payout": 0.02, "outcome2Payout": 0.05 } }
+      ]
     },
     {
       "slug": "arb",
@@ -25,24 +36,46 @@
     {
       "slug": "ev",
       "path": "/ev",
-      "params": { "yourOdds": "odds", "fairOdds": "odds", "stake": "number" }
+      "params": { "yourOdds": "odds", "fairOdds": "odds", "stake": "number" },
+      "assumptions": ["Fair odds supply the assumed probability. Expected value is an average across repetitions at that probability.", "edge is a difference in probability points. relativeOddsEdge is the percentage difference between the offered and fair decimal prices."],
+      "examples": [
+        { "input": { "yourOdds": "+150", "fairOdds": "+100", "stake": 40 }, "expected": { "ev": 10, "roi": 25, "fairProb": 50, "edge": 10, "relativeOddsEdge": 25 } }
+      ]
     },
     {
       "slug": "profit-boost",
       "path": "/profit-boost",
-      "params": { "stake": "number", "odds": "odds", "boostPct": "number", "maxExtra": "number", "hedgeOdds": "odds" }
+      "params": { "stake": "number", "odds": "odds", "boostPct": "number", "maxExtra": "number_optional", "hedgeOdds": "odds" },
+      "formulaVersion": "profit-boost/2",
+      "assumptions": ["The two accepted positions cover opposite outcomes under identical settlement rules.", "maxExtra is the cap on added winnings in the same currency as stake. Omit it for an uncapped offer. Zero caps the extra winnings at zero.", "Base winnings and added boost winnings round separately to the nearest cent, with half-cents rounded up. Check how the operator rounds its actual payout.", "modeledMinimum is the lower of the two signed net outcomes at a whole-cent hedge stake."],
+      "examples": [
+        { "input": { "stake": 50, "odds": "+200", "boostPct": 50, "maxExtra": 25, "hedgeOdds": "-220" }, "expected": { "modeledMinimum": 4.69 } },
+        { "input": { "stake": 50, "odds": "+200", "boostPct": 50, "maxExtra": 0, "hedgeOdds": "-220" }, "expected": { "modeledMinimum": -3.13 } },
+        { "input": { "stake": "12.50", "odds": "+101", "boostPct": 0, "maxExtra": 0, "hedgeOdds": "+100" }, "expected": { "hedgeStake": 12.56, "boostedPayout": 25.13, "modeledMinimum": 0.06 } }
+      ]
     },
     {
       "slug": "no-vig",
       "path": "/no-vig",
-      "params": { "odds1": "odds", "odds2": "odds" }
+      "params": { "odds1": "odds", "odds2": "odds" },
+      "assumptions": ["The two implied probabilities are normalized proportionally across a complete two-outcome market. impliedProb1 and impliedProb2 report these normalized probabilities."],
+      "examples": [
+        { "input": { "odds1": "-110", "odds2": "-110" }, "expected": { "vigPct": 4.8, "impliedProb1": 50, "impliedProb2": 50, "fairOdds1": "+100", "fairOdds2": "+100" } }
+      ]
     },
     {
       "slug": "kelly",
       "path": "/kelly",
-      "params": { "winProb": "percentage", "odds": "odds", "bankroll": "number", "fraction": "number_optional" }
+      "params": { "winProb": "percentage", "odds": "odds", "bankroll": "number", "fraction": "number_optional" },
+      "assumptions": ["Enter win probability from 0 to 100, excluding both endpoints. The optional Kelly fraction is a multiplier from 0 to 1."],
+      "examples": [
+        { "input": { "winProb": 60, "odds": "+100", "bankroll": 200, "fraction": 0.5 }, "expected": { "fullKellyPct": 20, "fractionalKellyPct": 10, "recommendedBet": 20, "ev": 20 } }
+      ]
     }
   ],
   "oddsFormats": ["American", "decimal", "fractional"],
+  "oddsParsing": "Unsigned values of 100 or higher use American pricing. To enter a decimal return of 100 or more, use fractional odds.",
+  "requestLimitBytes": 4096,
+  "scope": "Stateless educational calculations. No sportsbook actions, account actions or personal data needed.",
   "disclaimer": "Educational calculator output only. Independently verify inputs and results before acting."
 }

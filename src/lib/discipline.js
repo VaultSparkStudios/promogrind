@@ -1,4 +1,5 @@
 import { analyzeExposureClusters } from "./exposureClusters.js";
+import { openTrackedBets } from './betSettlement.js';
 
 function num(value) {
   const parsed = Number.parseFloat(value);
@@ -20,7 +21,7 @@ export function computeDisciplineScore(appData = {}, now = new Date()) {
   const skipped = feedback.filter((entry) => String(entry.status || "").toLowerCase() === "skipped");
   const closedCount = settled.length + skipped.length;
   const feedbackCoverage = feedback.length ? closedCount / feedback.length : 0;
-  const openBets = bets.filter((bet) => ["", "open", "pending"].includes(String(bet.status || "").toLowerCase()));
+  const openBets = openTrackedBets(bets);
   const openStake = openBets.reduce((sum, bet) => sum + num(bet.stake), 0);
   const concentration = analyzeExposureClusters(openBets);
   const exposureRatio = bankroll > 0 ? openStake / bankroll : 0;

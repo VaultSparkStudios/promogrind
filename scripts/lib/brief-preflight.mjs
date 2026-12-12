@@ -18,6 +18,7 @@ import path from 'node:path';
 import { spawnSync } from './safe-spawn.mjs';
 import { fileURLToPath } from 'node:url';
 import { fix as fixLastSessionSummary } from '../check-last-session-summary.mjs';
+import { decideBriefDestination } from './brief-destination.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPTS = path.resolve(__dirname, '..');
@@ -134,11 +135,20 @@ export function runBriefPreflight(root, { force = false, ttlMs = DEFAULT_TTL_MS,
  * render-revenue-signals, compile-consumption-feeds and the v5 fallback resolver.
  * Advisory: never blocks a render. Shared so whichever renderer composes the
  * rows keeps every downstream consumer fresh.
+ *
+ * S371 — a HERMETIC render (STUDIO_BRIEF_OUT / STUDIO_BRIEF_NO_SIDE_EFFECTS, see
+ * lib/brief-destination.mjs) must not write it. v3's own writer has honoured that since
+ * S305, but v5 calls this one, which did not look: tier2-brief-golden rendered
+ * "hermetically" and its v5 child still rewrote the tracked context/SIGNALS.md on every
+ * suite run. The decision is made here, at the write every caller crosses, and the skip
+ * is stated on stderr like every other hermetic skip.
  */
-export function writeSignalsArtifact(root, rows) {
+export function writeSignalsArtifact(root, rows, { env = process.env, stderr = process.stderr } = {}) {
   if (!Array.isArray(rows) || !rows.length) return false;
+  const dest = decideBriefDestination({ env, defaultPath: path.join(root, 'context', 'SIGNALS.md'), kind: 'signals' });
+  if (dest.skip) { stderr.write(`  · ${dest.reason}\n`); return false; }
   try {
-    fs.writeFileSync(path.join(root, 'context', 'SIGNALS.md'), rows.join('\n') + '\n');
+    fs.writeFileSync(dest.path, rows.join('\n') + '\n');
     return true;
   } catch { return false; }
 }

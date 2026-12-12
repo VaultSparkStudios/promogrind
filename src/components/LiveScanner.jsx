@@ -10,6 +10,7 @@ import { appendWorkflow } from "../workflows/store.js";
 import { scannerOpportunityToWorkflow } from "../workflows/suggestions.js";
 import { createEntityId } from "../lib/entityId.js";
 import { analyzeEvOpportunities } from "../lib/quoteEvidence.js";
+import { browserBackend } from '../lib/runtimeBackend.js';
 
 const SPORTS_LIST = [
   { key:"americanfootball_nfl",  label:"NFL"  },
@@ -156,7 +157,8 @@ const LiveScanner = ({ proStatus, mode }) => {
       for (const sp of activeSports) {
         const propMkts = propsMode ? (PROP_MARKETS[sp]||[]).join(',') : '';
         const markets = ['h2h','spreads','totals',...(propMkts?[propMkts]:[])].filter(Boolean).join(',');
-        const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/odds?sport=${sp}&markets=${markets}`;
+        if (!browserBackend?.origin) throw new Error('The isolated staging backend is unavailable.');
+        const url = `${browserBackend.origin}/functions/v1/odds?sport=${sp}&markets=${markets}`;
         const resp = await fetch(url, { headers:{ Authorization:`Bearer ${session.access_token}` } });
         if (!resp.ok) { const e=await resp.json(); throw new Error(e.error||`HTTP ${resp.status}`); }
         const data = await resp.json();

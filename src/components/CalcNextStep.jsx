@@ -21,8 +21,8 @@ const CHAIN = {
     { label: "2-Way Arb", slug: "arb-2way", reason: "Arb the boosted line across books" },
   ],
   "ev": [
-    { label: "Kelly Criterion", slug: "kelly", reason: "Size this +EV bet by your bankroll" },
-    { label: "2-Way Arb", slug: "arb-2way", reason: "Lock modeled profit on this line" },
+    { label: "Kelly Criterion", slug: "kelly", reason: "Model a stake using your bankroll and probability estimate" },
+    { label: "2-Way Arb", slug: "arb-2way", reason: "Compare modeled payouts for two opposing prices" },
   ],
   "deposit-match": [
     { label: "Bonus Bet Converter", slug: "bonus-bet", reason: "Convert bonus bets earned from the match" },

@@ -83,7 +83,10 @@ export function flagCalcUsed(slug) {
     'first-bet':   'pg_used_first_bet',
   };
   const key = slugMap[slug];
-  if (key) try { localStorage.setItem(key, todayStr()); } catch {}
+  if (key) try {
+    const today = todayStr();
+    if (localStorage.getItem(key) !== today) localStorage.setItem(key, today);
+  } catch {}
 }
 
 // Mark a page/feature visit for mission detection

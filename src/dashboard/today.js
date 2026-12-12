@@ -9,7 +9,8 @@ import { runBankrollStress, shouldShowStressPreview, totalExposure } from "../li
 import { buildPreMortem } from "../lib/preMortem.js";
 import { buildTwinBattle } from "../lib/twinBattle.js";
 import { getPromoFreshness } from "../lib/promoObservations.js";
-import { ledgerEvidenceEntries } from "../lib/ledgerEvidence.js";
+import { summarizeLedgerEvidence } from "../lib/ledgerEvidence.js";
+import { openTrackedBets } from '../lib/betSettlement.js';
 import { analyzeExposureClusters } from "../lib/exposureClusters.js";
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const GRADE_SCORE = { A: 3, B: 2, C: 1 };
@@ -405,9 +406,10 @@ export function buildAdaptiveRankingSnapshot({
 }
 
 export function getDashboardSnapshot(data = {}, schedule = [], now = new Date(), bankrollValue = "", { includePlaybooks = false, includePortfolio = false } = {}) {
-  const { todayStr, in3DaysStr, monthKey } = getTodayContext(now);
+  const { todayStr, in3DaysStr } = getTodayContext(now);
   const bets = data.bets || [];
-  const ledger = ledgerEvidenceEntries(data.ledger);
+  const { totalProfit, monthProfit, evidenceRows } = summarizeLedgerEvidence(data.ledger, now);
+  const ledger = evidenceRows.map(({ entry }) => entry);
   const done = data.done || {};
   const expiry = data.bookExpiry || {};
   const workflowSummary = summarizeWorkflows([
@@ -417,12 +419,7 @@ export function getDashboardSnapshot(data = {}, schedule = [], now = new Date(),
   const workflowInbox = buildWorkflowInbox(data, { bankroll: bankrollValue, now });
   const bankroll = Number.parseFloat(bankrollValue || "");
 
-  const totalProfit = ledger.reduce((sum, entry) => sum + (Number.parseFloat(entry.profit) || 0), 0);
-  const monthProfit = ledger
-    .filter((entry) => entry.date?.startsWith(monthKey))
-    .reduce((sum, entry) => sum + (Number.parseFloat(entry.profit) || 0), 0);
-
-  const openBets = bets.filter((bet) => ["open", "pending", ""].includes(String(bet.status || "").toLowerCase()));
+  const openBets = openTrackedBets(bets);
   const openStake = openBets.reduce((sum, bet) => sum + (Number.parseFloat(bet.stake) || 0), 0);
   const booksComplete = Object.values(done).filter(Boolean).length;
   const booksRemaining = Math.max(BOOKS.length - booksComplete, 0);

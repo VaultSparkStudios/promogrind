@@ -33,6 +33,9 @@
  *   }
  */
 
+import { normalizeOfferText } from '../../supabase/functions/_shared/offer-terms.mjs';
+export { reviewBoostTerms } from '../../supabase/functions/_shared/offer-terms.mjs';
+
 const BOOK_ALIASES = [
   ["draftkings", /\b(draft\s*kings|dk|draftkings)\b/i],
   ["fanduel", /\b(fan\s*duel|fd|fanduel)\b/i],
@@ -114,14 +117,6 @@ const MONTHS = {
   nov: 11, november: 11, dec: 12, december: 12,
 };
 
-function normalizeText(input) {
-  return String(input || "")
-    .replace(/[“”]/g, '"')
-    .replace(/[‘’]/g, "'")
-    .replace(/[\u00a0]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
 
 function detectBook(text) {
   for (const [name, re] of BOOK_ALIASES) {
@@ -235,7 +230,7 @@ function rateConfidence({ book, promoHit, bonusAmount, matches }) {
 }
 
 export function parsePromoText(input) {
-  const rawText = normalizeText(input);
+  const rawText = normalizeOfferText(input);
   if (!rawText || rawText.length < 6) return null;
 
   const book = detectBook(rawText);

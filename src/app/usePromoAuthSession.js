@@ -1,18 +1,18 @@
 import { useEffect, useState } from "react";
 import { getSubscription, supabase, tryAuth } from "../auth.js";
-import { identifyUser } from "../analytics.js";
-import { trackEvent } from "../analytics.js";
+import { identifyUser, isReferralAccountId, resetAnalytics, trackEvent } from "../analytics.js";
+import { recordProjectActivation } from "../lib/projectActivation.js";
 
-export function usePromoAuthSession({ appData }) {
+export function usePromoAuthSession() {
   const authReady = true;
   const [user, setUser] = useState(null);
+  const [identityReady, setIdentityReady] = useState(false);
   const [proStatus, setProStatus] = useState(null);
-  const [weeklyActive, setWeeklyActive] = useState(null);
 
   useEffect(() => {
     try {
       const ref = new URLSearchParams(window.location.search).get("ref");
-      if (ref) localStorage.setItem("pg_ref", ref);
+      if (isReferralAccountId(ref)) localStorage.setItem("pg_ref", ref);
     } catch {}
   }, []);
 
@@ -38,15 +38,10 @@ export function usePromoAuthSession({ appData }) {
   }, [authReady]);
 
   useEffect(() => {
-    if (!authReady) return;
-    supabase.from("vault_events").select("id", { count: "exact", head: true })
-      .gte("created_at", new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString())
-      .then(({ count }) => { if (typeof count === "number") setWeeklyActive(count); })
-      .catch(() => {});
-  }, [authReady]);
-
-  useEffect(() => {
     let alive = true;
+    let generation = 0;
+    let selectedUserId;
+    let timer;
 
     const writePlanKey = (sub) => {
       try {
@@ -58,75 +53,62 @@ export function usePromoAuthSession({ appData }) {
       } catch {}
     };
 
-    const syncAuthenticatedState = async (session, options = {}) => {
+    const acceptSession = (session, trackLogin = false) => {
       if (!alive) return;
       const currentUser = session?.user ?? null;
+      const nextUserId = currentUser?.id ?? null;
+      const changed = nextUserId !== selectedUserId;
       setUser(currentUser);
-
+      setIdentityReady(true);
+      if (!changed) return;
+      selectedUserId = nextUserId;
+      const selectedGeneration = ++generation;
+      clearTimeout(timer);
+      setProStatus(null);
+      writePlanKey(null);
       if (!currentUser) {
-        setProStatus(null);
-        writePlanKey(null);
+        resetAnalytics();
         return;
       }
-
-      if (options.trackLogin) {
-        trackEvent("vault_member_login");
-        trackEvent("promogrind_account_login");
-      }
-
-      window.VSSupabase = supabase;
-      window.VaultSDK?.init("promogrind", {
-        onReady: () => window.VaultSDK?.applyGates(),
-      });
-
-      const sub = await getSubscription();
-      if (!alive) return;
-      setProStatus(sub);
-      identifyUser(currentUser, sub);
-      writePlanKey(sub);
-
-      try {
-        const refCode = localStorage.getItem("pg_ref");
-        if (refCode && refCode !== currentUser.id) {
-          await supabase.from("referrals").insert({
-            referrer_id: refCode,
-            referred_user_id: currentUser.id,
-          });
-          localStorage.removeItem("pg_ref");
-        }
-      } catch {}
+      // Defer provider calls until Supabase releases its auth callback lock.
+      timer = setTimeout(async () => {
+        try {
+          if (currentUser.email_confirmed_at && currentUser.user_metadata?.signup_source === "promogrind") {
+            void recordProjectActivation(currentUser.id, "confirmed_signup");
+          }
+          const sub = await getSubscription();
+          if (!alive || generation !== selectedGeneration) return;
+          setProStatus(sub);
+          identifyUser(currentUser, sub);
+          writePlanKey(sub);
+          if (trackLogin) trackEvent("promogrind_account_login");
+          window.VSSupabase = supabase;
+          window.VaultSDK?.init("promogrind", { onReady: () => window.VaultSDK?.applyGates() });
+          const refCode = localStorage.getItem("pg_ref");
+          if (isReferralAccountId(refCode) && refCode !== currentUser.id) {
+            const { error } = await supabase.from("referrals").insert({ referrer_id: refCode, referred_user_id: currentUser.id });
+            if (!error && generation === selectedGeneration) localStorage.removeItem("pg_ref");
+          }
+        } catch { /* Keep account access usable when optional enrichment fails. */ }
+      }, 0);
     };
 
-    tryAuth().then(async (ok) => {
-      if (!ok) {
-        setUser(null);
-        setProStatus(null);
-        writePlanKey(null);
-        return;
-      }
-
+    const bootstrapGeneration = generation;
+    tryAuth().then(async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      await syncAuthenticatedState(session, { trackLogin: true });
-    });
+      if (generation === bootstrapGeneration) acceptSession(session);
+    }).catch(() => { if (generation === bootstrapGeneration) acceptSession(null); });
 
-    const { data: listener } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (event === "SIGNED_OUT") {
-        setUser(null);
-        setProStatus(null);
-        writePlanKey(null);
-        return;
-      }
-
-      await syncAuthenticatedState(session, {
-        trackLogin: event === "SIGNED_IN",
-      });
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      acceptSession(event === "SIGNED_OUT" ? null : session, event === "SIGNED_IN");
     });
 
     return () => {
       alive = false;
+      clearTimeout(timer);
       listener?.subscription?.unsubscribe();
     };
   }, []);
 
-  return { authReady, user, proStatus, weeklyActive };
+  return { authReady, identityReady, user, proStatus };
 }

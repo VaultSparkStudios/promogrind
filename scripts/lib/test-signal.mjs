@@ -74,6 +74,20 @@ function countList(v) {
 const BOUNDED_MODE = /\b(?:budget[- ]?deferred|deferred|partial|bounded|truncated|timed?[- ]?out)\b/i;
 const NOTE_CLAIMS_DEFERRAL = /(\d+)\s+files?\s+(?:remained\s+)?(?:budget[- ]?)?deferred|deferred\b[^.]*\bnot counted green/i;
 
+export function deferralCount(status = {}) {
+  const names = new Set();
+  let unnamed = 0;
+  for (const list of [status.testsDeferred, status.testsAssertionsDeferred]) {
+    if (!Array.isArray(list)) continue;
+    for (const entry of list) {
+      const name = typeof entry === 'string' ? entry : entry?.file;
+      if (name) names.add(String(name).replace(/\\/g, '/'));
+      else unnamed += 1;
+    }
+  }
+  return names.size + unnamed;
+}
+
 /**
  * describeBound(status) -> { bounded, reason, claimedDeferred, structuredDeferred, writerDefect }
  *

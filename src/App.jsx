@@ -1,8 +1,7 @@
-import React, { useState, useMemo, useEffect, useRef, Suspense } from "react";
+import React, { useState, useMemo, useEffect, useLayoutEffect, useRef, Suspense } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { startCheckout, startTrial } from "./auth.js";
 import { loadData, saveData, readSyncDiagnostics, triggerQueueFlush } from "./sync.js";
-import { flagCalcUsed } from "./lib/missions.js";
 import { toD, toA, toP, toF, f, calcROI, bestOdds, calcBonus, calcFirst, calcBoost, calcArb2, calcArb3, calcNV, calcNV3, calcEV, calcPH, calcMid, calcRO, calcDeposit, calcKelly, calcInsurance, calcTeaser, calcRR, calcParlay, calcSGP, calcHold, sensitivityBonus, sensitivityBoost, sensitivityFirst, KD, KL, K, font, fontD } from "./lib/shared.js";
 import SensitivityChip from "./components/SensitivityChip.jsx";
 const StatsRoute = React.lazy(() => import('./routes/StatsRoute.jsx'));
@@ -13,13 +12,13 @@ import { CSVImportModal } from "./app/CSVImportModal.jsx";
 import { CheckoutListener } from "./app/AppNotifications.jsx";
 import { AppCalculatorRouter } from "./app/AppCalculatorRouter.jsx";
 import { AppProviders, FeatureFlagProviders } from "./app/AppProviders.jsx";
-import { buildAppTabs, buildSlugMap, DEFAULT_SLUG, getAllCalcs, getCalcGroupIndex, SUBCATS } from "./app/appRoutes.js";
+import { appRoutePath, appRouteSlug, buildAppTabs, buildSlugMap, DEFAULT_SLUG, getAllCalcs, getCalcGroupIndex, isPublicTool, SUBCATS } from "./app/appRoutes.js";
 import { APP_CHROME_COPY, BET_TRACKER_UI, PUSH_UI } from "./app/appText.js";
 import { parseBetSlip } from "./app/parseBetSlip.js";
 import { StarterPackModal, OnboardingChecklist, MemberWelcomeCard } from "./app/AppSubcomponents.jsx";
 import OnboardingWizard, { ONBOARDING_KEY } from "./app/OnboardingWizard.jsx";
 import { usePromoAuthSession } from "./app/usePromoAuthSession.js";
-import { CANONICAL_APP_URL, FEATURE_FLAGS, getProjectAuthHref, getProjectAuthMode } from "./launchState.js";
+import { FEATURE_FLAGS, getProjectAuthHref, getProjectAuthMode } from "./launchState.js";
 import { trackFeatureEnabledUse, trackFeatureGateClick, trackFeatureGateSeen, trackLaunchEvent } from "./launchTelemetry.js";
 import { trackEvent, trackPage } from "./analytics.js";
 import { ToastCtx, useToast, AppDataCtx, FX, CurrencyCtx } from "./contexts.jsx";
@@ -32,40 +31,22 @@ import {
   GetStartedRoute, HoldCalc, InsurancePromo, KellyCriterion, LandingRoute, Ledger, LineShop,
   LiveScanner, NoVig, NoVig3Way, ParlayBuilder, ParlayHedge, PlusEV, PricingPage, ProfitBoost,
   PromoAdvisorPanel, PromoCalendar, PromoChat, PromoIntakeRoute, ReferralHub, RoundRobinCalc,
-  SGPEstimator, SmartPromoRecommender, StackBuilder, TaxesEstimatorWrapper, TeamAccounts,
-  TeaserCalc, TrackInsights, Tracker, WhatsNewRoute,
+  SGPEstimator, SmartPromoRecommender, StackBuilder, TaxesEstimatorWrapper, TeamAccounts, TeaserCalc, TrackInsights, Tracker, WhatsNewRoute,
+  AuthDialog, UserMenu, Glossary, KB, ProfitCertificate, Leaderboard, BetTracker, PromoFinder,
+  MiddleBet, OddsConvert, RolloverCalc, IncomeEstimator, FreeBetArbTracker, PromoJournal, OddsComparisonTable, PromoStacking,
+  DepositOptimizer, GutCheck, HedgeValidator, PromoArbFinder, PromoGuarantee,
 } from "./app/appLazyComponents.js";
 import AgeGate, { isAgeVerified } from "./components/AgeGate.jsx";
-import UserMenu from "./components/UserMenu.jsx";
-import AuthDialog from "./components/AuthDialog.jsx";
 import BookCTA from "./components/BookCTA.jsx";
-import Glossary from "./components/Glossary.jsx";
-import KnowledgeBase from "./components/KnowledgeBase.jsx";
-import ProfitCertificateRoute from "./components/ProfitCertificate.jsx";
-import LeaderboardRoute from "./components/Leaderboard.jsx";
 import DailyStreak from "./components/DailyStreak.jsx";
 import ShareCard from "./components/ShareCard.jsx";
-import { MiddleBet, OddsConvert, RolloverCalc, IncomeEstimator } from "./calculators/UtilityCalculators.jsx";
-import BetTracker from "./components/BetTracker.jsx";
-import PromoFinder from "./components/PromoFinder.jsx";
-import { FreeBetArbTracker, PromoJournal, OddsComparisonTable, PromoStacking } from "./components/TrackingTools.jsx";
-import { DepositOptimizer, GutCheck, HedgeValidator, PromoArbFinder, PromoGuarantee } from "./calculators/PromoDecisionCalculators.jsx";
 import { getQuickCalcFallbackSlug } from "./workflows/actionGraph.js";
 import { StateLegalAlert } from "./lib/stateLegal.jsx";
-function getInitialAuthMode() {
-  if (hasRecoveryHash()) return "update-password";
-  return getProjectAuthMode(window.location.search);
-}
-function hasRecoveryHash() {
-  try {
-    const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-    return params.get("type") === "recovery";
-  } catch {}
-  return false;
-}
-const KB = KnowledgeBase;
-const ProfitCertificate = ProfitCertificateRoute;
-const Leaderboard = LeaderboardRoute;
+import "./routes/tools.css";
+import { widgetPath, widgetTools } from "./widgets/routes.js";
+import { browserBackend, isHostedStaging } from './lib/runtimeBackend.js';
+const ToolsRoute = React.lazy(() => import('./routes/ToolsRoute.jsx'));
+const WorkspaceRoute = React.lazy(() => import('./routes/WorkspaceRoute.jsx'));
 const PromoBoard = CommunityPromoBoard;
 const useCurrency = () => React.useContext(CurrencyCtx);
 const EmailCapture = () => null;
@@ -82,16 +63,16 @@ const TABS = buildAppTabs({
 const slugMap = buildSlugMap(TABS);
 export default function App() {
   const [ageVerified, setAgeVerified] = useState(() => isAgeVerified());
-  const [authModalMode, setAuthModalMode] = useState(() => getInitialAuthMode());
   const [showPromoAdvisor, setShowPromoAdvisor] = useState(false);
+  const { authReady, identityReady, user, proStatus } = usePromoAuthSession();
   const {
     darkMode,
     toggleTheme,
     compactMode,
     toggleCompact,
     appData,
-    setAppData,
     syncAppData,
+    workspaceReady,
     syncStatus,
     syncDiagnostics,
     winW,
@@ -107,8 +88,7 @@ export default function App() {
     setShowCalcSearch,
     showOnboarding,
     dismissOnboarding,
-  } = usePromoAppShell({ onboardingKey: ONBOARDING_KEY });
-  const { authReady, user, proStatus, weeklyActive } = usePromoAuthSession({ appData });
+  } = usePromoAppShell({ onboardingKey: ONBOARDING_KEY, workspaceOwner: identityReady ? user?.id ?? null : undefined });
   const shellMaxWidth = viewport.contentMaxWidth;
   const shellPadding = viewport.shellPadding;
   const contentPadding = viewport.contentPadding;
@@ -138,7 +118,9 @@ export default function App() {
   const tabMemory = useRef({});
   const navigate = useNavigate();
   const location = useLocation();
-  const { pathname, search } = location;
+  const { pathname, search, hash } = location;
+  const hasRecoveryHash = new URLSearchParams(hash.slice(1)).get("type") === "recovery";
+  const authModalMode = hasRecoveryHash ? "update-password" : getProjectAuthMode(search);
   useEffect(() => {
     const header = headerRef.current;
     if (!header) return undefined;
@@ -152,13 +134,6 @@ export default function App() {
     observer.observe(header);
     return () => observer.disconnect();
   }, [pathname, search, isMobile, isTablet]);
-  const embedMode = useMemo(() => {
-    try {
-      const p = new URLSearchParams(search);
-      return p.get('embed') === '1' || p.has('embed');
-    } catch { return false; }
-  }, [search]);
-  const isEmbed = embedMode;
   const visitedSlugsRef = useRef(new Set());
   const [showSessionModal, setShowSessionModal] = useState(false);
   useEffect(()=>{
@@ -180,34 +155,45 @@ export default function App() {
     if (mode) params.set('auth', mode);
     else params.delete('auth');
     const nextSearch = params.toString();
-    navigate(`${pathname}${nextSearch ? `?${nextSearch}` : ''}`, { replace: true });
+    navigate({ pathname, search: nextSearch ? `?${nextSearch}` : '', hash: hasRecoveryHash ? '' : hash }, { replace: true });
   };
   const authHref = (mode) => getProjectAuthHref(mode, window.location.href);
   const closeAuthDialog = () => setAuthQueryMode(null);
-  const slug = pathname.replace(/^\/+/, "") || DEFAULT_SLUG;
-  const { gi = 0, ti = 0 } = slugMap[slug] || slugMap[DEFAULT_SLUG];
+  const slug = appRouteSlug(pathname);
+  const publicTool = isPublicTool(slug);
+  const requestedReceiptId = slug === 'profit-boost' && typeof location.state?.profitBoostReceiptId === 'string'
+    ? location.state.profitBoostReceiptId : null;
+  const savedReceipt = requestedReceiptId && workspaceReady
+    ? (appData.workflowInbox ?? []).find(({ id, source }) => id === requestedReceiptId && source === 'offer_receipt') : null;
+  const calculatorRegion = useRef(null);
+  useLayoutEffect(() => {
+    if (!publicTool || !ageVerified || authModalMode) return;
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    calculatorRegion.current?.focus({ preventScroll: true });
+  }, [pathname, publicTool, ageVerified, authModalMode, requestedReceiptId]);
+  const entry = slug === null ? undefined : slugMap[slug];
+  const { gi, ti } = entry || slugMap[DEFAULT_SLUG];
   const item = TABS[gi]?.items?.[ti];
   const goTo = (newGi, newTi) => {
     const resolvedTi = newTi !== undefined ? newTi : (tabMemory.current[newGi] ?? 0);
     tabMemory.current[newGi] = resolvedTi;
-    navigate("/" + TABS[newGi].items[resolvedTi].slug);
+    navigate(appRoutePath(TABS[newGi].items[resolvedTi].slug));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   useEffect(() => { window.VaultSDK?.applyGates(); }, [slug, proStatus]);
   useEffect(() => {
-    if (!authReady || slug === prevSlugRef.current) return;
+    if (!authReady || !entry || slug === prevSlugRef.current) return;
     prevSlugRef.current = slug;
     visitedSlugsRef.current.add(slug);
     trackPage(slug);
     try {
       const log = JSON.parse(localStorage.getItem('pg_usage_log')||'{}');
-      const wasEmpty = Object.keys(log).length === 0;
-      log[slug] = (log[slug]||0)+1;
-      localStorage.setItem('pg_usage_log', JSON.stringify(log));
-      flagCalcUsed(slug);
-      if(wasEmpty) trackEvent('first_calc_run');
+      if (publicTool) {
+        log[slug] = (log[slug] || 0) + 1;
+        localStorage.setItem('pg_usage_log', JSON.stringify(log));
+      }
     } catch(e) {}
-    trackEvent('calculator_viewed', { slug, name: item?.n ?? slug });
+    if (publicTool) trackEvent('calculator_viewed', { slug });
   }, [slug, authReady, gi]);
   useEffect(() => {
     const findAndOpen = (targetSlug) => {
@@ -230,20 +216,27 @@ export default function App() {
     return () => window.removeEventListener("pg:quick-calc", handler);
   }, [navigate]);
   useEffect(() => { tabMemory.current[gi] = ti; }, [gi, ti]);
+  useEffect(() => {
+    if (!publicTool) return;
+    if (widgetTools.has(slug) && new URLSearchParams(search).get('embed') === '1') {
+      window.location.replace(widgetPath(slug));
+      return;
+    }
+    const canonicalPath = appRoutePath(slug);
+    if (pathname !== canonicalPath) navigate({ pathname: canonicalPath, search, hash }, { replace: true });
+  }, [hash, navigate, pathname, publicTool, search, slug]);
+  const accountDialogOpen = Boolean(authModalMode && (!user || ["reset", "update-password"].includes(authModalMode)));
+  const accountDialog = accountDialogOpen && (isHostedStaging && !browserBackend
+    ? <div role="status" style={{ padding: 16 }}>Account access is unavailable until the isolated staging backend is configured. <button type="button" onClick={closeAuthDialog}>Dismiss</button></div>
+    : <Suspense fallback={null}><AuthDialog open mode={authModalMode} onClose={closeAuthDialog} onModeChange={setAuthQueryMode} /></Suspense>);
   if (pathname === '/stats' || pathname === '/stats/') {
-    return <Suspense fallback={<div style={{ padding: 32 }}>Loading statistics…</div>}><StatsRoute darkMode={darkMode} toggleTheme={toggleTheme} /></Suspense>;
+    return <Suspense fallback={<div style={{ padding: 32 }}>Loading statistics…</div>}><StatsRoute darkMode={darkMode} toggleTheme={toggleTheme} />{accountDialog}</Suspense>;
   }
-  if (pathname.startsWith("/land/")) {
+  if (pathname === "/" || pathname.startsWith("/land/")) {
     return (
       <Suspense fallback={<div style={{ padding: 32, textAlign: "center" }}><LoadingState /></div>}>
         <LandingRoute darkMode={darkMode} toggleTheme={toggleTheme} />
-      </Suspense>
-    );
-  }
-  if (pathname === "/") {
-    return (
-      <Suspense fallback={<div style={{ padding: 32, textAlign: "center" }}><LoadingState /></div>}>
-        <LandingRoute darkMode={darkMode} toggleTheme={toggleTheme} />
+        {accountDialog}
       </Suspense>
     );
   }
@@ -257,6 +250,15 @@ export default function App() {
       </div>
       </FeatureFlagProviders>
     );
+  }
+  if (/^\/(workspace(?:\/offers)?|account|learn|help|methodology)\/?$/.test(pathname)) {
+    return <AppProviders appData={appData} syncAppData={syncAppData} user={user} syncDiagnostics={syncDiagnostics} syncStatus={syncStatus} isOnline={isOnline} compactMode={compactMode} currencyCtxVal={currencyCtxVal}>
+      <Suspense fallback={<LoadingState />}><WorkspaceRoute path={pathname.replace(/\/$/, "")} identityReady={identityReady} workspaceReady={workspaceReady} darkMode={darkMode} toggleTheme={toggleTheme} currency={currency} setCurrency={setCurrency} /></Suspense>
+      {accountDialog}
+    </AppProviders>;
+  }
+  if (/^\/tools\/?$/.test(pathname) || (!entry && !authModalMode)) {
+    return <Suspense fallback={<LoadingState />}><ToolsRoute missing={!/^\/tools\/?$/.test(pathname)} signedIn={Boolean(user)} darkMode={darkMode} toggleTheme={toggleTheme} />{accountDialog}</Suspense>;
   }
   const g = TABS[gi];
   const isLiveTool = !!item?.pro;
@@ -292,11 +294,12 @@ export default function App() {
     }
   };
   const allCalcs = getAllCalcs(TABS);
-  const handleCalcNavigate = (slug) => navigate('/'+slug);
+  const handleCalcNavigate = (slug) => navigate(appRoutePath(slug));
   const CALC_GI = getCalcGroupIndex(TABS);
-  if (!authReady) {
+  if (!publicTool && (!authReady || !workspaceReady)) {
     return (
       <div style={{fontFamily:font,fontSize:14,color:K.tx,background:K.bg,minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",padding:"20px"}}>
+        {accountDialog}
         <div style={{maxWidth:480,width:"100%",textAlign:"center"}}>
           <div style={{fontFamily:fontD,fontSize:32,fontWeight:800,color:K.gn,marginBottom:4,letterSpacing:"-1px"}}>PROMOGRIND</div>
           <div style={{fontSize:14,color:K.mt,letterSpacing:"2px",textTransform:"uppercase",marginBottom:12}}>Free Sportsbook Promo Conversion Tools</div>
@@ -326,35 +329,42 @@ export default function App() {
               Already have an account? Sign in →
             </a>
           </div>
-          <div style={{fontSize:12,color:K.dm,letterSpacing:"1.5px",textTransform:"uppercase"}}>Connecting your account…</div>
+          <div role="status" style={{fontSize:12,color:K.dm,letterSpacing:"1.5px",textTransform:"uppercase"}}>Loading your workspace…</div>
         </div>
       </div>
     );
   }
-  if (embedMode) {
-    return (
-      <AppProviders appData={appData} syncAppData={syncAppData} user={user} syncDiagnostics={syncDiagnostics} syncStatus={syncStatus} isOnline={isOnline} compactMode={compactMode} currencyCtxVal={currencyCtxVal}>
-      <div style={{fontFamily:font,fontSize:14,color:K.tx,background:K.bg,minHeight:"100vh",padding:16}}>
-        <AppCalculatorRouter slug={slug} item={item} isLiveTool={isLiveTool} proStatus={proStatus} compareMode={false} calcGroupIndex={CALC_GI} groupIndex={gi} group={g} isDesktop={isDesktop} compareSlug={compareSlug} setCompareSlug={setCompareSlug} DailyDashboard={DailyDashboard} navigate={navigate} />
-        {isEmbed && (
-          <div style={{position:'fixed',bottom:8,right:12,fontSize:12,color:'#475569',opacity:0.7,zIndex:9999}}>
-            Powered by <a href={CANONICAL_APP_URL} target="_blank" rel="noopener" style={{color:'#4ade80',textDecoration:'none'}}>PromoGrind</a>
+  if (publicTool) {
+    return <AppProviders appData={appData} syncAppData={syncAppData} user={user} syncDiagnostics={syncDiagnostics} syncStatus={syncStatus} isOnline={isOnline} compactMode={compactMode} currencyCtxVal={currencyCtxVal}>
+      <div className="tool-directory" style={{ "--page": K.bg, "--panel": K.s1, "--border": K.bd, "--text": K.tx, "--muted": K.dm, "--accent": K.gn, fontFamily: font }}>
+        <nav className="tool-directory__nav" aria-label="Calculator navigation">
+          <a href="/tools" className="tool-directory__brand">PromoGrind</a>
+          <div>
+            <a href="/tools">All tools</a><a href="/workspace">Workspace</a>
+            <a href={user ? "/account" : authHref('signin')}>{user ? "Account" : "Sign in"}</a>
+            {gi === CALC_GI && <button type="button" aria-pressed={compareMode} onClick={() => setCompareMode(!compareMode)}>Compare</button>}
+            <button type="button" onClick={toggleTheme}>{darkMode ? "Light theme" : "Dark theme"}</button>
           </div>
-        )}
+        </nav>
+        {accountDialog}
+        {!ageVerified && <AgeGate onVerified={() => setAgeVerified(true)} />}
+        {showCalcSearch && <CalcSearch allCalcs={allCalcs} onNavigate={handleCalcNavigate} onClose={()=>setShowCalcSearch(false)}/>}
+        <main ref={calculatorRegion} tabIndex={-1} aria-label={item?.n} className="tool-directory__main calculator-main">
+          {requestedReceiptId && !workspaceReady ? <p role="status">Loading saved receipt…</p> : <>
+            {requestedReceiptId && !savedReceipt && <p role="status">This receipt is unavailable in the current workspace.</p>}
+            <AppCalculatorRouter key={savedReceipt ? `${slug}:${user?.id ?? 'device'}:${savedReceipt.id}` : slug} slug={slug} item={item} isLiveTool={false} compareMode={compareMode} calcGroupIndex={CALC_GI} groupIndex={gi} group={g} isDesktop={isDesktop} compareSlug={compareSlug} setCompareSlug={setCompareSlug} calculatorReceipt={savedReceipt?.decisionReceipt} onExitReceipt={requestedReceiptId ? () => navigate({ pathname, search, hash }, { replace: true, state: null }) : undefined} navigate={navigate} />
+          </>}
+          <p><a href="/methodology">Calculation methodology</a>{" · "}<a href={`/help?tool=${slug}#report-result`}>Help with a result</a></p>
+        </main>
+        <AppFooter />
       </div>
-      </AppProviders>
-    );
+    </AppProviders>;
   }
   return (
     <AppProviders appData={appData} syncAppData={syncAppData} user={user} syncDiagnostics={syncDiagnostics} syncStatus={syncStatus} isOnline={isOnline} compactMode={compactMode} currencyCtxVal={currencyCtxVal}>
     <div style={{fontFamily:font,fontSize:14,color:K.tx,background:K.bg,minHeight:"100vh"}}>
       <CheckoutListener/>
-      <AuthDialog
-        open={!!authModalMode}
-        mode={authModalMode || 'signup'}
-        onClose={closeAuthDialog}
-        onModeChange={setAuthQueryMode}
-      />
+      {accountDialog}
       {!ageVerified && <AgeGate onVerified={() => setAgeVerified(true)} />}
       <TrustStrip/>
       {!isOnline && (
@@ -363,7 +373,7 @@ export default function App() {
         </div>
       )}
       {showSessionModal&&<SessionModal appData={appData} visitedSlugsRef={visitedSlugsRef} onClose={()=>setShowSessionModal(false)}/>}
-      {showOnboarding && <OnboardingWizard onDone={dismissOnboarding}/>}
+      {showOnboarding && !publicTool && !authModalMode && ageVerified && <OnboardingWizard onDone={dismissOnboarding}/>}
       {showCalcSearch && <CalcSearch allCalcs={allCalcs} onNavigate={handleCalcNavigate} onClose={()=>setShowCalcSearch(false)}/>}
       {/* ── Site Header ────────────────────────────────────────────────────── */}
       <header ref={headerRef} style={{
@@ -375,7 +385,7 @@ export default function App() {
         WebkitBackdropFilter:'blur(12px)',
         boxShadow:'0 10px 24px rgba(0,0,0,0.12)',
       }}>
-        <div style={{maxWidth:shellMaxWidth,margin:'0 auto',display:'flex',alignItems:'center',justifyContent:'space-between',gap:10}}>
+        <div style={{maxWidth:shellMaxWidth,margin:'0 auto',display:'flex',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:10}}>
           {/* ── Logo ─────────────────────────────────────────────────── */}
           <button type="button" aria-label="Go to PromoGrind dashboard" style={{cursor:'pointer',flexShrink:0,minWidth:0,background:'transparent',border:0,padding:0,textAlign:'left',fontFamily:font}} onClick={()=>navigate('/'+DEFAULT_SLUG)}>
             <div style={{fontFamily:fontD,fontSize:isMobile?18:21,fontWeight:800,color:K.gn,letterSpacing:'-0.5px',lineHeight:1}}>
@@ -390,9 +400,7 @@ export default function App() {
               <div style={{display:'flex',gap:14,marginTop:6,alignItems:'baseline',flexWrap:'wrap'}}>
                 {[
                   [String(TABS.filter(g=>g.group==='Convert'||g.group==='Calculate').reduce((n,g)=>n+g.items.length,0)),'Calculators'],
-                  ['Free','Forever'],
-                  ['Clear','Availability labels'],
-                  ...(weeklyActive>0?[[String(weeklyActive),'grinders this week']]:[]),
+                  ['Free','Guest access'],
                 ].map(([val,label])=>(
                   <div key={label} style={{display:'flex',alignItems:'baseline',gap:4}}>
                     <span style={{fontSize:14,fontWeight:700,color:K.gn,fontFamily:fontD}}>{val}</span>
@@ -403,7 +411,7 @@ export default function App() {
             )}
           </button>
           {/* ── Right controls ───────────────────────────────────────── */}
-          <div style={{display:'flex',alignItems:'center',gap:isMobile?6:10,flexShrink:0}}>
+          <div style={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:isMobile?6:10,minWidth:0}}>
             {/* Streak — hide on mobile (shown in mobile strip below) */}
             {!isMobile && <DailyStreak/>}
             {/* Advisor */}
@@ -456,7 +464,7 @@ export default function App() {
               {darkMode ? "☀" : "☾"}
             </button>
             {/* UserMenu — auth widget */}
-            <UserMenu
+            <Suspense fallback={<span aria-hidden="true" style={{ width: 44 }} />}><UserMenu
               user={user}
               mobile={isMobile}
               proStatus={proStatus}
@@ -468,7 +476,7 @@ export default function App() {
               setCurrency={setCurrency}
               syncStatus={syncStatus}
               onSessionClick={()=>setShowSessionModal(true)}
-            />
+            /></Suspense>
           </div>
         </div>
         {/* ── Mobile utility strip ─────────────────────────────────── */}
@@ -640,8 +648,8 @@ export default function App() {
       {isMobile && <div style={{height:82}}/>}
       <MobileBottomNav gi={gi} goTo={goTo} tabs={TABS}/>
       <Suspense fallback={null}>
-        {showPromoAdvisor && <PromoAdvisorPanel user={user} proStatus={proStatus} onClose={() => setShowPromoAdvisor(false)} />}
-        <PromoChat navigate={navigate} mobile={isMobile}/>
+        {showPromoAdvisor && <PromoAdvisorPanel key={user?.id} user={user} proStatus={proStatus} onClose={() => setShowPromoAdvisor(false)} />}
+        <PromoChat key={user?.id} navigate={navigate} mobile={isMobile}/>
       </Suspense>
     </div>
     </AppProviders>

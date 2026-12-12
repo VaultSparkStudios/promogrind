@@ -1,5 +1,5 @@
 import { assertEquals, assert } from "https://deno.land/std@0.168.0/testing/asserts.ts";
-import { redactAdvisorInput, sanitizeAdvisorContext, sanitizeChatPayload } from "./advisor-privacy.ts";
+import { formatAdvisorProfile, redactAdvisorInput, sanitizeAdvisorContext, sanitizeChatPayload } from "./advisor-privacy.ts";
 
 Deno.test("advisor privacy redacts identifiers without changing ordinary odds", () => {
   const redacted = redactAdvisorInput("jane@example.com has account ID ABC123456 and +120 odds");
@@ -17,6 +17,22 @@ Deno.test("advisor profile context requires explicit consent", () => {
 
 Deno.test("advisor profile context rejects out-of-bounds values", () => {
   assertEquals(sanitizeAdvisorContext({ bankroll: -1, books: ["<script>"] }, true), undefined);
+  for (const value of [null, true, false, [], {}, " ", "12 dollars", "0x10"]) {
+    assertEquals(sanitizeAdvisorContext({ bankroll: value, hitRate: value }, true), undefined);
+  }
+  const books = [false, 12, "FanDuel", " fanduel ", "555 123 4567", "Member A123456", "bet365"];
+  assertEquals(sanitizeAdvisorContext({ bankroll: " 500.25 ", books }, true), {
+    bankroll: 500.25, books: ["FanDuel", "bet365"],
+  });
+});
+
+Deno.test("advisor receipts name exactly the profile fields appended to the prompt", () => {
+  const context = { bankroll: 0, hitRate: 0, books: ["DraftKings"] };
+  assertEquals(formatAdvisorProfile(sanitizeAdvisorContext(context, true)), {
+    fields: ["bankroll", "books", "hitRate"], text: "\n\nUser profile: bankroll $0 | active books: DraftKings | hit rate 0%",
+  });
+  assertEquals(formatAdvisorProfile(sanitizeAdvisorContext(context, false)), { fields: [], text: "" });
+  assertEquals(formatAdvisorProfile(sanitizeAdvisorContext({ bankroll: null, hitRate: false }, true)), { fields: [], text: "" });
 });
 
 Deno.test("chat privacy requires the versioned contract and re-redacts message history", () => {
@@ -42,9 +58,10 @@ Deno.test("chat privacy includes bounded profile fields only after consent", () 
     personalizationConsent: true,
     message: "Compare this offer",
     history: [],
-    userContext: { bankroll: 500, books: ["DraftKings"], privateNote: "drop" },
+    userContext: { bankroll: 0, books: ["DraftKings"], hitRate: 0.7, topPromoType: "deposit_match", privateNote: "drop" },
   });
   assert(result.ok);
-  assertEquals(result.userContext, { bankroll: 500, books: ["DraftKings"] });
+  assertEquals(result.userContext, { bankroll: 0, books: ["DraftKings"] });
   assertEquals(result.receipt.profileFields, ["bankroll", "books"]);
+  assertEquals(result.profileText, "\n\nUser profile: bankroll $0 | active books: DraftKings");
 });

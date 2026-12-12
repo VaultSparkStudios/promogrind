@@ -30,6 +30,7 @@ try {
   for (const source of [
     "supabase/functions/calc-api/calculator-contract.json",
     "supabase/functions/calc-api/index.ts",
+    "supabase/functions/calc-api/handler.ts",
     "context/LAUNCH_PROOFS.json",
     "src/launchState.js",
   ]) {

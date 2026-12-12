@@ -1,0 +1,3807 @@
+{
+  "schemaVersion": 1,
+  "themes": [
+    "dark",
+    "light"
+  ],
+  "captures": [
+    {
+      "file": "s134/before-landing-desktop.webp",
+      "page": "/ — public release reference",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "before",
+      "captureBatch": "production-reference",
+      "originalSha256": "3c260767aa966d490262f17e90ca7d36e519f635bd66c77463e79c77a057d8a3",
+      "rawRgbaSha256": "283ea2afb70c86fc8509a927261d59db074224a1526ea6bd0824dc9b1ee084a7"
+    },
+    {
+      "file": "s134/before-landing-mobile.webp",
+      "page": "/ — public release reference",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "before",
+      "captureBatch": "production-reference",
+      "originalSha256": "da9d6f64751f864e24c5754bedfc019e6ae0cb9935e7d14c12614d44dd825146",
+      "rawRgbaSha256": "2f5df633352ccf610a0bc55bf1e89f1a1b5da43d69a9aecc46969b6fb5dfb619"
+    },
+    {
+      "file": "s134/before-boost-desktop.webp",
+      "page": "/profit-boost/ — guide after following the old calculator link",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "before",
+      "captureBatch": "production-reference",
+      "originalSha256": "6e7cba8fd1c4950240e24e8c5dfa43889eddf3038dcb31c01bcf15c097ffad03",
+      "rawRgbaSha256": "010b71f3da4759abec2409276fdf2019ffddf06883f3dbb924c2a7a1f86a9396"
+    },
+    {
+      "file": "s134/before-boost-mobile.webp",
+      "page": "/profit-boost/ — public guide reference",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "before",
+      "captureBatch": "production-reference",
+      "originalSha256": "a49986dd5e820612dca73d4b904e8889f997f16ea511039dc06f8b80f204edfa",
+      "rawRgbaSha256": "f3c473f547a73733080db4a3b6974cf67aa7b61e6c130b34ff0c74aba090c002"
+    },
+    {
+      "file": "s134/before-auth-app-desktop.webp",
+      "page": "/dashboard?auth=signin — compatibility sign-in reference",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "before",
+      "captureBatch": "production-reference",
+      "originalSha256": "d1fea088c3a561a566dbf009e554fc2a500588ba7c69e7e500b843abd382dbcf",
+      "rawRgbaSha256": "0bd4495201d1d88e30bd1b2eb6fba9857994218b7b58dd34f366091d7df9725e"
+    },
+    {
+      "file": "s134/before-auth-app-mobile.webp",
+      "page": "/dashboard?auth=signup — compatibility signup reference",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "before",
+      "captureBatch": "production-reference",
+      "originalSha256": "3cfb25fb80c631ee64cf1018620a8ba444d4ec38bab080717c1897ae3036bc54",
+      "rawRgbaSha256": "c275b8e5ea2d41bf1da1065f7a38f67c8264cbdc08e211460c9e4b88ee13ebbc"
+    },
+    {
+      "file": "s134/dark-1440-guide.webp",
+      "page": "/profit-boost/",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "fc82e6aff77c6b2689819630c06fd473ef5d82063ecdb40d82c0afe2988ea49b",
+      "rawRgbaSha256": "ab9d61bb982ad50906fd47e95de739cf754e548b36b8ce3947bbb750067fdf6e"
+    },
+    {
+      "file": "s134/dark-1440-boost.webp",
+      "page": "/tools/profit-boost?s=50&o=%2B200&bp=50&mx=25&ho=-220",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "de1be09832ac6e26e2247d4f36eb486a397823fde9837a91b415eeb2037c351d",
+      "rawRgbaSha256": "e90463afb6922c558be354879596b108e01e709f38d5d9beaca7486a6fa01863"
+    },
+    {
+      "file": "s134/dark-1440-practice.webp",
+      "page": "/tools/profit-boost?demo=1",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "92b2e165aca7fc33ff2ca568004b98adf4969c8e862da949c9054b437598c16b",
+      "rawRgbaSha256": "347e15cc203090f0cb398de1243494c854b0ae3d7e0cadbc8d23a0c6fbb18fc8"
+    },
+    {
+      "file": "s134/dark-1440-bonus.webp",
+      "page": "/tools/bonus-bet",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "c4c2581d5c7d19ccea2cb91b9a659ecfcd45e5b0a7894d5b4e362d0e0dd12b25",
+      "rawRgbaSha256": "4e65ddc37d18c5de535bd08b7e8c6537dda940ede01850d8602fd2d3b6e0ad82"
+    },
+    {
+      "file": "s134/dark-1440-partial.webp",
+      "page": "/tools/profit-boost?s=50&o=%2B200&bp=50&mx=25&ho=-220 — expanded accepted-hedge review, settlement unknown",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "0930032d34b617778d206bfcd4f8c873c30c3c3abf11a5473ff8ee7fb75577c0",
+      "rawRgbaSha256": "800d7170cc95401e21199b01f37e1dbe6c0c23021e9a24011bcd92a3ecc72bf7"
+    },
+    {
+      "file": "s134/dark-1440-zero.webp",
+      "page": "/tools/profit-boost?s=50&o=%2B200&bp=50&mx=0&ho=-220",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "3fc6a3ec7fd3a7437333c995aff92887fbcc401dabdfe9be2109be8b09b555a8",
+      "rawRgbaSha256": "d888e5e874887d6ee6964379ca71deabf1841ecaea59fedfb7956628685e028b"
+    },
+    {
+      "file": "s134/dark-1440-directory.webp",
+      "page": "/tools",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "bccc9e407e7181fdb0359bbec82770b999c9067e78d69eca0763656da0b05fac",
+      "rawRgbaSha256": "9c3ac6b8a7d3517bab4ea66d82112d37135fe10801be53676bd5dbf358d3f28d"
+    },
+    {
+      "file": "s134/dark-1440-landing.webp",
+      "page": "/",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "138b6ab7ade691daa8eb16e973a6a8b45e747c28728e220dee9a86a71956185f",
+      "rawRgbaSha256": "0dc0229fabf7dffac328503340828e976d095dbbc4076e8fbe935715571916f3"
+    },
+    {
+      "file": "s134/dark-1440-stats-auth.webp",
+      "page": "/stats?auth=signin",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "9f1eb953b0afef1fbe79df7dbd6b3509c9d35e51781637935b79e2b19b6459a3",
+      "rawRgbaSha256": "5739afaf5398fcc75d4933a8d008efab18a0dd5700389c70bd993ce8a4cf363a"
+    },
+    {
+      "file": "s134/dark-1440-tools-auth.webp",
+      "page": "/tools?auth=signin",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "a71e4e76f26044ab89e22540dca983dc9443642d10d9bb8b0c87241ab7017e1e",
+      "rawRgbaSha256": "b7c8b03655d4bebfe2ec397c336666042ca675beace20056c4349951920275c9"
+    },
+    {
+      "file": "s134/dark-1440-account.webp",
+      "page": "/account",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "521f92e5089a1fe9fd38bad28bee652b25795a9d747348ce73e89d2051e58948",
+      "rawRgbaSha256": "b495b2d7918f9e830f0af56ac6f9efca1f6a5a08a15e5585849cefe1738f5d70"
+    },
+    {
+      "file": "s134/dark-1440-workspace.webp",
+      "page": "/workspace",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "c37fcb3a3ed41108f4d8ae59968029de6b2feb6884722812850103d8c7bf11a6",
+      "rawRgbaSha256": "85de5d077317586a69220d83ef82bba716f3fa51a827e20145dbc82f1578b3ef"
+    },
+    {
+      "file": "s134/dark-1440-learn.webp",
+      "page": "/learn",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "bbf3ead86f2e3752b6b299b66c440509ee3df042d80e75f589016af6f797ad9f",
+      "rawRgbaSha256": "718ebccbd311c7c5d987cd7ec6ac6789bd85f285618841ae129f683ec245a4f5"
+    },
+    {
+      "file": "s134/dark-1440-report.webp",
+      "page": "/help?tool=profit-boost#report-result",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "8f7168e6849a8fd4f447db18fe3e7377e7aba36688bb558711d0884ce4d11cf7",
+      "rawRgbaSha256": "9f9f06daade71e3303a2af1eb97e2ecd611b02ed6ff4da5ba8f652c8f7afb287"
+    },
+    {
+      "file": "s134/dark-1440-help.webp",
+      "page": "/help",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "14f18b6d2670d12657dc3fb4138a69cfadf537725ffed98ac3bcaab041aa4fbc",
+      "rawRgbaSha256": "752aab630c899da96219a4d1ec6f63f08771364bf15f5f4d3257fc2bc48a3fe9"
+    },
+    {
+      "file": "s134/dark-1440-methodology.webp",
+      "page": "/methodology",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "3f87a6654690c53a576be0a9216865015b6ffb49839d6af2edb43dfc1f9e04f0",
+      "rawRgbaSha256": "8661e0e63c7c016d3b94d68f0455f968eb8ade6cc3e4c53840f6b6007c66efda"
+    },
+    {
+      "file": "s134/dark-1440-widget.webp",
+      "page": "/widgets/?tool=profit-boost",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "05e3f9cc6bbec9bfa2b09a2ca658fd856dbb80ce9364bb4ba25f5e8c97512706",
+      "rawRgbaSha256": "197bade782e452d1b9d19278d35f63a0133b7fb142ed8c1ef16c31a5f36f4b40"
+    },
+    {
+      "file": "s134/dark-390-guide.webp",
+      "page": "/profit-boost/",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "96f00f4471c3401dd6048bacb1e1f4c54200d78013dd1bca026d1889dac66c35",
+      "rawRgbaSha256": "acc2e6d5918b1a26d67890cb512f6cd4786496b8a4573a6f77998163fc1349b2"
+    },
+    {
+      "file": "s134/dark-390-boost.webp",
+      "page": "/tools/profit-boost?s=50&o=%2B200&bp=50&mx=25&ho=-220",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "4725ea2437e2abdb9bf11855699deff2b63ac74bc7a6081e039baf1fce5b842c",
+      "rawRgbaSha256": "01c55d419307c02c5c323daf6b78b488acf80addcb5a9be8349e0fd16eadc3bb"
+    },
+    {
+      "file": "s134/dark-390-practice.webp",
+      "page": "/tools/profit-boost?demo=1",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "0cc0d621bcf01c674bf21ac47f41a5f626c377983283845de603df9b4180c470",
+      "rawRgbaSha256": "377bc008ece6e6fbb9db22fa6659149863cba88bbc4368f928a1cac7ec9ace4d"
+    },
+    {
+      "file": "s134/dark-390-bonus.webp",
+      "page": "/tools/bonus-bet",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "507895c46b0aaec1ac476d478b430c24028c18b2f4c8748c19fd3e80c1650331",
+      "rawRgbaSha256": "3ef5f85b67a6c54721c020edc81e0cf4dc4fd65061e7b490cfffafccecc50b00"
+    },
+    {
+      "file": "s134/dark-390-partial.webp",
+      "page": "/tools/profit-boost?s=50&o=%2B200&bp=50&mx=25&ho=-220 — expanded accepted-hedge review, settlement unknown",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "41e54a853a9edc60246bae959c23f35fbb6fa04d097b96a6dc3e2ae37f746581",
+      "rawRgbaSha256": "3faa9f468c75cc39dd06772b5f79f6118118fbde34d61b4ccad9e1ae2889e352"
+    },
+    {
+      "file": "s134/dark-390-zero.webp",
+      "page": "/tools/profit-boost?s=50&o=%2B200&bp=50&mx=0&ho=-220",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "00f424a3769fea87a73aa7e650bdf908324adee244fc999ec4ee97d8c286e044",
+      "rawRgbaSha256": "052b71577c155fe744496964fb8c5e9f9ec39756c750dc5b8097173e322540bf"
+    },
+    {
+      "file": "s134/dark-390-directory.webp",
+      "page": "/tools",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "7cc93c8f7dacd2eed18e4e8317f311a8ba67fb629f48cb28cbc28054c116479b",
+      "rawRgbaSha256": "cfaeca552343492a3d8c2ffddbde31a3695e84e6eaa3d5a9615ec66c81f3dde6"
+    },
+    {
+      "file": "s134/dark-390-landing.webp",
+      "page": "/",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "7ebd8cae33ba57bc3be2f819961e0ca230f7176bc1fcca60c7b3a32f147fef87",
+      "rawRgbaSha256": "ba69ba421d0936cf8880637d9bf275399ee2636dcebc562707b7978c95b9f69f"
+    },
+    {
+      "file": "s134/dark-390-stats-auth.webp",
+      "page": "/stats?auth=signin",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "81838239464c1c9a593e12165c74d1264b0c5b2a74367ad8a0728f22d56daa2c",
+      "rawRgbaSha256": "972c44b37962210be16177bfedc539fe2ccac2fcf87b631c24d4808706a9bfe7"
+    },
+    {
+      "file": "s134/dark-390-tools-auth.webp",
+      "page": "/tools?auth=signin",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "c12e7010cb2ee8e54f3820a534fafa6aa75d697e97c0f5141d3c2b863494f205",
+      "rawRgbaSha256": "5bbf91032df804881fa3890cab92e67b3497d49f8c9baf3ae6749bbe45fd9f0e"
+    },
+    {
+      "file": "s134/dark-390-account.webp",
+      "page": "/account",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "b3c784a39ec590c3fa6b37699932bc6e8353c2538f0dfdbb73f4fc5158af0200",
+      "rawRgbaSha256": "61b0c0cc03aab832eed95ec4ae614a82c7c43c9d8c3cd988a97bad1286576bca"
+    },
+    {
+      "file": "s134/dark-390-workspace.webp",
+      "page": "/workspace",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "395983c9012b15dead6eb5bd4693cbab89ee73d008a56305c31126ac8196c678",
+      "rawRgbaSha256": "0b417f5c63849dd42d32c57cb3bc7cb8194c761cd8f8526383da661d13eb8ff0"
+    },
+    {
+      "file": "s134/dark-390-learn.webp",
+      "page": "/learn",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "d35cd790aefee047d198f3421f917fc01ae3be2f7ae7a26e7798ccacfad0f53a",
+      "rawRgbaSha256": "4577f1ccfd1caec8bf1df164971489a3e954500ba4a948cc041696769a1ffae8"
+    },
+    {
+      "file": "s134/dark-390-report.webp",
+      "page": "/help?tool=profit-boost#report-result",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "f44e6f52941a20e8ea9954f86912c7354ae4acb5f46d6a8ca3b179c24b3803e4",
+      "rawRgbaSha256": "845616920751bc0790f329c6a706bb5e36aa96053322bc718bd29494a0b385c8"
+    },
+    {
+      "file": "s134/dark-390-help.webp",
+      "page": "/help",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "0347a5282b83fa1080004c8beb501e031d80715964a18ace1adc4ca1e8599f65",
+      "rawRgbaSha256": "877f6d17be1a8d0718bbbff8c18ffcca0718f098ef5d0f01f167a1617d340070"
+    },
+    {
+      "file": "s134/dark-390-methodology.webp",
+      "page": "/methodology",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "98f4259d9bf0c3d351638890da2b2668cad738f20390838f8260dad5eeb9e1f7",
+      "rawRgbaSha256": "4003114949d2a1d37e69104d703a7d3bd47fb4772c791dc1a81c30f5a35a8667"
+    },
+    {
+      "file": "s134/dark-390-widget.webp",
+      "page": "/widgets/?tool=profit-boost",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "a51bf806981c0a5c6a24b7979f59f0fcdb7eddf37cd3f4811582e7dada5180b6",
+      "rawRgbaSha256": "f63212c4a2c592349f7f5e5ecc879982ca92a5900648cbf0a54dad21aa6b19fc"
+    },
+    {
+      "file": "s134/light-1440-guide.webp",
+      "page": "/profit-boost/",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "cc68f11c274c52976fa9ee3891389a7d4dcf0237267e133ddff49af2e61410f9",
+      "rawRgbaSha256": "52f37f1b2773314357cd41bcdfc4701834223f1090254b11e62efbed5661fcbc"
+    },
+    {
+      "file": "s134/light-1440-boost.webp",
+      "page": "/tools/profit-boost?s=50&o=%2B200&bp=50&mx=25&ho=-220",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "2fb6b9f8f5e736d5de336213a293bdd16f2af9a863d6413c7bda50eaaa2b45fc",
+      "rawRgbaSha256": "5e1f5747d35636294c9a52555f077c5a4fa3ee77e7fde46244502e7288dfd07f"
+    },
+    {
+      "file": "s134/light-1440-practice.webp",
+      "page": "/tools/profit-boost?demo=1",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "ef5387a7789ea8f9d36de73d51f0352acdd57b98317724607e5d0ddac0e1a2b9",
+      "rawRgbaSha256": "d1f60343e53de0a6c5158e3202c9615491a1831c3c4a490f01af6c1ba3968116"
+    },
+    {
+      "file": "s134/light-1440-bonus.webp",
+      "page": "/tools/bonus-bet",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "47dff57d0f8d94492d0baa9d6a37e304a85e3cde849b39d3ee9435477dd79a87",
+      "rawRgbaSha256": "31337a8a15f81ad9184eb5e444102ecc594ca29fe282b2c51420dfcf3793eeff"
+    },
+    {
+      "file": "s134/light-1440-partial.webp",
+      "page": "/tools/profit-boost?s=50&o=%2B200&bp=50&mx=25&ho=-220 — expanded accepted-hedge review, settlement unknown",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "08735231da062f0cec527de099ae039f19bc540817853b3d4b1ecd0afa274f73",
+      "rawRgbaSha256": "d7eb2c2aa17231d5b1cb97e9d6482f5b341f7dda9c361b4fe2ffe668fd7ccdf7"
+    },
+    {
+      "file": "s134/light-1440-zero.webp",
+      "page": "/tools/profit-boost?s=50&o=%2B200&bp=50&mx=0&ho=-220",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "36f0f3dbe29e95fc6ed1e8eeda639c3f1f405d8e59bbfddc773602a76bbdccfa",
+      "rawRgbaSha256": "777d37d19a4c317290996a4cc6cde4aafe218a29f8b9a6d70f10970193644bd1"
+    },
+    {
+      "file": "s134/light-1440-directory.webp",
+      "page": "/tools",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "d04f08cac9a6c0e6b589e9747518043de14c614b5e3374d504814603e3c032aa",
+      "rawRgbaSha256": "4c6c018da635caad5b62d0e843bb7c4a25f30bec71feb4fec9cb12a7bafff766"
+    },
+    {
+      "file": "s134/light-1440-landing.webp",
+      "page": "/",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "3d6329813c79a8516e657a88d54bd74dda0fc5ce93c6af9e5622fb9600cf876c",
+      "rawRgbaSha256": "4197d0998cfbe6789b2ae43c4d87cdf28304cf54a3136b8c92ee85efe02b6796"
+    },
+    {
+      "file": "s134/light-1440-stats-auth.webp",
+      "page": "/stats?auth=signin",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "83a7c05457c74fc34a198173cb04db12465be169dc9d1effeece4dafe15ff9fb",
+      "rawRgbaSha256": "8e9c46d3734b35fdeb0c96f8f04c1861039c4a69e33f17660e58f23975ee1eaa"
+    },
+    {
+      "file": "s134/light-1440-tools-auth.webp",
+      "page": "/tools?auth=signin",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "8880ba8aeba5dedc021414d1da53e7d3a52012303619a1e8fa0dfc9563e119ff",
+      "rawRgbaSha256": "e090cfb2f823518be939e2d5dfe7d3b30360c7b87e1113419206e788d85d461d"
+    },
+    {
+      "file": "s134/light-1440-account.webp",
+      "page": "/account",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "516d1ea1d04c618a183a40fc9ffe7afcd5cf190c531550db1b88d1f0c72fdfe0",
+      "rawRgbaSha256": "a7d52703ba5bda5db4ad1ca62deeaef99e9169015a070ed3e25376b0b928b770"
+    },
+    {
+      "file": "s134/light-1440-workspace.webp",
+      "page": "/workspace",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "1dee13c3543c83c31754b725d5e7b4bed1f3b0b3e02575220ea12a2e6ee769f9",
+      "rawRgbaSha256": "d01a80d812fca973d9799eb945e63a2d8077b5d1c2ec5ec4e4ddfe4e7bc4ff69"
+    },
+    {
+      "file": "s134/light-1440-learn.webp",
+      "page": "/learn",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "c0b1edf76b4b454930224446abf62f2a93d4cce0d99aaaa9ce787a631b84046d",
+      "rawRgbaSha256": "b033fdb9a9d6df26a67b2c96186bf051da2a38bb8c793e2bac0fabe8b560d648"
+    },
+    {
+      "file": "s134/light-1440-report.webp",
+      "page": "/help?tool=profit-boost#report-result",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "47c50705e574aa4138e2b7867b2790337ccea9c08fc8f8effdeb2093a3967feb",
+      "rawRgbaSha256": "e202b8584b2ea365479eae370dff86a7a3b60c680c68db195220e54c990ee13e"
+    },
+    {
+      "file": "s134/light-1440-help.webp",
+      "page": "/help",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "00b84b6b4b8272d73303df947dc3f4f5f7710cd282cdbed19dc16735d38b7769",
+      "rawRgbaSha256": "863ab566dfd62b714cf2c2d2584602f26b10e8a177dcdb4423ba10c07fce0425"
+    },
+    {
+      "file": "s134/light-1440-methodology.webp",
+      "page": "/methodology",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "844da96f5b130d1f1f993812cd5ef8db7234153ca95cee9ea4df0ef84d7eb12c",
+      "rawRgbaSha256": "3aadd23a0e6d7744721c82f6c41209a4aff3039371951d4045d22de72fc85a6d"
+    },
+    {
+      "file": "s134/light-1440-widget.webp",
+      "page": "/widgets/?tool=profit-boost",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "73bd62d8f7d8b4d6c6c6f2d62dc5e3ca0d7f7e28b3ea4e0ab24b47b7d023549e",
+      "rawRgbaSha256": "462ce2cb31b9a887d9f406a1fae30bacd296070f85a532d444b3638a8a3f6b1b"
+    },
+    {
+      "file": "s134/light-390-guide.webp",
+      "page": "/profit-boost/",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "9e09177cb441030106fe60887ae46e720dc5554ca97155dcefb42d114ba896d8",
+      "rawRgbaSha256": "dd29eb17019cdaa65b57b22cc036637db9e4affec9339ab5be55f80501ce2fb5"
+    },
+    {
+      "file": "s134/light-390-boost.webp",
+      "page": "/tools/profit-boost?s=50&o=%2B200&bp=50&mx=25&ho=-220",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "9b28812083c894cdbab0d8b0035c1c089be054247cabc2f02a6abe908a8b98c1",
+      "rawRgbaSha256": "dc53948700d512f787d07218578f851c23c06a6d8bcc09b6433600cf3626920b"
+    },
+    {
+      "file": "s134/light-390-practice.webp",
+      "page": "/tools/profit-boost?demo=1",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "2351024731ac5c95578e6c64847ad2e629b685aaad748a4b0d9c3ad47628f9b3",
+      "rawRgbaSha256": "c1f5ccd642a246ddffdd0a414efdc97832b26535dd5503d24bb9fbd938197f31"
+    },
+    {
+      "file": "s134/light-390-bonus.webp",
+      "page": "/tools/bonus-bet",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "5c4514234082d3328fffbdc4cadab65e32f62f7b523c3482b930bffc70837a5e",
+      "rawRgbaSha256": "152c3b61f6423691680fb1e83a6a6657a2087194cc3ca5b2fc25b8141413d447"
+    },
+    {
+      "file": "s134/light-390-partial.webp",
+      "page": "/tools/profit-boost?s=50&o=%2B200&bp=50&mx=25&ho=-220 — expanded accepted-hedge review, settlement unknown",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "fc53013d7abed4799fa18e01525378ba2ece41c1fb985fc98ba7f53e0dc30550",
+      "rawRgbaSha256": "4832e290c62d2f711068a5f99f83bf65765c220370c2e9bf6320d43c34677da3"
+    },
+    {
+      "file": "s134/light-390-zero.webp",
+      "page": "/tools/profit-boost?s=50&o=%2B200&bp=50&mx=0&ho=-220",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "e2bb1c6c708366852ce17961caab88216c4786b9178931820f0574e9ac618492",
+      "rawRgbaSha256": "50b1943024bea8fc811a05702222f6b76d31dcb63ef8dbcb178560545724c4b6"
+    },
+    {
+      "file": "s134/light-390-directory.webp",
+      "page": "/tools",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "26bdd86fe17b05744fea78eb63d093922f2f75777edf78bab2323057816c1bad",
+      "rawRgbaSha256": "17080401f0c5e21de1da8d30f794f2a80459761490b6b2ccc22192c729d0b7f7"
+    },
+    {
+      "file": "s134/light-390-landing.webp",
+      "page": "/",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "fd0c0d0358037f9f122191369c790f4e101ecc8901eeec2457f3b86e2e72133e",
+      "rawRgbaSha256": "7f3e4aa2976903866fe2360aad6f22b1b45969049203116788e0eafdf0936feb"
+    },
+    {
+      "file": "s134/light-390-stats-auth.webp",
+      "page": "/stats?auth=signin",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "fae56bfaf1c179612c98179d5649631aa02dc4bd999701fa9de71f982332cbe8",
+      "rawRgbaSha256": "cfc651fc175b6c328ce05a44f322d1648844dd026acf3d6520f7b29315a6bc43"
+    },
+    {
+      "file": "s134/light-390-tools-auth.webp",
+      "page": "/tools?auth=signin",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "8a9b2fc13f54eac9abb59462e59084f7d3581882237e7c6a211dd9d264d183ee",
+      "rawRgbaSha256": "dcfffc2733a032c08c6e652b817def458c83077773a252065cc46ddbd11f5a0d"
+    },
+    {
+      "file": "s134/light-390-account.webp",
+      "page": "/account",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "2c9678b5277fe981e825d6f5f5ed756cd3683614c43048fa8211873c4c054008",
+      "rawRgbaSha256": "b0176e0eef390917372bb69814f1cc2468bd0743866170b0a9cecbed0220e01b"
+    },
+    {
+      "file": "s134/light-390-workspace.webp",
+      "page": "/workspace",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "22bd26921223a53a646401a164afb553a9fc6a52cf047da24fdf6b43daa62b5d",
+      "rawRgbaSha256": "0835db23fa9b7e268b9bccd89d415685165b9f4cd61259a600bc395a6007556a"
+    },
+    {
+      "file": "s134/light-390-learn.webp",
+      "page": "/learn",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "af2a9302efa999ae362873b5ca8da2ec4f7a9788df5050912b704611c8297242",
+      "rawRgbaSha256": "8fbdf7af82990447d3ecb0a18af9d59ee91dc99cd6d352ad4c44572c9acb53cf"
+    },
+    {
+      "file": "s134/light-390-report.webp",
+      "page": "/help?tool=profit-boost#report-result",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "57abc2ce2ee8c0ebb1909f40da37fdb24329534ce5646b2ee705f4eb743cef40",
+      "rawRgbaSha256": "3d0d8af4b3643dd75ef1723dc9f54b6892064c5cd1b9dd475ee8a44f8179cb5d"
+    },
+    {
+      "file": "s134/light-390-help.webp",
+      "page": "/help",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "5f3ff2e76f1b50d94bee8bf3f7cd56cb3305e9febf69de78cdf305303f9b9b2d",
+      "rawRgbaSha256": "a77662398fe07501f0636bcefad8476ccb633c862026a20d628561227e060dd1"
+    },
+    {
+      "file": "s134/light-390-methodology.webp",
+      "page": "/methodology",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "c0e40fffa3649d8a959815e0a775739830b4adb05a0b30b47237db03b0e5557f",
+      "rawRgbaSha256": "a3f27f24e9dbc5cf847ffa1958681a8d6000176d524dd359d7777fb666007724"
+    },
+    {
+      "file": "s134/light-390-widget.webp",
+      "page": "/widgets/?tool=profit-boost",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "local-build",
+      "originalSha256": "7c939dabcd9d7f8b01f8f899b760e2253c8bb5f2cee7993bfd2ba52a55e990b8",
+      "rawRgbaSha256": "17d25f3285537e84a8a2b4bf2b06e4db01235ad67881e90927de9578d9179134"
+    },
+    {
+      "file": "s134/dark-1440-signed-account.webp",
+      "page": "/account — signed in with synthetic fixture",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "isolated-auth",
+      "originalSha256": "469c222fc2264ecced690978e7e75338729b377bd617b000c537642d36792285",
+      "rawRgbaSha256": "0330041bd50bd4e3584e029f5312fcd2e4d149379a76cb900d25e7507b98e36f"
+    },
+    {
+      "file": "s134/dark-1440-signed-workspace.webp",
+      "page": "/workspace — signed in with synthetic fixture",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "isolated-auth",
+      "originalSha256": "16b2598fc657640b17138522dbc0d1dd81beb8d6c69632df0908912d62674b28",
+      "rawRgbaSha256": "5703a1b39ab7ac3f1f7e036fb1cbe6edde2bbf28d2e40d3ad2957d204633bd79"
+    },
+    {
+      "file": "s134/dark-390-signed-account.webp",
+      "page": "/account — signed in with synthetic fixture",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "isolated-auth",
+      "originalSha256": "0464ec970c8fb6d6f2cfd0ffc585bc649d6546d52c2aabb33909b1faa0a59a3e",
+      "rawRgbaSha256": "d40db6cae4550cde582c88db4ed5adee1a6aec5da7153f2b74a1ef63220b4757"
+    },
+    {
+      "file": "s134/dark-390-signed-workspace.webp",
+      "page": "/workspace — signed in with synthetic fixture",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "isolated-auth",
+      "originalSha256": "ce126935d899b620e1c10f22d9f0e51122eeaa977b14630dd662a22183b500ac",
+      "rawRgbaSha256": "38c1a5c2c480c26a47d76bdd2376fb8268ccd70815fd7a61b9b98fbda11487b7"
+    },
+    {
+      "file": "s134/light-1440-signed-account.webp",
+      "page": "/account — signed in with synthetic fixture",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "isolated-auth",
+      "originalSha256": "634854efc477f4f2076411c03a564997fae33ff83447b6f8bfaca581e9f1ab43",
+      "rawRgbaSha256": "ab06d51d4b1ccc501ababcd68cc4d40421bd6b9b70fc497a51906e882d174abc"
+    },
+    {
+      "file": "s134/light-1440-signed-workspace.webp",
+      "page": "/workspace — signed in with synthetic fixture",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "isolated-auth",
+      "originalSha256": "ef4d164257807df67b3abb56d0eec61368a17cef5033406ea6d9298f9be095fa",
+      "rawRgbaSha256": "9f7ebd8d0e4eecdf1745ad1ce8bf757dfcf10d01aeb0e176f0583638645efd55"
+    },
+    {
+      "file": "s134/light-390-signed-account.webp",
+      "page": "/account — signed in with synthetic fixture",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "isolated-auth",
+      "originalSha256": "7443d8ab482f8fb0c8dba95b5764dae3e7482f8ef824d148f20207de26df7687",
+      "rawRgbaSha256": "fc57345405261e0fe7896f4b80afce0946e7f2411635e1184aa8611b0cc1a2a2"
+    },
+    {
+      "file": "s134/light-390-signed-workspace.webp",
+      "page": "/workspace — signed in with synthetic fixture",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "isolated-auth",
+      "originalSha256": "1aaadaab4cbf8139c176d2ca3b1b9baf291984c67d72d97a3728cfda1ca2e55b",
+      "rawRgbaSha256": "59a66a9ea756b95da81f73a854879916cff5c8dfe6756b6c9d44bd786e1f9b10"
+    },
+    {
+      "file": "s134/light-1440-settlement-fields.webp",
+      "page": "/bet-tracker â€” signed-in split settlement fields",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "isolated-settlement",
+      "originalSha256": "1957a81e218961c6d1bd7dde5fa2eafb1265f55da7029bdd7ed9d17f1a644c13",
+      "rawRgbaSha256": "c911074097bc23f9f33314d1baf57978a4e18da6e53af97a6aa88b9121c6686a"
+    },
+    {
+      "file": "s134/light-1440-settlement-totals.webp",
+      "page": "/bet-tracker â€” signed-in split settlement totals",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "isolated-settlement",
+      "originalSha256": "1c147a8e66f9afe68965490fcda39816f9387bd59edb3830aea53d9276e66bff",
+      "rawRgbaSha256": "a19a24337b11b84583203f931a9d115ed32e562e7c1b1006f06b4001ec636a5a"
+    },
+    {
+      "file": "s134/light-390-settlement-fields.webp",
+      "page": "/bet-tracker â€” signed-in split settlement fields",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "isolated-settlement",
+      "originalSha256": "22cd02bad3747f629cf6b1fda8ca214b6ec1b190daf4543f9f7bb07565724c2b",
+      "rawRgbaSha256": "aac1ee2602c83a34fda99d8c76c2fe89fbaf2f83af1393ad64611f957031f0ab"
+    },
+    {
+      "file": "s134/light-390-settlement-totals.webp",
+      "page": "/bet-tracker â€” signed-in split settlement totals",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "isolated-settlement",
+      "originalSha256": "0f3c2f98223b4a0c4f9bc40abcfd9425ef602b60df3d9d69701981a9c4b7583a",
+      "rawRgbaSha256": "7478c4f33878f397493ed682d719bfa10e68715b7e7ceae40a70db3c182188c9"
+    },
+    {
+      "file": "s134/dark-1440-settlement-fields.webp",
+      "page": "/bet-tracker â€” signed-in split settlement fields",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "isolated-settlement",
+      "originalSha256": "ef7e0c4531efa170b835cd726f7c68444a4fd3d72fb6aca8585599e58974fe18",
+      "rawRgbaSha256": "a00f01f95bdd281bcbb7621ccf47535d385d40cc1019c36b43a9df7b90a879a6"
+    },
+    {
+      "file": "s134/dark-1440-settlement-totals.webp",
+      "page": "/bet-tracker â€” signed-in split settlement totals",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "isolated-settlement",
+      "originalSha256": "08c741d76a7a57de37805f9fa2e80bc5ddde647cd22ade021ac93cbd6b45d515",
+      "rawRgbaSha256": "7de29cb1f2334e7c054e48680d84cdc8a4ceb63b709e0c90bd70cb7192bd450c"
+    },
+    {
+      "file": "s134/dark-390-settlement-fields.webp",
+      "page": "/bet-tracker â€” signed-in split settlement fields",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "isolated-settlement",
+      "originalSha256": "cc0fcdadc3f98039d44f1d7c838273adbc1815635ac2dc8866a61baef489e0e3",
+      "rawRgbaSha256": "346659f7290d5f24b0093ba60a5c8287fee40f915699222ed7fad36975a8b639"
+    },
+    {
+      "file": "s134/dark-390-settlement-totals.webp",
+      "page": "/bet-tracker â€” signed-in split settlement totals",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "isolated-settlement",
+      "originalSha256": "16a2f301872294d00cc60a98a228902920c7fdeb087e08da9f8d718143afee41",
+      "rawRgbaSha256": "0cb091abb0a083a82f7bb5837905a1c760bde4cdeb466fdb7fc3e39e4f14a302"
+    },
+    {
+      "file": "s134/cent-model-before-bonus-cent-dark-1440.webp",
+      "page": "/tools/bonus-bet?sz=10.03&bo=%2B125&ho=%2B125",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-before",
+      "originalSha256": "fc256ca3947cb04b40041bb1303457449ee9b5e42442db427c0a95499940731c",
+      "rawRgbaSha256": "3acdb7b804704bf7153e68fa100ec1d30c414a964e4c8750e07e7b1ef6631d4c"
+    },
+    {
+      "file": "s134/cent-model-before-bonus-demo-dark-1440.webp",
+      "page": "/tools/bonus-bet?demo=1",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-before",
+      "originalSha256": "f13dce4bfb086e560f9671471ff0286aec931d75cbdd9218d64e981ac2318e9c",
+      "rawRgbaSha256": "58fa9560b2ab4a7da789d8f2e9d56255b228aa7fd76c9c02b0d3cfa5e10e634b"
+    },
+    {
+      "file": "s134/cent-model-before-arb-cent-dark-1440.webp",
+      "page": "/tools/arb-2way?o1=%2B110&o2=%2B140&t=10.01",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-before",
+      "originalSha256": "bb2778e06367d0ea589b6291380e129face447ebf96e413f9fddb1b63460d598",
+      "rawRgbaSha256": "8cb1de13e6c1ae0bf7f0ef97a4d21db668050158783819342e386b32b89c858e"
+    },
+    {
+      "file": "s134/cent-model-before-arb-no-edge-dark-1440.webp",
+      "page": "/tools/arb-2way?o1=-110&o2=-110&t=10.01",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-before",
+      "originalSha256": "5621faa1735c4551db0522061c9243753a0836065a012da19fe6758666d7a3dd",
+      "rawRgbaSha256": "009bc08081333da9cd611d4bf7707407623b98919730eb2978e1884d5ee3b364"
+    },
+    {
+      "file": "s134/cent-model-before-arb-invalid-dark-1440.webp",
+      "page": "/tools/arb-2way?o1=%2B110bad&o2=%2B140&t=10.01",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-before",
+      "originalSha256": "f4ddfd4af700f04a3e26be354d75db7d58940a8d2a2c9bd8ae38540cdeaf8a32",
+      "rawRgbaSha256": "78b56469d6c4099f68297e39f1b992c59aff25f613966aa5848cdc7785a69ec4"
+    },
+    {
+      "file": "s134/cent-model-before-bonus-cent-dark-390.webp",
+      "page": "/tools/bonus-bet?sz=10.03&bo=%2B125&ho=%2B125",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-before",
+      "originalSha256": "7894397d7ae9b37058d8b4f338a070f19e14a6f2750e9b5bde3e83d3bdb400f9",
+      "rawRgbaSha256": "86699a7ea5a350bfe1c0b3111d8034cc2230e76663b4adac32354d8804c9d3f6"
+    },
+    {
+      "file": "s134/cent-model-before-bonus-demo-dark-390.webp",
+      "page": "/tools/bonus-bet?demo=1",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-before",
+      "originalSha256": "8632e377a70825fd32b8a2ca114380c81c86059adaf8064bc5367c413bb090f6",
+      "rawRgbaSha256": "7ce7ddc484cd2f70a20d880b0139e8415d1d859adbb8506b4313bac97a6ab9c3"
+    },
+    {
+      "file": "s134/cent-model-before-arb-cent-dark-390.webp",
+      "page": "/tools/arb-2way?o1=%2B110&o2=%2B140&t=10.01",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-before",
+      "originalSha256": "e275e87af9677de142f8ce6b408008e04b7716ae1a1a441f0e8e7766bb06c576",
+      "rawRgbaSha256": "1683ce653dc8be13810173d3dd6f72a87965e32bbc82c7d602ec74ce053e90e0"
+    },
+    {
+      "file": "s134/cent-model-before-arb-no-edge-dark-390.webp",
+      "page": "/tools/arb-2way?o1=-110&o2=-110&t=10.01",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-before",
+      "originalSha256": "5a8d09ca18dc1c0fec4d8957109006ae889ade2076db219fd519709f3b3b8781",
+      "rawRgbaSha256": "cb0f3be4863573c40717d9b73134d98959e36dc7a879832c5278627592822e11"
+    },
+    {
+      "file": "s134/cent-model-before-arb-invalid-dark-390.webp",
+      "page": "/tools/arb-2way?o1=%2B110bad&o2=%2B140&t=10.01",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-before",
+      "originalSha256": "299be335e39a4a28b04c8220e32ac16686846b1dbf1f02ab537bdfbc9935d618",
+      "rawRgbaSha256": "57da6c3b5ebf0ac70d014684656e0419eb2b7627f1c485165329e11f2f471c04"
+    },
+    {
+      "file": "s134/cent-model-before-bonus-cent-light-1440.webp",
+      "page": "/tools/bonus-bet?sz=10.03&bo=%2B125&ho=%2B125",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-before",
+      "originalSha256": "bd461db822f1bc967d082975f77a6c53a0f4f699110df99c95f96ccf25605b97",
+      "rawRgbaSha256": "d81d3828df54c84aef0ed530cdae3a37ab84c1cccd4e12404e2797bd59008071"
+    },
+    {
+      "file": "s134/cent-model-before-bonus-demo-light-1440.webp",
+      "page": "/tools/bonus-bet?demo=1",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-before",
+      "originalSha256": "21c20faa81cfb7da38c6ad561d330e03b70aaa9efcedba41ba85850f2d4001a4",
+      "rawRgbaSha256": "5b3cfe359cd3b154a12d7abed6ec79fc1baf448c2e1f1fc550c5fb800cb85ebf"
+    },
+    {
+      "file": "s134/cent-model-before-arb-cent-light-1440.webp",
+      "page": "/tools/arb-2way?o1=%2B110&o2=%2B140&t=10.01",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-before",
+      "originalSha256": "c785301ac43c2da59c3e862d7c9cb29c59cf4fb6e43971cb07a7ee4d2a31c357",
+      "rawRgbaSha256": "608b342b04173889e49a2190b0cb6f115af37246e35452c925e547e9f6aef7f0"
+    },
+    {
+      "file": "s134/cent-model-before-arb-no-edge-light-1440.webp",
+      "page": "/tools/arb-2way?o1=-110&o2=-110&t=10.01",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-before",
+      "originalSha256": "042d8d0eeccd6b4a3259d8feadd3ebf8d4087921834b0cade685d8aeaf92dcd7",
+      "rawRgbaSha256": "f7051925664ee6067f403b840188d8baa1083baa9999996a9e6a23b42ae2a475"
+    },
+    {
+      "file": "s134/cent-model-before-arb-invalid-light-1440.webp",
+      "page": "/tools/arb-2way?o1=%2B110bad&o2=%2B140&t=10.01",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-before",
+      "originalSha256": "2b8920e4939f3405d115ef7ed18c4d93c8457a393c7ab1a8aec27568905a1f3f",
+      "rawRgbaSha256": "b4bca574d8afdb9df1699f74ce40074e9d01742bcf950b5fbb3f2db7e5d584ba"
+    },
+    {
+      "file": "s134/cent-model-before-bonus-cent-light-390.webp",
+      "page": "/tools/bonus-bet?sz=10.03&bo=%2B125&ho=%2B125",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-before",
+      "originalSha256": "83ac9efb3694dc5963106f2eb7342d60ad993d2913b448c3e35c7ec3dbc3b162",
+      "rawRgbaSha256": "fba68217d2f45d028cba7fe70e7158dd3baf57bb21c47cdad9ffcfc86e12f4a0"
+    },
+    {
+      "file": "s134/cent-model-before-bonus-demo-light-390.webp",
+      "page": "/tools/bonus-bet?demo=1",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-before",
+      "originalSha256": "dc91293b6a95fc04b8e42bc95fd1edc94b127b0bb7d1fe030a5c18b22c0c6105",
+      "rawRgbaSha256": "64c760a7cf2a5bf8aab53002957377e413291448f79c896e2e54e6f6040f9ed4"
+    },
+    {
+      "file": "s134/cent-model-before-arb-cent-light-390.webp",
+      "page": "/tools/arb-2way?o1=%2B110&o2=%2B140&t=10.01",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-before",
+      "originalSha256": "cfb791f152522179c6746e680e2528ca0b5f9dfad924784834893c159884081c",
+      "rawRgbaSha256": "153870d522b4395f9112e169c5b8a0a623dfb00f8d7de3efd32a7592e5cf725a"
+    },
+    {
+      "file": "s134/cent-model-before-arb-no-edge-light-390.webp",
+      "page": "/tools/arb-2way?o1=-110&o2=-110&t=10.01",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-before",
+      "originalSha256": "1b10a9a47e9b28c2128f24704357d12b6a88bcb7a91197c3a06b885a2254c580",
+      "rawRgbaSha256": "39911054a1a90acf5b5a2e1e4bd71680a93fb9d623b4983945dd61a8e8553dcb"
+    },
+    {
+      "file": "s134/cent-model-before-arb-invalid-light-390.webp",
+      "page": "/tools/arb-2way?o1=%2B110bad&o2=%2B140&t=10.01",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-before",
+      "originalSha256": "9eaaf63c9699631005e5f6a3c31976955927034b171733de36bd3d557feed1d9",
+      "rawRgbaSha256": "faa6993c1beb44ec62d44f81c4280e591a411866f0c4f8c7b0856794c535cf69"
+    },
+    {
+      "file": "s134/cent-model-after-bonus-cent-dark-1440.webp",
+      "page": "/tools/bonus-bet?sz=10.03&bo=%2B125&ho=%2B125",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-after",
+      "originalSha256": "eeefcd92a2ec279d41c7127f0c6183f797041ebb97b203ba5b7cdd1ce37d7c52",
+      "rawRgbaSha256": "854c6435802d567868bcdb8206856e4c5e5109ba0d334526e1458a223adceaf8"
+    },
+    {
+      "file": "s134/cent-model-after-bonus-demo-dark-1440.webp",
+      "page": "/tools/bonus-bet?demo=1",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-after",
+      "originalSha256": "9239a8633161e2b3b5ca2740643920b16b26f4122d183d09db32c002d8012ce3",
+      "rawRgbaSha256": "34ca3039406e081aed586d2db0a57505f4494a6a78fc07138bdad36e4bb922f3"
+    },
+    {
+      "file": "s134/cent-model-after-arb-cent-dark-1440.webp",
+      "page": "/tools/arb-2way?o1=%2B110&o2=%2B140&t=10.01",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-after",
+      "originalSha256": "4b845ed2fa6bccd17393ee82d271c567766c5e1181dd5e07e9c4c6ef7acbe3d6",
+      "rawRgbaSha256": "3d31ba2b6cb87ca87b96e4e5079969fc611ba24fc722f1b4877c1e308b9acff8"
+    },
+    {
+      "file": "s134/cent-model-after-arb-no-edge-dark-1440.webp",
+      "page": "/tools/arb-2way?o1=-110&o2=-110&t=10.01",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-after",
+      "originalSha256": "fd2b154abb1195de7ae0cf27a012b4454b86ec23bbf66f76f7f38e8044d54bc6",
+      "rawRgbaSha256": "aa61efa5318cdd475062289922edf8f0219906cff5b79b1c5936196dde002631"
+    },
+    {
+      "file": "s134/cent-model-after-arb-invalid-dark-1440.webp",
+      "page": "/tools/arb-2way?o1=%2B110bad&o2=%2B140&t=10.01",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-after",
+      "originalSha256": "25689d6388b9690719138366d7cbe2ca1bc43ae9947a06c679c8a4b760a124d9",
+      "rawRgbaSha256": "943408e5fc24dc3475cd7050e2b6303a02b1b8d2b9d5fbb8b77c2b4fb48aca94"
+    },
+    {
+      "file": "s134/cent-model-after-bonus-cent-dark-390.webp",
+      "page": "/tools/bonus-bet?sz=10.03&bo=%2B125&ho=%2B125",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-after",
+      "originalSha256": "04ac5549ba83cefc5ded47bf79240e06f467fa293ec1686c261eec66d3067518",
+      "rawRgbaSha256": "6e408f214faf508eeb2af1fae137234149fbc4116c625c468b922fec0eabdad7"
+    },
+    {
+      "file": "s134/cent-model-after-bonus-demo-dark-390.webp",
+      "page": "/tools/bonus-bet?demo=1",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-after",
+      "originalSha256": "b4f9be941c90a6bb364480f1edbd92f0e5ca878e7d6a25669ddae5c5125989ba",
+      "rawRgbaSha256": "32e92d5ea4b8c697a9bc0794a197b0f334b8cc6d1ddfe6a1b7dec9cdf48e8967"
+    },
+    {
+      "file": "s134/cent-model-after-arb-cent-dark-390.webp",
+      "page": "/tools/arb-2way?o1=%2B110&o2=%2B140&t=10.01",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-after",
+      "originalSha256": "84af9206f4f9702aeaa608dba689924301151d67bd4f516a78741d0c12ac8253",
+      "rawRgbaSha256": "d47e56f8be75975f4099dac3ef2469ab0b0fa7544b4824e148127b330f1913ff"
+    },
+    {
+      "file": "s134/cent-model-after-arb-no-edge-dark-390.webp",
+      "page": "/tools/arb-2way?o1=-110&o2=-110&t=10.01",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-after",
+      "originalSha256": "6b994ad74719cc67d93453ddbc2556bff6bd0e4701681ed5c347053aa0c3108e",
+      "rawRgbaSha256": "4398a75afda746f23e175be1b6a57a41414551e6df0a8d82eef080ba4f1ff8c1"
+    },
+    {
+      "file": "s134/cent-model-after-arb-invalid-dark-390.webp",
+      "page": "/tools/arb-2way?o1=%2B110bad&o2=%2B140&t=10.01",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-after",
+      "originalSha256": "5065d48670f3730a218cd908878c004f1357789deb032d9de72ae9a19305ba66",
+      "rawRgbaSha256": "3b007088885b17a752301720da98d75cba02689e94cca9b7df6f5f19cb66b0f1"
+    },
+    {
+      "file": "s134/cent-model-after-bonus-cent-light-1440.webp",
+      "page": "/tools/bonus-bet?sz=10.03&bo=%2B125&ho=%2B125",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-after",
+      "originalSha256": "ca7d0c5179ae5c8e796c42e3d06ac4ca56359d8e34d5e7610fe39b5484c7a32e",
+      "rawRgbaSha256": "2d4bde6e24cd73290a3ac70158a1153092578f37b0d3964ab0261d31d17d8515"
+    },
+    {
+      "file": "s134/cent-model-after-bonus-demo-light-1440.webp",
+      "page": "/tools/bonus-bet?demo=1",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-after",
+      "originalSha256": "f97ba02a8931426de51907f1656b4ffce7138b3b4a81cb62b2e5a63fa5321b91",
+      "rawRgbaSha256": "22f847702675aa84711745877cea3b4228b9766f271f0202678bee9f8c17d758"
+    },
+    {
+      "file": "s134/cent-model-after-arb-cent-light-1440.webp",
+      "page": "/tools/arb-2way?o1=%2B110&o2=%2B140&t=10.01",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-after",
+      "originalSha256": "8e829192259ab1e35026067827ab3b0cb30714e5b801343ac197736a9fe5ffb7",
+      "rawRgbaSha256": "b12b767cbf20ae915f57f578facd36b19444834c03ade2d055926e46eb7e4b04"
+    },
+    {
+      "file": "s134/cent-model-after-arb-no-edge-light-1440.webp",
+      "page": "/tools/arb-2way?o1=-110&o2=-110&t=10.01",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-after",
+      "originalSha256": "2cb00baa76feb6cf7870f151beb1dcafdb3053b5bb22bfeffb1d22034031596b",
+      "rawRgbaSha256": "062ea1025f2b5465b146d12c1c1d0493e39a0ae5641767c9c7c97896375dc437"
+    },
+    {
+      "file": "s134/cent-model-after-arb-invalid-light-1440.webp",
+      "page": "/tools/arb-2way?o1=%2B110bad&o2=%2B140&t=10.01",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-after",
+      "originalSha256": "522f498ce2d22c77c2969ddf913cd89d13de4e5d13626dc19afaaadc86bc552c",
+      "rawRgbaSha256": "fa7b4105152abe2b6c9ccbc9c057f08a8625e303c53a5981a76f28c769c08bf8"
+    },
+    {
+      "file": "s134/cent-model-after-bonus-cent-light-390.webp",
+      "page": "/tools/bonus-bet?sz=10.03&bo=%2B125&ho=%2B125",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-after",
+      "originalSha256": "b364ed8e54deec6f1a81face278c9fcc656a61f28c337dea05a6de0309d67d69",
+      "rawRgbaSha256": "23862da465ae4911a6be33126c7ebefa9a73ff5c6214bfe2f823562a9b67509b"
+    },
+    {
+      "file": "s134/cent-model-after-bonus-demo-light-390.webp",
+      "page": "/tools/bonus-bet?demo=1",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-after",
+      "originalSha256": "04e76a0cd86fd66de0fa6e4ec8ab4b818b0ac842bb0171cdc7a33495124ac5d5",
+      "rawRgbaSha256": "59dd0d228b3d56a31cf31131baa7438dbc020f085182407cfcbd9a42db5e0ad6"
+    },
+    {
+      "file": "s134/cent-model-after-arb-cent-light-390.webp",
+      "page": "/tools/arb-2way?o1=%2B110&o2=%2B140&t=10.01",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-after",
+      "originalSha256": "0c1f47a4353a4fb8e103e15010a162d2183d43791a6b7a4203668fc760d6705f",
+      "rawRgbaSha256": "8c340c5350fb5bea6c9855cb2414447586cc4ea6c84d03c51db6fc595fc860a6"
+    },
+    {
+      "file": "s134/cent-model-after-arb-no-edge-light-390.webp",
+      "page": "/tools/arb-2way?o1=-110&o2=-110&t=10.01",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-after",
+      "originalSha256": "e4a74c511f0b7c4bea5d78a875483e88ae119fd887d722568e197361f32e5db9",
+      "rawRgbaSha256": "fa849a7694a3f5c687e2477df39efda203901156589a94eb8c0dfbaa9438767d"
+    },
+    {
+      "file": "s134/cent-model-after-arb-invalid-light-390.webp",
+      "page": "/tools/arb-2way?o1=%2B110bad&o2=%2B140&t=10.01",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-after",
+      "originalSha256": "7065a1bc62174f5beb9853357900291a2f86f2a4a4b9c3df3f4d1263059d17e9",
+      "rawRgbaSha256": "7a9cf22b63df044463deb468157e866448d5d1c3b06268c3ceb1dadd3769f6e3"
+    },
+    {
+      "file": "s134/cent-model-followup-before-boost-rounding-dark-1440.webp",
+      "page": "/tools/profit-boost?s=12.50&o=%2B101&bp=0&mx=0&ho=%2B100",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-followup-before",
+      "originalSha256": "8b93e92dd113ef731c67b99e76e374b18b17067ae4e173f8ec862245d2f2d876",
+      "rawRgbaSha256": "413994767c2f384eef707f3bfbe336649efb66de26818dcf8fc9592af03febb3"
+    },
+    {
+      "file": "s134/cent-model-followup-before-ev-invalid-dark-1440.webp",
+      "page": "/tools/ev?s=1.0000000000000001",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-followup-before",
+      "originalSha256": "5b91ee89fdc2b4199b5f5b8880c145e8a8e9b6761104370bbeaadf1e139f9669",
+      "rawRgbaSha256": "e29dcc8ba46b663b0584b8eddc1a6c3ab5a43099e52fde8b420f2c1c2bef5451"
+    },
+    {
+      "file": "s134/cent-model-followup-before-kelly-invalid-dark-1440.webp",
+      "page": "/tools/kelly?br=0x10",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-followup-before",
+      "originalSha256": "b65e28b50cd06d5e6be15b01763305d9a4eab3d5343ff93c71d2fbe7a038beb6",
+      "rawRgbaSha256": "4fa0b655faded59a95d5ed015ac21641d6565fa586dba71c562657947f015077"
+    },
+    {
+      "file": "s134/cent-model-followup-before-directory-keyboard-dark-1440.webp",
+      "page": "/tools/deposit-match",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-followup-before",
+      "originalSha256": "7e4c93a85da39c8c53d485381a5276be080e09764ae1a800466fcb3d9231d8b8",
+      "rawRgbaSha256": "62adbc5726035fc130e7077e9c7947415f55e3c49a888fb4a83066ff0ddaadb2"
+    },
+    {
+      "file": "s134/cent-model-followup-before-boost-rounding-dark-390.webp",
+      "page": "/tools/profit-boost?s=12.50&o=%2B101&bp=0&mx=0&ho=%2B100",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-followup-before",
+      "originalSha256": "154166ad650ca72d70b06bae8593fba5bc21c152b49f0390467e1009f104346f",
+      "rawRgbaSha256": "0ca7fddb8f16e1f6fc659305fb68507b58544d297b01aaf4309dd2690bf6f889"
+    },
+    {
+      "file": "s134/cent-model-followup-before-ev-invalid-dark-390.webp",
+      "page": "/tools/ev?s=1.0000000000000001",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-followup-before",
+      "originalSha256": "e570257d0010c2a52d811bac6fc276432c35db4cd33b566e8052a6e0b2e10e76",
+      "rawRgbaSha256": "4f2fe2edef41e54b2859ff7790e648ed42bdd77fe2034932878fcefa56a2f314"
+    },
+    {
+      "file": "s134/cent-model-followup-before-kelly-invalid-dark-390.webp",
+      "page": "/tools/kelly?br=0x10",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-followup-before",
+      "originalSha256": "06812e1dc86b1873a2dd7ade3a218e79e8baa8f16bed8dc587d074f7e1a8dfa4",
+      "rawRgbaSha256": "c2c909fe3845e89c14e550827059e6a83a22b04352749f2dc7679d7666be9d97"
+    },
+    {
+      "file": "s134/cent-model-followup-before-directory-keyboard-dark-390.webp",
+      "page": "/tools/deposit-match",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-followup-before",
+      "originalSha256": "0cd2b1ce24f045fc6c44e79174337026c4f7eadd1d35d78aab2df553695dfed1",
+      "rawRgbaSha256": "9064d75e2f9b55e7e75e2acced735a181853897d81aaaf2bcb60dacad6cbf6c9"
+    },
+    {
+      "file": "s134/cent-model-followup-before-boost-rounding-light-1440.webp",
+      "page": "/tools/profit-boost?s=12.50&o=%2B101&bp=0&mx=0&ho=%2B100",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-followup-before",
+      "originalSha256": "bea751643e8e3c4fbb26c49145cc73cb059b7c94d6ef057f261bc74e8aac8605",
+      "rawRgbaSha256": "00a5e35b36bfcd757c2dd4e0ff6ef3d648e2924df703af9c4b630daec48ee286"
+    },
+    {
+      "file": "s134/cent-model-followup-before-ev-invalid-light-1440.webp",
+      "page": "/tools/ev?s=1.0000000000000001",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-followup-before",
+      "originalSha256": "6e9a3b63ef5b9a4d46f42b7a7f08c8766493e96d84d1db18cc142390fd6d4fa8",
+      "rawRgbaSha256": "42c13511f98205ad2ebbcbe268360be7c4d31e868d832c38d383fad395b31f92"
+    },
+    {
+      "file": "s134/cent-model-followup-before-kelly-invalid-light-1440.webp",
+      "page": "/tools/kelly?br=0x10",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-followup-before",
+      "originalSha256": "b145bf7d5402d4501239cad5a2128333ac270eeab424bf46257598454b805c6f",
+      "rawRgbaSha256": "5f3158e015490d1051c4f5ad4325e992bcc03b7654165266251a09b3eb02415f"
+    },
+    {
+      "file": "s134/cent-model-followup-before-directory-keyboard-light-1440.webp",
+      "page": "/tools/deposit-match",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-followup-before",
+      "originalSha256": "e03bca991506e5bd1cc348635bc13ff7c4952cf2136ccb67e4933ae4e637f66b",
+      "rawRgbaSha256": "73cd1afb8db09ca3ce44e85337902d998653b5808956a4075eb91627227aa065"
+    },
+    {
+      "file": "s134/cent-model-followup-before-boost-rounding-light-390.webp",
+      "page": "/tools/profit-boost?s=12.50&o=%2B101&bp=0&mx=0&ho=%2B100",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-followup-before",
+      "originalSha256": "982501fe94abc41dd5d01f5fd241b6a6603b5686db4a11570e8f5c99b679df54",
+      "rawRgbaSha256": "983b3f3bf2db3d18d75a0ea0cff54635af51035baa8cc93864277533ca16989f"
+    },
+    {
+      "file": "s134/cent-model-followup-before-ev-invalid-light-390.webp",
+      "page": "/tools/ev?s=1.0000000000000001",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-followup-before",
+      "originalSha256": "b19b6db24fcd92e181db0559e04c658a9e0e856b8f6db0d3cfc6a486dc1c391f",
+      "rawRgbaSha256": "670d22b92c0736e7d430d9da9541021af1ca8c5b179c039fa89a9000093a97f5"
+    },
+    {
+      "file": "s134/cent-model-followup-before-kelly-invalid-light-390.webp",
+      "page": "/tools/kelly?br=0x10",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-followup-before",
+      "originalSha256": "936bac1caf8db4b3520e9404524c4eca15067d8af3d80fa8f70052d6357e4bad",
+      "rawRgbaSha256": "b56bb60a840fcfc7a176e653461c1f272d2d61820db9fea313519db1f7a492c8"
+    },
+    {
+      "file": "s134/cent-model-followup-before-directory-keyboard-light-390.webp",
+      "page": "/tools/deposit-match",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "before",
+      "captureBatch": "cent-model-followup-before",
+      "originalSha256": "e0ef7b3cc686e431ada1a5f7920a47d1c58cae8d85e6aaa0c99db221a2fd04da",
+      "rawRgbaSha256": "8ae6b71139a31c1b7b8783ea1701e1cda876de9d75420682b0446aaaac54e713"
+    },
+    {
+      "file": "s134/cent-model-followup-after-boost-rounding-dark-1440.webp",
+      "page": "/tools/profit-boost?s=12.50&o=%2B101&bp=0&mx=0&ho=%2B100",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-followup-after",
+      "originalSha256": "5169950150e3a22466459f4fbd6761d666f2d8ece827404422b1d261f632211f",
+      "rawRgbaSha256": "554aa9cde1b14176777d68192ed48db85ac2cff5760fc28e3c7c101bd27950d2"
+    },
+    {
+      "file": "s134/cent-model-followup-after-ev-invalid-dark-1440.webp",
+      "page": "/tools/ev?s=1.0000000000000001",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-followup-after",
+      "originalSha256": "46201dfd8edbea2881ece2dfdefd3e902769cf2fee4ce7784702b074d8488bee",
+      "rawRgbaSha256": "06cab4139523bd48c59d74d1970aecdea4f534a77070a719054a842fe6c06c89"
+    },
+    {
+      "file": "s134/cent-model-followup-after-kelly-invalid-dark-1440.webp",
+      "page": "/tools/kelly?br=0x10",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-followup-after",
+      "originalSha256": "e2af903d6980ac3654f6575e35d6136d48550e1704366fc59e43e5b2b288458a",
+      "rawRgbaSha256": "85928465dbfd02e8d5832dca998f83451c7cc050d87a9a17634018c1f3906fb0"
+    },
+    {
+      "file": "s134/cent-model-followup-after-directory-keyboard-dark-1440.webp",
+      "page": "/tools/deposit-match",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-followup-after",
+      "originalSha256": "1f45f31e00959c19d3738a8cc868d937cb61e49a74eb6ea8e63d0517705e1000",
+      "rawRgbaSha256": "ef84427421b25dbc41aef2e4908049ef331d499e44bd4ec1db2834d6fbf29c4d"
+    },
+    {
+      "file": "s134/cent-model-followup-after-boost-rounding-dark-390.webp",
+      "page": "/tools/profit-boost?s=12.50&o=%2B101&bp=0&mx=0&ho=%2B100",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-followup-after",
+      "originalSha256": "f87e964458ec7ee856ccb884a752b5c1d9ecca730dc53aebfb6c4aed2794d487",
+      "rawRgbaSha256": "3a61b7a70694593f26802cc8ef180a66190579560a67c43324fbc0bc09398ebc"
+    },
+    {
+      "file": "s134/cent-model-followup-after-ev-invalid-dark-390.webp",
+      "page": "/tools/ev?s=1.0000000000000001",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-followup-after",
+      "originalSha256": "caa96c82f427196faab483b22f956274122d0ac93435dc9c1cc7b1cbdf28f430",
+      "rawRgbaSha256": "9fd0c4c22e0a9c23ce47f81c587f8f469df5ed4032782e4e69f7b657025c915a"
+    },
+    {
+      "file": "s134/cent-model-followup-after-kelly-invalid-dark-390.webp",
+      "page": "/tools/kelly?br=0x10",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-followup-after",
+      "originalSha256": "413ff18acd5fe73c0a17fc308ee5a474bc661d71a79e6214f879f7e6800b0e7e",
+      "rawRgbaSha256": "62b9da4a0ea5d7f5eab2f8674c128bc4652d50539dd8d39629d002eb41bfc69d"
+    },
+    {
+      "file": "s134/cent-model-followup-after-directory-keyboard-dark-390.webp",
+      "page": "/tools/deposit-match",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-followup-after",
+      "originalSha256": "07a563cc3acb478ddf1b9109f844be53481e1280460f1c7fe4922c8db57393dc",
+      "rawRgbaSha256": "a9680bc3d98b3418ba2ea6ab4bde670fd1a599bce0096d4b614ac1c1fae14c73"
+    },
+    {
+      "file": "s134/cent-model-followup-after-boost-rounding-light-1440.webp",
+      "page": "/tools/profit-boost?s=12.50&o=%2B101&bp=0&mx=0&ho=%2B100",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-followup-after",
+      "originalSha256": "34c4932820789acffbbc91540d3c621cfdb5c721975b0d51acdb241809d4316a",
+      "rawRgbaSha256": "1ae4bfd420141b4a89134368df259d09633e1365e08e982066106f768cd135ab"
+    },
+    {
+      "file": "s134/cent-model-followup-after-ev-invalid-light-1440.webp",
+      "page": "/tools/ev?s=1.0000000000000001",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-followup-after",
+      "originalSha256": "5bad91b7711aca67260e3f2d3f5ab7c385a161ac5893002157f17024cdb910f3",
+      "rawRgbaSha256": "8c06ceb9f3b337680f0d0ddf3a8639cce8b31e6443246c43e90db2faaf6039eb"
+    },
+    {
+      "file": "s134/cent-model-followup-after-kelly-invalid-light-1440.webp",
+      "page": "/tools/kelly?br=0x10",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-followup-after",
+      "originalSha256": "66199952165af2a91d46be2ee677ce482b8cf107492745acf89d0ab9c4d17fe1",
+      "rawRgbaSha256": "3659e2675038cfcbee53c3673f5e7d606385b23f32fba2ff76105f0926a82268"
+    },
+    {
+      "file": "s134/cent-model-followup-after-directory-keyboard-light-1440.webp",
+      "page": "/tools/deposit-match",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-followup-after",
+      "originalSha256": "261e5cc438afe4242ce8cc2b2384663c21be912b6562bf5a65e9c36675cd09f4",
+      "rawRgbaSha256": "1252958c68cd0d46b9a646fec70bbdf0f23453b1f167bd8cc52e93eb7eede69d"
+    },
+    {
+      "file": "s134/cent-model-followup-after-boost-rounding-light-390.webp",
+      "page": "/tools/profit-boost?s=12.50&o=%2B101&bp=0&mx=0&ho=%2B100",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-followup-after",
+      "originalSha256": "2d689fd4f39101f0623a600d50f9f899e27a3968bf7a35fde5e5d6a84272248d",
+      "rawRgbaSha256": "5165121db8f683bac712528bcf89f8659366b586959c72bd5f2b50641535a3e4"
+    },
+    {
+      "file": "s134/cent-model-followup-after-ev-invalid-light-390.webp",
+      "page": "/tools/ev?s=1.0000000000000001",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-followup-after",
+      "originalSha256": "3fcf0d1f64c6ba23b7409b4563c99f5c3f6e5619938280c8d771b4736b24537d",
+      "rawRgbaSha256": "4b7bf8ff2730037f1a0c9947e53a80f3d68554c1e7fbc3c2cdb9ddc5c58a0bde"
+    },
+    {
+      "file": "s134/cent-model-followup-after-kelly-invalid-light-390.webp",
+      "page": "/tools/kelly?br=0x10",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-followup-after",
+      "originalSha256": "a7d5c1922f05b0f61641ee0efface9efb853c8284b9eccfeb4919d3366205368",
+      "rawRgbaSha256": "7fa98d569e6331ab0e713a5ff7f80e7ab73569eeb9be1615273db2ed93038e6d"
+    },
+    {
+      "file": "s134/cent-model-followup-after-directory-keyboard-light-390.webp",
+      "page": "/tools/deposit-match",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "cent-model-followup-after",
+      "originalSha256": "3d50e1aa03da3454ca791f272efc39bb45ea47cb4800c6527a4c584bb00ba884",
+      "rawRgbaSha256": "785806a260bcb8743340ebb2af1a3ad71eb44a0b773ad8e293df9282624190ea"
+    },
+    {
+      "file": "s134/decision-receipt-before-calculator-receipt-dark-1440.webp",
+      "page": "/tools/profit-boost — open calculator receipt",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "decision-receipt-before",
+      "originalSha256": "d4a06e44968c8bfb1bb9548dbf7c9a1308fdd00aef14adb34193a6426ba4a0c1",
+      "rawRgbaSha256": "fbd3ee9ccd7f40f9a1691ca56e95ddc55d933314484bf07c7103415ca22d5fda"
+    },
+    {
+      "file": "s134/decision-receipt-before-workspace-before-dark-1440.webp",
+      "page": "/workspace — prior saved offers entry",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "decision-receipt-before",
+      "originalSha256": "03da3ea4e0693ef01f8155f44fa95304dbf5931446276910998afa013c23b64d",
+      "rawRgbaSha256": "33d7126589ce33336f5c9db0504d0d2bf8a5cb9dcf0db18f09cf8a0825f934cd"
+    },
+    {
+      "file": "s134/decision-receipt-before-offer-term-review-dark-1440.webp",
+      "page": "/promo-intake — resolving conflicting cap terms",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "decision-receipt-before",
+      "originalSha256": "de78334af8404c648b6aff7632ae6d0f4eb6470a17a9e8439fc44b8fc7b88b15",
+      "rawRgbaSha256": "44a95715ac52d24ad1bbc5d0e4cea325e856474e4f3752c45bb226c08dcbbf08"
+    },
+    {
+      "file": "s134/decision-receipt-before-calculator-receipt-dark-390.webp",
+      "page": "/tools/profit-boost — open calculator receipt",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "decision-receipt-before",
+      "originalSha256": "facd30cc750d65d9123c2a92f3b1e9d067692949bd5c728dd66821da097851ca",
+      "rawRgbaSha256": "f0f07c81dc3e6b9604a95f75a2cf51019d480f8bb498c40b9019894b27719642"
+    },
+    {
+      "file": "s134/decision-receipt-before-workspace-before-dark-390.webp",
+      "page": "/workspace — prior saved offers entry",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "decision-receipt-before",
+      "originalSha256": "395983c9012b15dead6eb5bd4693cbab89ee73d008a56305c31126ac8196c678",
+      "rawRgbaSha256": "0b417f5c63849dd42d32c57cb3bc7cb8194c761cd8f8526383da661d13eb8ff0"
+    },
+    {
+      "file": "s134/decision-receipt-before-offer-term-review-dark-390.webp",
+      "page": "/promo-intake — resolving conflicting cap terms",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "decision-receipt-before",
+      "originalSha256": "74484809284a267af81ffd8f0fff8ae45dd7265c464563bd739a55c70867de22",
+      "rawRgbaSha256": "47c02000c689da97d403ed114bab053912ffd07a7c04ba787bd27441f2b82067"
+    },
+    {
+      "file": "s134/decision-receipt-before-calculator-receipt-light-1440.webp",
+      "page": "/tools/profit-boost — open calculator receipt",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "decision-receipt-before",
+      "originalSha256": "b0c1216e2dd3089888eb1bbe9d4fc42d03a10e417435feaec7963d737ccbacdf",
+      "rawRgbaSha256": "60a821e9aaf50b5523e05c67cfa53a0fd58bc059e33bda6e03f9fca50d2fe7d3"
+    },
+    {
+      "file": "s134/decision-receipt-before-workspace-before-light-1440.webp",
+      "page": "/workspace — prior saved offers entry",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "decision-receipt-before",
+      "originalSha256": "69857b2512b4051f329adc02848947ed33462f66da241ffe894bcb330e252a3b",
+      "rawRgbaSha256": "ebb3ff03f69dac855d785ba2ecd8f00421d69e3d2fe167f0aef9f48639f2114e"
+    },
+    {
+      "file": "s134/decision-receipt-before-offer-term-review-light-1440.webp",
+      "page": "/promo-intake — resolving conflicting cap terms",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "decision-receipt-before",
+      "originalSha256": "17f30d04864bb225d0513fee4a6edf6d22d4875147a797adddb4133e11ad6b35",
+      "rawRgbaSha256": "ad174bdd317a1f2023eea492896654b4f758d57aa0105019149ab699de35b167"
+    },
+    {
+      "file": "s134/decision-receipt-before-calculator-receipt-light-390.webp",
+      "page": "/tools/profit-boost — open calculator receipt",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "decision-receipt-before",
+      "originalSha256": "471e2bf0d1330bfb1ac6af5f341fa3981af6bfc7bb60920a4d4f1651712c3a6a",
+      "rawRgbaSha256": "fddc0ef118f632dd740222f65eb1b3ae1b9c09640ded6b502d55711efaab03c8"
+    },
+    {
+      "file": "s134/decision-receipt-before-workspace-before-light-390.webp",
+      "page": "/workspace — prior saved offers entry",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "decision-receipt-before",
+      "originalSha256": "22bd26921223a53a646401a164afb553a9fc6a52cf047da24fdf6b43daa62b5d",
+      "rawRgbaSha256": "0835db23fa9b7e268b9bccd89d415685165b9f4cd61259a600bc395a6007556a"
+    },
+    {
+      "file": "s134/decision-receipt-before-offer-term-review-light-390.webp",
+      "page": "/promo-intake — resolving conflicting cap terms",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "decision-receipt-before",
+      "originalSha256": "2edd2777f95fc81c749a2d2f9a57d67901185846d3c352bc2e2e363aba28d7a5",
+      "rawRgbaSha256": "a14cd27c6b0d1885e45cc138844721938d7156c4afba9af3fab5c49fed63ebe9"
+    },
+    {
+      "file": "s134/decision-receipt-after-calculator-receipt-dark-1440.webp",
+      "page": "/tools/profit-boost — open calculator receipt",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "decision-receipt-after",
+      "originalSha256": "eabf95cb389212b681c6df1a04c582ba31c2f57e878ce49a226fb023925ad370",
+      "rawRgbaSha256": "855e2c051df9128c9ea34caee3a89902cdfa6e52ffb1d6a2f9e1a3983ddc6dfc"
+    },
+    {
+      "file": "s134/decision-receipt-after-saved-offers-dark-1440.webp",
+      "page": "/workspace/offers — saved decision",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "decision-receipt-after",
+      "originalSha256": "8f3b60fdbe8f54d854452a90e2fedc250db9ca53853e3294027b198d006bad8b",
+      "rawRgbaSha256": "775c7bb25eff449a53846f9e83da38bf779caa2a7c837ddcf1e31812a36d189f"
+    },
+    {
+      "file": "s134/decision-receipt-after-receipt-replay-dark-1440.webp",
+      "page": "/tools/profit-boost — restored accepted hedge",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "decision-receipt-after",
+      "originalSha256": "9742611f08dfad73d4f266d8726a8490a841ca905ea6089bb7af9dda57dcf3fc",
+      "rawRgbaSha256": "0add1cf189b5242108f5302a10b442c91fb452aa85f379e45d7e7cc1177e988e"
+    },
+    {
+      "file": "s134/decision-receipt-after-offer-term-review-dark-1440.webp",
+      "page": "/promo-intake — resolving conflicting cap terms",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "decision-receipt-after",
+      "originalSha256": "710a11d5b168898a15ad0882a2c15ba7793b7e462f879635ae5c21823d216bb8",
+      "rawRgbaSha256": "698b902dca73b73c0d54745610a2a10e7adead6ff5437566bb0e41e3ed568165"
+    },
+    {
+      "file": "s134/decision-receipt-after-calculator-receipt-dark-390.webp",
+      "page": "/tools/profit-boost — open calculator receipt",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "decision-receipt-after",
+      "originalSha256": "d9a2ccb3e3feca6630f8c89143bc3b2feea4f55a80688d2d5751d8a255ac7f35",
+      "rawRgbaSha256": "e64d62f3bf6704831e4a0a63e4147c81e208b066cd25241fc24e932e8c75f8a1"
+    },
+    {
+      "file": "s134/decision-receipt-after-saved-offers-dark-390.webp",
+      "page": "/workspace/offers — saved decision",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "decision-receipt-after",
+      "originalSha256": "17713a38eecf3fc150724a73b96efd563cae08120f5d8578fdfbf895e786585c",
+      "rawRgbaSha256": "81f31ae9bb56543073f9857bb5131b386b7b09ec435b0a17bacc0235546a2330"
+    },
+    {
+      "file": "s134/decision-receipt-after-receipt-replay-dark-390.webp",
+      "page": "/tools/profit-boost — restored accepted hedge",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "decision-receipt-after",
+      "originalSha256": "dad2f139283414cddeeb9ec71b730911b4b6295adfe6cb98bf9289d91505eb78",
+      "rawRgbaSha256": "789c57590826e477839e9e5730902e9da426c2866ea1fe995dd61412030e0782"
+    },
+    {
+      "file": "s134/decision-receipt-after-offer-term-review-dark-390.webp",
+      "page": "/promo-intake — resolving conflicting cap terms",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "decision-receipt-after",
+      "originalSha256": "f8a032de7a60d03028511148e21314458568486600d7b94d30ea7b0030ca03d8",
+      "rawRgbaSha256": "4b91877edcccef17a1919b124334271e71ac07bc8c656694dbd087571eec2ccb"
+    },
+    {
+      "file": "s134/decision-receipt-after-calculator-receipt-light-1440.webp",
+      "page": "/tools/profit-boost — open calculator receipt",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "decision-receipt-after",
+      "originalSha256": "8dabb38a2994abe6bd184238a618e45e0ff7f2c99abd7d58e74dedb5edd7d767",
+      "rawRgbaSha256": "51ea78f85e9a067dbf097f02740f1ca447851698b1ba3ca5bc537d0d231cb426"
+    },
+    {
+      "file": "s134/decision-receipt-after-saved-offers-light-1440.webp",
+      "page": "/workspace/offers — saved decision",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "decision-receipt-after",
+      "originalSha256": "3e186535ccbc4f186fa80646f747cb3fbcbc0b6f1cff36c03c4242c5c9498ede",
+      "rawRgbaSha256": "6d957539d2dc23efac23ae6c3a98124d5481180c957a1caeb87c10b2962f33f5"
+    },
+    {
+      "file": "s134/decision-receipt-after-receipt-replay-light-1440.webp",
+      "page": "/tools/profit-boost — restored accepted hedge",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "decision-receipt-after",
+      "originalSha256": "f9c477c3d53cdeaaaf40250aaadec88731729fdab897c6709270f2266ba0e58c",
+      "rawRgbaSha256": "39f6b2726b5a23a00c58a3b49c8530492b191c526d44d4e998d816b165e601ae"
+    },
+    {
+      "file": "s134/decision-receipt-after-offer-term-review-light-1440.webp",
+      "page": "/promo-intake — resolving conflicting cap terms",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "decision-receipt-after",
+      "originalSha256": "0178abf0178a92001fdc379026c1c1469fdfc1b646fb1f349d62c34286f68bca",
+      "rawRgbaSha256": "ea4d7cfae7caa6c441be5413e43e35d7847ea7d42bf7d8fb6fa2964a0a864af7"
+    },
+    {
+      "file": "s134/decision-receipt-after-calculator-receipt-light-390.webp",
+      "page": "/tools/profit-boost — open calculator receipt",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "decision-receipt-after",
+      "originalSha256": "532a5fc0387758321b07bfe2320115ff1d40bca82488eb6a5c9cca25bbf0f83c",
+      "rawRgbaSha256": "d96b9dbaae80e0dbca4710d6b3015b4722ace411a7173672526755ae01479542"
+    },
+    {
+      "file": "s134/decision-receipt-after-saved-offers-light-390.webp",
+      "page": "/workspace/offers — saved decision",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "decision-receipt-after",
+      "originalSha256": "7e1bea66a363a6d0397a47edb4bc37919ad672f355c56d2532977e0a9ea27d0b",
+      "rawRgbaSha256": "ad2180bcb94e713ad65f341869fc341eaa41818facb9e4b894255ceae40f84bc"
+    },
+    {
+      "file": "s134/decision-receipt-after-receipt-replay-light-390.webp",
+      "page": "/tools/profit-boost — restored accepted hedge",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "decision-receipt-after",
+      "originalSha256": "c5f85cdcfa72799138fc3a6f18457a0f00f3558b3ba3dcaf0feb29f26d36e714",
+      "rawRgbaSha256": "067cf3474eda1b83ed15cabf01e7374e62645555c834da82a959321513c7a3df"
+    },
+    {
+      "file": "s134/decision-receipt-after-offer-term-review-light-390.webp",
+      "page": "/promo-intake — resolving conflicting cap terms",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "decision-receipt-after",
+      "originalSha256": "637890e98e1fb150d74b645837031bf3d4438c51da8e678576e70f037cdc5bc4",
+      "rawRgbaSha256": "812bcd671b0165030ef436098af8f2c697ad10256bde69f64bdae23020be32ae"
+    },
+    {
+      "file": "s134/support-report-before-help-report-template-dark-390.webp",
+      "page": "/help — report-template",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "support-report-before",
+      "originalSha256": "661f2fd652ed9e6d149da3bc3f8718b8192b29225d2f5080c4899da58e332b37",
+      "rawRgbaSha256": "5b80c8c6de9f01900a5c64870e3079f0abef2a095aa6a17827884cbec17ec8aa"
+    },
+    {
+      "file": "s134/support-report-before-help-report-template-dark-1440.webp",
+      "page": "/help — report-template",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "support-report-before",
+      "originalSha256": "b94e4bb089a59620c32ab0f523dc5aeda239acd4e82f1a13efe4b304ca6c3276",
+      "rawRgbaSha256": "ba4b6c5a4d7ddecf36ab4edfafc7ad7e696393c2cc6a2144efe68ab18f24ee50"
+    },
+    {
+      "file": "s134/support-report-before-help-report-template-light-390.webp",
+      "page": "/help — report-template",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "support-report-before",
+      "originalSha256": "bca86a674127e492eea60e28f0af852459a92e657c25f56a97c7ae1037ee79a5",
+      "rawRgbaSha256": "94e67b7a7a35bfdd663b91fe553340f34ca806dc04936eb094a8b713b8ade893"
+    },
+    {
+      "file": "s134/support-report-before-help-report-template-light-1440.webp",
+      "page": "/help — report-template",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "support-report-before",
+      "originalSha256": "c7ba55009b67c6ad00931306a2871bf357bf539baeb8ddc2c477d4abf3ae6adc",
+      "rawRgbaSha256": "e9a364bd59b465f1025a8d6aaf042a1200b19529c88911120583321a32bfe371"
+    },
+    {
+      "file": "s134/support-report-after-help-report-template-dark-390.webp",
+      "page": "/help — report-template",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "support-report-after",
+      "originalSha256": "365b5b6e4acda9fd69641579e136ac9e3da77c4d99970db7579663b051c5fd2f",
+      "rawRgbaSha256": "272e05cf3b6f5a282875681b823c2bdcae2f8047b01e324377813d56d07ec3c0"
+    },
+    {
+      "file": "s134/support-report-after-help-public-example-opt-in-dark-390.webp",
+      "page": "/help — public-example-opt-in",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "support-report-after",
+      "originalSha256": "87d06a972917d6f75a6eb850791962e37c066e8a7419b2d157831bfc56a58b72",
+      "rawRgbaSha256": "db355cc972847bccdca4108647f2cdc5b8a6f2b170379c2a2a797e4f2be4bd4f"
+    },
+    {
+      "file": "s134/support-report-after-help-draft-copied-dark-390.webp",
+      "page": "/help — draft-copied",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "support-report-after",
+      "originalSha256": "35eab1851ac38ba73f486c1c763319f02cddf5aaa4f9ba3dee98e0cacd2bc1f3",
+      "rawRgbaSha256": "816c90bfb0d96c108c0adf0acf8f47052a5bbc9a4aba88f9ac68253f0f73a83b"
+    },
+    {
+      "file": "s134/support-report-after-help-manual-copy-dark-390.webp",
+      "page": "/help — manual-copy",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "support-report-after",
+      "originalSha256": "1f8927099fe65efb4d01721e04b38e741124e5fbe57911109ff65add7ba03362",
+      "rawRgbaSha256": "98309abb6f24603ed509df033310f943679a425eda33eeeecd868a502132c380"
+    },
+    {
+      "file": "s134/support-report-after-help-report-template-dark-1440.webp",
+      "page": "/help — report-template",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "support-report-after",
+      "originalSha256": "959fe44f89165fefa6232efef03142810ca854cd7a02fd46de1743a649a015cb",
+      "rawRgbaSha256": "afab18a2f0c8b1128bb3e7eabcf8e093446e012d37be0b1ce7ebc99740716898"
+    },
+    {
+      "file": "s134/support-report-after-help-public-example-opt-in-dark-1440.webp",
+      "page": "/help — public-example-opt-in",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "support-report-after",
+      "originalSha256": "fb894e97d3db32fb53139182a423cd8d1633a82f5216c0db3931308e9c5baedf",
+      "rawRgbaSha256": "9eeb303fc7a9611f4ef8b124a3c01529051c082a24117cd76d84fab4ca995da0"
+    },
+    {
+      "file": "s134/support-report-after-help-draft-copied-dark-1440.webp",
+      "page": "/help — draft-copied",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "support-report-after",
+      "originalSha256": "f52e5ad5a9b060b94ff9423e20a74d66542b360b9a152968cebd091281604195",
+      "rawRgbaSha256": "fbcbc83541dd0bfdda4831b62ec2ddfbbee4ef7fff3a25f32a63aac272f119a9"
+    },
+    {
+      "file": "s134/support-report-after-help-manual-copy-dark-1440.webp",
+      "page": "/help — manual-copy",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "support-report-after",
+      "originalSha256": "17677d52784ee11d04094c6de92218ca85bc5ddb5c3c38eb2b0f90b47d935aeb",
+      "rawRgbaSha256": "4c352f3807dc1f7d639eeb8408607024f1a1c42f5e6ff36bc4888b98f0a0b7ce"
+    },
+    {
+      "file": "s134/support-report-after-help-report-template-light-390.webp",
+      "page": "/help — report-template",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "support-report-after",
+      "originalSha256": "380c050dda430ff2188a55b3986d972cbe6db043b16f6fb1c3dea5242f8a669b",
+      "rawRgbaSha256": "d6ac8c13f870095e3f2dd961266772094b900c8a700c44f3f0d9a3298e105594"
+    },
+    {
+      "file": "s134/support-report-after-help-public-example-opt-in-light-390.webp",
+      "page": "/help — public-example-opt-in",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "support-report-after",
+      "originalSha256": "1d95af7336efbd5224cdaeb5e2ae76a0a0384c96e26f327d4e15ddfe54cd2b32",
+      "rawRgbaSha256": "2641fd88086e2fe64a69131019990181e7d4ca41e0e02a1185af60f38654aeff"
+    },
+    {
+      "file": "s134/support-report-after-help-draft-copied-light-390.webp",
+      "page": "/help — draft-copied",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "support-report-after",
+      "originalSha256": "b6849398a93581c7845a0f98c7df0defa527fbc81117f8b9ec75ac2187ef466f",
+      "rawRgbaSha256": "7bcfb60df8b444c3f657ed9caae057628a9f55830cd3dd368c8971fbf491bf84"
+    },
+    {
+      "file": "s134/support-report-after-help-manual-copy-light-390.webp",
+      "page": "/help — manual-copy",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "support-report-after",
+      "originalSha256": "787125c131b658235538bb667e21af3ba2f569e376badc06e5d447c25b25ef81",
+      "rawRgbaSha256": "3a468b93411abf7f27e59e82a398ebf131287ed213f7faf54f7d0bafd7c21c4e"
+    },
+    {
+      "file": "s134/support-report-after-help-report-template-light-1440.webp",
+      "page": "/help — report-template",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "support-report-after",
+      "originalSha256": "64bf98ef0625c0e8658810891cc857742a68c20e755991263c0cd0d61773f15e",
+      "rawRgbaSha256": "609d4e4e0735e23b8b7456c779f333ebc536781bac473a3cc08c3f746c57bace"
+    },
+    {
+      "file": "s134/support-report-after-help-public-example-opt-in-light-1440.webp",
+      "page": "/help — public-example-opt-in",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "support-report-after",
+      "originalSha256": "adeac1f42ad164e92c7194903339df63e733e79762052da5e335b538e7a08e44",
+      "rawRgbaSha256": "667aabcde0a985e81cec91e7e6b450ac8fc0d01908b2b75a9e7cb5fa0f976ad2"
+    },
+    {
+      "file": "s134/support-report-after-help-draft-copied-light-1440.webp",
+      "page": "/help — draft-copied",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "support-report-after",
+      "originalSha256": "6971cf1d45011edb7422425e23db0b3fc874253e83e0aa41258d142df0166880",
+      "rawRgbaSha256": "3426e431273dc26bfef27e5ae66d10594b6e860b8a2ea8f9d2e6cc1c0e2a1a97"
+    },
+    {
+      "file": "s134/support-report-after-help-manual-copy-light-1440.webp",
+      "page": "/help — manual-copy",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "support-report-after",
+      "originalSha256": "d464bb8843880e6615f80884e111ac04b2a19fca2c789ae3d3ad1f02a1bf8946",
+      "rawRgbaSha256": "5f81560cd4d2e1a3c2e2190f1981fdbaa76559ad5da10ce352ba510e005955a8"
+    },
+    {
+      "file": "s134/model-meaning-before-model-ev-result-dark-390.webp",
+      "page": "/tools/ev — result",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "ce895915249e6e2c7484cac25740dd80e04734595b2816d815d7a133ea263790",
+      "rawRgbaSha256": "d9fc48145ac85406e9881f06db4999b5d31edd2858eeebf84e9381cc4b2933a6"
+    },
+    {
+      "file": "s134/model-meaning-before-model-ev-receipt-dark-390.webp",
+      "page": "/tools/ev — receipt",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "358612201e7cfb96ac49e27c9d2388e1ae3290e2639412300b725bfaa23b8b0d",
+      "rawRgbaSha256": "fd24f4ce2b478e4bb90cd7231249931b9ea923678afcc52ccee6331644a76a52"
+    },
+    {
+      "file": "s134/model-meaning-before-model-ev-methodology-dark-390.webp",
+      "page": "/tools/ev — methodology",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "931ac4961f62d26b55d056be10d89af84c6dc3aad3e61994e574f35ac6c03b81",
+      "rawRgbaSha256": "4c7983ee786b50fa7084f8cb21ce5ab481d9a81ef514c22a4724eafd5645a1d9"
+    },
+    {
+      "file": "s134/model-meaning-before-model-no-vig-result-dark-390.webp",
+      "page": "/tools/no-vig — result",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "d491ab7e4451ac4af9783953815d2cd83ccf46a174075c3f5dbaec6f6a83a89f",
+      "rawRgbaSha256": "bd4e0b71dacf73d4a13dcf1e006417d7fcc4aebe3fca3b1e193b5a74be29de18"
+    },
+    {
+      "file": "s134/model-meaning-before-model-no-vig-receipt-dark-390.webp",
+      "page": "/tools/no-vig — receipt",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "f86cffb58465f193864cde7155ecde6e7840141fa6097459c5c0e5a9ec68320f",
+      "rawRgbaSha256": "366ee7cc198eaaac80b0fdf30731380b5332a1c12d4b78dca151538b12ccbeda"
+    },
+    {
+      "file": "s134/model-meaning-before-model-no-vig-methodology-dark-390.webp",
+      "page": "/tools/no-vig — methodology",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "b0386088c8df47b473a99d1db388f88fc04ee23c0be2cc82f83813a7178c170b",
+      "rawRgbaSha256": "9312540c3b00e9c4222bdfc41e90c8071618109bd2596d7751703ef6db8bce2d"
+    },
+    {
+      "file": "s134/model-meaning-before-model-kelly-result-dark-390.webp",
+      "page": "/tools/kelly — result",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "88ca7aeecf4631037cfc45132f5b614dec0d50ce659b18188b6ba365aa43210a",
+      "rawRgbaSha256": "197c6e3fb588c2e68df46e69be80a36e6cf79799c2070183fe7b0243afe4b71b"
+    },
+    {
+      "file": "s134/model-meaning-before-model-kelly-receipt-dark-390.webp",
+      "page": "/tools/kelly — receipt",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "c8a2455b858e82a3922195dcf5a68cc0d84a4455f19a5a04d5f0c77b2783058d",
+      "rawRgbaSha256": "5e91c7ac30ac797c6ca1381c41e9b4aa4bf0beb6d078f15f4246b23d230cc3ec"
+    },
+    {
+      "file": "s134/model-meaning-before-model-kelly-methodology-dark-390.webp",
+      "page": "/tools/kelly — methodology",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "742321f6ba80597bbc37a047bdcb61debab25725108c830a86dea9143f8e611a",
+      "rawRgbaSha256": "a2197e76712738c718e4a6eea05604f7e87716d0a0dcac313f8c1cd75239b072"
+    },
+    {
+      "file": "s134/model-meaning-before-model-no-vig-invalid-dark-390.webp",
+      "page": "/tools/no-vig — invalid",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "4dd59d65c667ce8f0e8aeff306192af459bfd8b4b2312be6251aed54a9b819f5",
+      "rawRgbaSha256": "b0b3f0c924d06dc9ea58d35daf6c452cd727d7b18319df194dc7bc4faf209602"
+    },
+    {
+      "file": "s134/model-meaning-before-model-ev-result-dark-1440.webp",
+      "page": "/tools/ev — result",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "bfd3c1438e32743ea38452fbc4c5878ba0c987b0d557262fc04ddaad60deb57d",
+      "rawRgbaSha256": "8137c44a59f96f71d520787ce2f5dfce082d89db0e9c3f761e454cddd66f5c5b"
+    },
+    {
+      "file": "s134/model-meaning-before-model-ev-receipt-dark-1440.webp",
+      "page": "/tools/ev — receipt",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "df506ee89aa5ab064e8459c2ae3834db471dadc1be761a946857aa8de33f2740",
+      "rawRgbaSha256": "44f8ff57eff758cfc93a8700ef0a4f98a5964ab0815a0acde4aaae418da43218"
+    },
+    {
+      "file": "s134/model-meaning-before-model-ev-methodology-dark-1440.webp",
+      "page": "/tools/ev — methodology",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "7cf7c8c5ecbabeafe2a563de80d855245cb9975cc3bae4c111e037c704aa39ac",
+      "rawRgbaSha256": "41154844f7efc45fa5a31b96328b09c58b716426a8db3d0a6eaebb6d98378419"
+    },
+    {
+      "file": "s134/model-meaning-before-model-no-vig-result-dark-1440.webp",
+      "page": "/tools/no-vig — result",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "0e3dca7220620859052fc4bf2891ab7795a1958336564a608388265a518d6f38",
+      "rawRgbaSha256": "eaf76ba56562a8dd0564d00c413b1a92856bfdd9a8a49e7f52234b13704f09be"
+    },
+    {
+      "file": "s134/model-meaning-before-model-no-vig-receipt-dark-1440.webp",
+      "page": "/tools/no-vig — receipt",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "9c9292f554b42b1180008f267221021b46e14c57c9ff5ce21f4e53d932f2b0bd",
+      "rawRgbaSha256": "921e6b3d480b508873f269360dae854b26e378b5cf4ce361f73bf0f3e50826fa"
+    },
+    {
+      "file": "s134/model-meaning-before-model-no-vig-methodology-dark-1440.webp",
+      "page": "/tools/no-vig — methodology",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "467014f484cb5a247472435ac04eadfd672b1262aa0f904a72d3a111f286e9ca",
+      "rawRgbaSha256": "1b63960c30f251c5d81c721c7345b5279f84de552505a226c2c5f4faf1b1a05a"
+    },
+    {
+      "file": "s134/model-meaning-before-model-kelly-result-dark-1440.webp",
+      "page": "/tools/kelly — result",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "36cd6d67b4eeedc24213e46d9bab2a646510ad8320c08c6b8a071c5b0fa45f62",
+      "rawRgbaSha256": "1f0293240ccc00f92cb37d949014e8a97b7e9510aaa027d6ce6cd0f56ee0f891"
+    },
+    {
+      "file": "s134/model-meaning-before-model-kelly-receipt-dark-1440.webp",
+      "page": "/tools/kelly — receipt",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "6c6baa7d7dd93ee97a11aaf17d312a64b8c35a30cd3ecafb8f2b459a5b016291",
+      "rawRgbaSha256": "b55d23d20e3f0eaeba9761b927b1e5520e388f7068574a02a573b13ec3f725f1"
+    },
+    {
+      "file": "s134/model-meaning-before-model-kelly-methodology-dark-1440.webp",
+      "page": "/tools/kelly — methodology",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "62e03b377963c5c67a9c8fcacdd4212bec9ab6e25478e2fefa18b88529b1cd27",
+      "rawRgbaSha256": "666325105f7290d34de7b11b2eee35b51f58e9b93867b838ff92cfc9b11f2fdc"
+    },
+    {
+      "file": "s134/model-meaning-before-model-no-vig-invalid-dark-1440.webp",
+      "page": "/tools/no-vig — invalid",
+      "theme": "dark",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "9329f99ab6383c9db324239d6899818de9c5c6a788eff3170b9a5da723756a2a",
+      "rawRgbaSha256": "6d21babc51dd5515577df1c268d59c38f41fe011304a9c9181fb157255e2c09f"
+    },
+    {
+      "file": "s134/model-meaning-before-model-ev-result-light-390.webp",
+      "page": "/tools/ev — result",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "d023b1e5a6628cbea26c1df6327c32cdb88083bf8c141affdbc0a95476355dcf",
+      "rawRgbaSha256": "fdbf69c429721a06f0504a656745697279821cc8c3a24031b21a9d775251c10a"
+    },
+    {
+      "file": "s134/model-meaning-before-model-ev-receipt-light-390.webp",
+      "page": "/tools/ev — receipt",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "81fdc105d929f8ff5d8031f815e75c3775a95b6a5f0949cdd32451504081876a",
+      "rawRgbaSha256": "dceb6ef1d357e498b1795e85c6745f18fdefa77619455be500d471b91983dfe7"
+    },
+    {
+      "file": "s134/model-meaning-before-model-ev-methodology-light-390.webp",
+      "page": "/tools/ev — methodology",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "257c6bb32bc21735fb563cac286ab1e97307b4c3f966ea1ca8dd20d3c3e30362",
+      "rawRgbaSha256": "f6a785ef09539564bacc0ba9d47941d2f2413291e78633f81519fa9b3b16ca23"
+    },
+    {
+      "file": "s134/model-meaning-before-model-no-vig-result-light-390.webp",
+      "page": "/tools/no-vig — result",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "3f5fcd832de8b5dc192d385279308b01cf2502cad3432ea714112cddcace01a6",
+      "rawRgbaSha256": "f0a074eb507bd34935db5a428b749d052b74ec06b72c185f70ec408f3df93edd"
+    },
+    {
+      "file": "s134/model-meaning-before-model-no-vig-receipt-light-390.webp",
+      "page": "/tools/no-vig — receipt",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "8c7561d45dbf5c3d9b48afa1771b28ac7be6d2df7ecbb4e25db74d26a5ee98fa",
+      "rawRgbaSha256": "c29909f0d7df1bea0acb865badbb1af0bf72694123d8600cf9ea3374339c1c99"
+    },
+    {
+      "file": "s134/model-meaning-before-model-no-vig-methodology-light-390.webp",
+      "page": "/tools/no-vig — methodology",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "ce2b85a38063a57573346d0228b997c30a02d5764d6fa01c2a72038610c1f68d",
+      "rawRgbaSha256": "4c14dbfe8f1203367bf1c66a1950a697e4b1ce233f6fda6d5fe178edd58bed4d"
+    },
+    {
+      "file": "s134/model-meaning-before-model-kelly-result-light-390.webp",
+      "page": "/tools/kelly — result",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "c149d95c23d754fd7c813ee906ea0a3a46212f144532203f67f854decdb07493",
+      "rawRgbaSha256": "e685ee71b57972dd17982e102611f91b70af3a9eed5607abf73ae47f5af527ee"
+    },
+    {
+      "file": "s134/model-meaning-before-model-kelly-receipt-light-390.webp",
+      "page": "/tools/kelly — receipt",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "6d880c2221086601bc27187a4aa89405a974a1f1111542fcd0a3f767bbc30bdb",
+      "rawRgbaSha256": "343b06147a753984c4995a317cdacc540a34fcc993050d049ac0fc027f82408d"
+    },
+    {
+      "file": "s134/model-meaning-before-model-kelly-methodology-light-390.webp",
+      "page": "/tools/kelly — methodology",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "af9a1641ce5ebe1d5618c7d57e8b9cfee03275bd2435a3caeebd5ee40ab37ccd",
+      "rawRgbaSha256": "a864ba1fb1a29b4006001177b6381330f0bfab8ffe8b422c1e3995d9740bbadb"
+    },
+    {
+      "file": "s134/model-meaning-before-model-no-vig-invalid-light-390.webp",
+      "page": "/tools/no-vig — invalid",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "3efd3074ba92d4dccc1c5a19bcecace2edfbd81dce5a84c43ab4171db5276743",
+      "rawRgbaSha256": "3c2fa126975a186ba7583a6051c149687d4705b1bfcf203f4e9ab6e5a281b762"
+    },
+    {
+      "file": "s134/model-meaning-before-model-ev-result-light-1440.webp",
+      "page": "/tools/ev — result",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "3414b10ae339f54f7fea4dba28cc4c2f0ce8ccdf5a5e780aeebe7feefec13f9f",
+      "rawRgbaSha256": "02ecf91f1c2cc879e84ea300716c3967e1a002ef7d38d66d3a0713781ea16421"
+    },
+    {
+      "file": "s134/model-meaning-before-model-ev-receipt-light-1440.webp",
+      "page": "/tools/ev — receipt",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "b38884796f2a63697e2260e8607d22680b224c8a0e4a640e58a246f46f38cdf2",
+      "rawRgbaSha256": "b380a6163cd75d9e99d45bfdaa3890eeb83b6fcfb6faedef73ee3944ca5dd85b"
+    },
+    {
+      "file": "s134/model-meaning-before-model-ev-methodology-light-1440.webp",
+      "page": "/tools/ev — methodology",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "e16f632b3e3c253327a990e37728ebb64e8a3b129bf4658da97e62caf0b33d00",
+      "rawRgbaSha256": "bb66767d0fa17d9794f796995933c3d450b060d84a9b07bbbfefa97c0c8c0399"
+    },
+    {
+      "file": "s134/model-meaning-before-model-no-vig-result-light-1440.webp",
+      "page": "/tools/no-vig — result",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "824ebc99972946a77ccd432447fabae3a0acd7e0be44bba86edc50935f162329",
+      "rawRgbaSha256": "5abc1c308e251b4033ffaf9d73e02b023653b6ff9278a2a3ffc8f067d9fed031"
+    },
+    {
+      "file": "s134/model-meaning-before-model-no-vig-receipt-light-1440.webp",
+      "page": "/tools/no-vig — receipt",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "f329a807f31bb24d294eb6841c8a5530a069418c7f6fff24a1570f1dfc86fdef",
+      "rawRgbaSha256": "ac6aceafc9962cc437dd48dac35f659b1354d609644e1ed7fd62166f3debcbb6"
+    },
+    {
+      "file": "s134/model-meaning-before-model-no-vig-methodology-light-1440.webp",
+      "page": "/tools/no-vig — methodology",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "9da272482c6135689eacf9c3cc9a2c8ca4ce861e15c7774d5cc5b556fdd861cd",
+      "rawRgbaSha256": "bafa7f0530044efb8a487931c65884f96b49afc5755d140b4b7dee9d8ecaf5e8"
+    },
+    {
+      "file": "s134/model-meaning-before-model-kelly-result-light-1440.webp",
+      "page": "/tools/kelly — result",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "3ed45d2e9f2f5d3965b725945e968100f152b85f8db932a4308092aa1531fde9",
+      "rawRgbaSha256": "26f94a1a498adae72f71a903a5241a5382b0871d607b7b8149f6c23bedc0d439"
+    },
+    {
+      "file": "s134/model-meaning-before-model-kelly-receipt-light-1440.webp",
+      "page": "/tools/kelly — receipt",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "eb99cc4e6415e9f4b7a5d718c668421977d9e7ea6b6fa64d4f1261dccb2e007e",
+      "rawRgbaSha256": "7b5c19dc6969de7b422b793f17a775ecc3a2e804c6f2efda30aae089bc85389e"
+    },
+    {
+      "file": "s134/model-meaning-before-model-kelly-methodology-light-1440.webp",
+      "page": "/tools/kelly — methodology",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "7b4341d645c73fc75347398cd6de504bef96da231b41dc22a56e8c6ee20fd739",
+      "rawRgbaSha256": "0c813f244d70f423ac2cb27e15a23a19e9a942b857ac0cdd09add000905359a6"
+    },
+    {
+      "file": "s134/model-meaning-before-model-no-vig-invalid-light-1440.webp",
+      "page": "/tools/no-vig — invalid",
+      "theme": "light",
+      "phase": "before",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-before",
+      "originalSha256": "74a354eafdac40ba93fdfad53376357190805f001875ad8a9fe738170b457dfc",
+      "rawRgbaSha256": "f464bbcf7f6857a6478e858cec2f809990fc3b65d72c58914fbbbe58c1fd177d"
+    },
+    {
+      "file": "s134/model-meaning-after-model-ev-result-dark-390.webp",
+      "page": "/tools/ev — result",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "f0e08896f605d6369c413fcf539c2b0d48842b3e11fe946f045ad3b8003bd297",
+      "rawRgbaSha256": "0107e1b604fb294008dead73583ad36183b152ab7f83cd4138f613a7007f0ade"
+    },
+    {
+      "file": "s134/model-meaning-after-model-ev-receipt-dark-390.webp",
+      "page": "/tools/ev — receipt",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "45900d7344a94ae2d599d90fa00e79cd0e4182da79e021ecea72074a841c32c5",
+      "rawRgbaSha256": "943eeb34fcd69f82caeff727275348f260ecfdb56e55219307d15abe38afedd9"
+    },
+    {
+      "file": "s134/model-meaning-after-model-ev-methodology-dark-390.webp",
+      "page": "/tools/ev — methodology",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "440121f0149d8d4e46e2617c200402f4256a75e5c974e2d83e17595f21a7f2a7",
+      "rawRgbaSha256": "11d0e3b04606130a65e5758878fae981c2852c4f9db30de79d9c09d4c89c39be"
+    },
+    {
+      "file": "s134/model-meaning-after-model-no-vig-result-dark-390.webp",
+      "page": "/tools/no-vig — result",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "7eca0119a65839e4a05b5666068df994c8a5f844c06debdfd3129bd1eba1a52e",
+      "rawRgbaSha256": "067441499f97d163f63b680fe595665649daef877814e724220a8b63f805360f"
+    },
+    {
+      "file": "s134/model-meaning-after-model-no-vig-receipt-dark-390.webp",
+      "page": "/tools/no-vig — receipt",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "08ffa832a05e461bb88e183e6b2a8edf613f8cb8e174e670a7df977f34bfc66e",
+      "rawRgbaSha256": "4183946e2afe5514d92b0b33b66bc6156891725d0ed4d98dadcf7080beb381e0"
+    },
+    {
+      "file": "s134/model-meaning-after-model-no-vig-methodology-dark-390.webp",
+      "page": "/tools/no-vig — methodology",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "3323d3c926110da9ed0edfd462ece2df059e4e76b2d1a5892041eacdd2ce1d25",
+      "rawRgbaSha256": "767b958d4af622067f90e03680414d9ad7c3afee91392485ba0e7ae59f5cab2f"
+    },
+    {
+      "file": "s134/model-meaning-after-model-kelly-result-dark-390.webp",
+      "page": "/tools/kelly — result",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "37e6525da06fbb0142b86911f07e1c30a526dde97788c599b33e1bb736df4c1b",
+      "rawRgbaSha256": "a52e0c71a7c28fb4ab6eda4a624b777af6857ae3f383995d97d8b6dc2eb30594"
+    },
+    {
+      "file": "s134/model-meaning-after-model-kelly-receipt-dark-390.webp",
+      "page": "/tools/kelly — receipt",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "9ad68920d75d540a03627cbb3fcc2b4808a5c1c6ed37be3b1dc486141f1da477",
+      "rawRgbaSha256": "bfd1d57321dfd4272a5735a54e9122d4a5ec06b4a2f46bb9042faf001cf8aa89"
+    },
+    {
+      "file": "s134/model-meaning-after-model-kelly-methodology-dark-390.webp",
+      "page": "/tools/kelly — methodology",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "b417c34cb7567ff7fdeb526d55d48a13b0f1f88c5c001565291bcbe5f5f7c4db",
+      "rawRgbaSha256": "985dd1e12599a63332562da7824b68fe5c2817388ea0c07c800ac8944b0a6f51"
+    },
+    {
+      "file": "s134/model-meaning-after-model-no-vig-invalid-dark-390.webp",
+      "page": "/tools/no-vig — invalid",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "6e9febb6fc3d67573f96ee288c572c244b11f8ed073454203011918fc09e3136",
+      "rawRgbaSha256": "2cef8bbd20445cc23fa85cb14ad03bb71bdced31582fd685576e1ad8738a4990"
+    },
+    {
+      "file": "s134/model-meaning-after-model-ev-result-dark-1440.webp",
+      "page": "/tools/ev — result",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "146abdfc7b7cb9304551a5d822f5bddb0a0267ac99a6e10e07db3fef0c8e5547",
+      "rawRgbaSha256": "39763d286655de79bc3d353a21b7ea850af1314f6f9db2d8adf5ab587303d5bc"
+    },
+    {
+      "file": "s134/model-meaning-after-model-ev-receipt-dark-1440.webp",
+      "page": "/tools/ev — receipt",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "47c0cd33d8efcaf33b0e66e2f9408a0d50b9276fb419e62478a3a7a6706008ca",
+      "rawRgbaSha256": "b1690e1dab3edea6331900c55589f7dcb409169560bdf5bb06ddff85eeb4cc9d"
+    },
+    {
+      "file": "s134/model-meaning-after-model-ev-methodology-dark-1440.webp",
+      "page": "/tools/ev — methodology",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "9b1c4ea004dfa50df1926712c5517e1d0973c8d455dd1c85fa7e58d9288874f3",
+      "rawRgbaSha256": "863664563773d804c08c543ba025eb430da52876b7b1970106bba530954f95bf"
+    },
+    {
+      "file": "s134/model-meaning-after-model-no-vig-result-dark-1440.webp",
+      "page": "/tools/no-vig — result",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "bbbf8aa92c8c3953ba853d48a525a0b6bf52e5f5d837139c976fdf38efd96eb5",
+      "rawRgbaSha256": "1bde9ef820529a3f14709cd127f26abfd0750b1868766724f956afd9328ba313"
+    },
+    {
+      "file": "s134/model-meaning-after-model-no-vig-receipt-dark-1440.webp",
+      "page": "/tools/no-vig — receipt",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "2ebf5f1298970866ba88764a5b8f2e5b3299ad630db909501594fbe5345382ce",
+      "rawRgbaSha256": "e97bf3cb69a58a188930b8301d477ecc9e7c87b7da6b8074f4e795aec798d76b"
+    },
+    {
+      "file": "s134/model-meaning-after-model-no-vig-methodology-dark-1440.webp",
+      "page": "/tools/no-vig — methodology",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "f80a6bd53994cec90b5b098d7dd66fc14cf338c273e081315f60765c56ef9b12",
+      "rawRgbaSha256": "4ce3c880d1098b1c8752fd354eecd0b25397a55bd1ab593f96c5c7d856f69931"
+    },
+    {
+      "file": "s134/model-meaning-after-model-kelly-result-dark-1440.webp",
+      "page": "/tools/kelly — result",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "2e272255ed236a89ca8786149eabdcfadd79d8c606e75afca83331a5007d93d7",
+      "rawRgbaSha256": "33ab4618c9527388bbf25abd7c1197b6f2b447eeb268411c69e2ccdf1028cf5a"
+    },
+    {
+      "file": "s134/model-meaning-after-model-kelly-receipt-dark-1440.webp",
+      "page": "/tools/kelly — receipt",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "f1686dc29eaf87f0558b4d73821af3f99a3ed74ee3c6f9283dee199c1cbd0047",
+      "rawRgbaSha256": "14572a556050877d0285a13dbf697b58f03a3c64bed36d754c95adb5ef9bdeb8"
+    },
+    {
+      "file": "s134/model-meaning-after-model-kelly-methodology-dark-1440.webp",
+      "page": "/tools/kelly — methodology",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "fde28e036a3b12ab9baab236fda5a2bdc2fb35c97aa4d51d30160f4ea9d18399",
+      "rawRgbaSha256": "c4b735243b5592dbe1b404762b19320178ea480143376ee3e6fc42691d896460"
+    },
+    {
+      "file": "s134/model-meaning-after-model-no-vig-invalid-dark-1440.webp",
+      "page": "/tools/no-vig — invalid",
+      "theme": "dark",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "76044a3ab48c9d869fcf315882b2cb5abd9a83965b0dc984566a21f18d75c05b",
+      "rawRgbaSha256": "15915a8298bc0f768c93ee2d5ebf113d42f652192f4679a450a1de3b7c08d3f4"
+    },
+    {
+      "file": "s134/model-meaning-after-model-ev-result-light-390.webp",
+      "page": "/tools/ev — result",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "6a9448b85ccf806611c3bbda0301a786b8e312b7bdef804391580f1c2c841930",
+      "rawRgbaSha256": "afea52aa29418f73a651283cc5103d5bf86de128ed991a9f8c1baa79779468d8"
+    },
+    {
+      "file": "s134/model-meaning-after-model-ev-receipt-light-390.webp",
+      "page": "/tools/ev — receipt",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "1f7a9a1850bf6acbdaea3f7a71726753e16e00be2e901eaa16f92688bfcc0f5e",
+      "rawRgbaSha256": "31eef38102b8eee8b9c1721be44e4b87e777e815d57815ada3f849b719aae2db"
+    },
+    {
+      "file": "s134/model-meaning-after-model-ev-methodology-light-390.webp",
+      "page": "/tools/ev — methodology",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "1b60f889e463a75452cc8fd0fdef76b6c43d703a15f9ccd03f53c1b2e6b1cb9b",
+      "rawRgbaSha256": "f41b2a3071865aa7272cc6ee0b320096ac09889844241f55bca1cff7c196665b"
+    },
+    {
+      "file": "s134/model-meaning-after-model-no-vig-result-light-390.webp",
+      "page": "/tools/no-vig — result",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "3c41eeb74e5158b70f9280b10b6740b3bc6f530eb9d55230754d30382ded7750",
+      "rawRgbaSha256": "a1501a0ad307dbc7ab0f36264a7e4f9377daaf81e98611d26665517bebc3cbfc"
+    },
+    {
+      "file": "s134/model-meaning-after-model-no-vig-receipt-light-390.webp",
+      "page": "/tools/no-vig — receipt",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "3009cf7b7defefd238fa0adb7e9d4073a3379b690c49a54587d2d66325a5577e",
+      "rawRgbaSha256": "b394a59429c49c2d82b4944d65d6c7c298e8c7c43e383d467fad8fca94669378"
+    },
+    {
+      "file": "s134/model-meaning-after-model-no-vig-methodology-light-390.webp",
+      "page": "/tools/no-vig — methodology",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "a6bab11a3ab6373e560c2bf3830f4cc81e7212fe122342d158411583ddfc5a8d",
+      "rawRgbaSha256": "cb80724480a9d612e5a7cdcdc9d9d08d0d5bad0776d2e8b202cd9ef7966c0772"
+    },
+    {
+      "file": "s134/model-meaning-after-model-kelly-result-light-390.webp",
+      "page": "/tools/kelly — result",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "27b7a50e3604948afa8af756c69f62e94cd3ce8d50690f3be299cb26360bc8eb",
+      "rawRgbaSha256": "12b40ceefe467b903d93f13f00e33d8a34d98aeb675bcb87a860adb259c66cff"
+    },
+    {
+      "file": "s134/model-meaning-after-model-kelly-receipt-light-390.webp",
+      "page": "/tools/kelly — receipt",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "f9d6511dcaa0a02af100ce279474e353e99c4ac297c4a66a54071a779c3f4755",
+      "rawRgbaSha256": "8c2c49c3ddc08b5c783fcc1c5a81b7f5dbd5725ccd002159f92957d4b081764d"
+    },
+    {
+      "file": "s134/model-meaning-after-model-kelly-methodology-light-390.webp",
+      "page": "/tools/kelly — methodology",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "f6dd5f5f30dcdd1297e25b9c02e4ce111914a903b2eb5dbf632ed2f2adf34968",
+      "rawRgbaSha256": "39dade354095ba6895803354fe0a9ca628fc5c5b742c4123e4f7498376a223c1"
+    },
+    {
+      "file": "s134/model-meaning-after-model-no-vig-invalid-light-390.webp",
+      "page": "/tools/no-vig — invalid",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "fa85ae415cb031fd8a077a971faaf8f02b1ab885c3b7c6a45ba4c3af76a736e0",
+      "rawRgbaSha256": "c75ede96691d919eae165297188f09fe8bdb443f6cced925218952b048514821"
+    },
+    {
+      "file": "s134/model-meaning-after-model-ev-result-light-1440.webp",
+      "page": "/tools/ev — result",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "8292ee2a3b8e1b4fdc25fdbc0a7d4df78d6a6d691f339abfd627f24b3e63b852",
+      "rawRgbaSha256": "331ae4ea71185d19459decbd0e4de60ceabd9efe5f559d9e3f59bfe23f5eb382"
+    },
+    {
+      "file": "s134/model-meaning-after-model-ev-receipt-light-1440.webp",
+      "page": "/tools/ev — receipt",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "0ad9df1bee7a38da1e2ff8a1577b1421fa229bc5e689d15f78eff82512cd5e21",
+      "rawRgbaSha256": "073d8ca838e5c5f6d0ed4743a2e15baad6a6f2b2d40a6881084cd34870229594"
+    },
+    {
+      "file": "s134/model-meaning-after-model-ev-methodology-light-1440.webp",
+      "page": "/tools/ev — methodology",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "f976a0110840859493286348d39cfe3e31c56fe84322fbb59789f4fbf14bc228",
+      "rawRgbaSha256": "43ce9e3442d95f8d9635f8939a71702f961526c0c6185ba56feb2f02acce7f6e"
+    },
+    {
+      "file": "s134/model-meaning-after-model-no-vig-result-light-1440.webp",
+      "page": "/tools/no-vig — result",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "aeffadeb1e6dba793de7d5fdb629f2b1e02339887afcdadc4cba1314b9242b9b",
+      "rawRgbaSha256": "55d47a4438d5f9244d263dfd54307e7b6da65182a2d34cbf102929c0e3cbb084"
+    },
+    {
+      "file": "s134/model-meaning-after-model-no-vig-receipt-light-1440.webp",
+      "page": "/tools/no-vig — receipt",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "59d39011158639afc85ae4ae7280e2845fb3aeadefb4c6eb75c76cae37ebd432",
+      "rawRgbaSha256": "93bcc68530a5780b318f20dfa479bf810dcf59ac48229876452e7927555f2b5b"
+    },
+    {
+      "file": "s134/model-meaning-after-model-no-vig-methodology-light-1440.webp",
+      "page": "/tools/no-vig — methodology",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "0acb9d99abc28f718603335d59b357470ef76f1b0285c5d68c7cbf4bf7c40fd9",
+      "rawRgbaSha256": "61f9b19a0e458e5dbdc495ffbd61f50e0b6cd4eac734673a8fcd57ed2b878d3d"
+    },
+    {
+      "file": "s134/model-meaning-after-model-kelly-result-light-1440.webp",
+      "page": "/tools/kelly — result",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "d4f09279b9574dcf9c20950304cc51cc7776bab28fb70a0c95d230a71d7c7262",
+      "rawRgbaSha256": "6781322932b2ee98210d40e5773f6e0bc03f24429cbb51c1e42409cbc3e412fc"
+    },
+    {
+      "file": "s134/model-meaning-after-model-kelly-receipt-light-1440.webp",
+      "page": "/tools/kelly — receipt",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "1846cdf3c5d0e28c8f60731d59d089527b8799265d3713b8c3f0921a9df9846b",
+      "rawRgbaSha256": "2ee03f7fdb66a34f4907506c990cd9b85a4e30e33590b3d5d73674248808fbc4"
+    },
+    {
+      "file": "s134/model-meaning-after-model-kelly-methodology-light-1440.webp",
+      "page": "/tools/kelly — methodology",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "65f1e09a33836560048266fa3d00266873298c67483ad108738bc9af4b995ff0",
+      "rawRgbaSha256": "e3e80216ef200b6afbc63a5e1f7d9d0c938d45761da7964e3de21a78869281fd"
+    },
+    {
+      "file": "s134/model-meaning-after-model-no-vig-invalid-light-1440.webp",
+      "page": "/tools/no-vig — invalid",
+      "theme": "light",
+      "phase": "after",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "captureBatch": "model-meaning-after",
+      "originalSha256": "76abd00e14a5b4bb683c2cae1f9614d0cc5248c0072fab105c34e73443a9739e",
+      "rawRgbaSha256": "9e4e9c6c9aa856facbe2e91a25827d9be98e9751d766fce46ae492ebab297c67"
+    }
+  ],
+  "inspection": {
+    "renderedPixelsReviewed": true,
+    "reviewer": "Codex",
+    "blockingDefectsOpen": 0,
+    "findings": [
+      "In the inspected states the calculator, account, directory, help and workspace fit both viewport widths in both themes.",
+      "Positive and zero-cap values remain visible on mobile. Expanded accepted-hedge review and the calculator-specific help target remain readable after scrolling.",
+      "The old public guide returned to itself. The local CTA reaches the calculator and a cold-cache browser click reveals usable inputs.",
+      "Split, void and refund settlement controls and cash totals were inspected in both themes and two viewport widths. The phone uses the full 390 CSS pixels at 1× scale. Recording and review actions appear first in the tracker row.",
+      "Calculator batches cover Bonus Bet, two-way arbitrage, Profit Boost rounding, and the invalid-input states in Expected Value and Kelly, with dark and light captures at 390 and 1440 CSS pixels.",
+      "Decision receipt captures cover the offer conflict, Profit Boost receipt, saved offers, and workspace replay at 390 and 1440 CSS pixels in both themes.",
+      "The calculator Help link previously exposed only an email action. Inspect the default draft, public example opt-in, copy confirmation, and selected-text fallback across both widths and themes.",
+      "Expected Value, No-Vig and Kelly result, receipt and methodology states were inspected in both themes and widths."
+    ],
+    "fixesApplied": [
+      "Focused calculator layout",
+      "Explicit guest CTA",
+      "Remove inferred referral on the root page",
+      "Restyle preference controls and add space between workspace summaries and links",
+      "Navigate to calculator-specific report section",
+      "Make settlement fields responsive, preserve normal mobile zoom after resize, and make settlement actions visible in the first tracker column",
+      "Remove stale promotion prompts, show both cent-rounded arbitrage payouts, and explain exact validation and Profit Boost rounding at the result",
+      "Keep receipt actions visible on narrow screens, return keyboard focus after replay, and show the reviewed cap and accepted hedge separately from the original model.",
+      "Focus the report heading from the calculator, preview the draft, label the API example explicitly, and make both email and copy reachable from the panel.",
+      "Use assumption-based language for value and probabilities and remove the duplicated Kelly stake and unsupported ruin estimate."
+    ],
+    "limits": "Targeted visual matrix using local builds and synthetic isolated accounts. Earlier public references are sampled. The settlement review is a new state and has no public predecessor. Full affected-state coverage, assistive-technology trials, and promoted artifact parity remain open. Calculator before captures use earlier local S134 builds as references. Hosted comparison is still open. The decision receipt batch verifies local Boost states and offer review. Other shared receipt callers, full assistive-technology coverage, and hosted delivery need separate proof. Support report captures use a local browser with clipboard outcomes simulated. Accessibility-tree and keyboard checks supplement the visual capture. Provider delivery and assistive-technology sessions remain unverified. The model meaning batch uses built local pages and published fixtures, with no hosted or assistive-technology session proof."
+  }
+}

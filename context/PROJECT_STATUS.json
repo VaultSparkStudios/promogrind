@@ -21,10 +21,11 @@
   "liveUrl": "https://promogrind.bet",
   "vaultStatus": "FORGE",
   "developmentPhase": "launch-hardening",
-  "currentSession": 133,
-  "currentFocus": "S133 customer website clarity/readability, current project runtime and exact release evidence delivered.",
-  "nextMilestone": "Complete existing launch proofs and verify owner Node24 workflow propagation; do not auto-expand completed scope.",
+  "currentSession": 134,
+  "currentFocus": "S134 candidate verified locally. Hosted promotion pending isolated staging.",
+  "nextMilestone": "Verify an isolated hosted account journey, then promote and read back the exact candidate.",
   "blockers": [
+    "The candidate requires an isolated hosted staging backend and current account smoke proof.",
     "Five fully redacted credential findings remain in historical commit b1205ce; current tracked tree is clean, but rotation and approved history remediation are unproved.",
     "The contact@promogrind.bet Zoho send/receive alias, MX/SPF/DKIM/DMARC posture, delivery, and reply-as-alias identity remain unproved; Brevo is transactional/app email only.",
     "Live Obelisk human account delegation and agent identity exchange remain unproved.",
@@ -34,67 +35,56 @@
     "The canonical Studio cost gate remains AUDIT-PENDING/COST-BLEEDER while repo truth is trial-ceiling; reconciliation must travel through the authorized control plane.",
     "A distinct founder SPARKED/public-launch approval is required after every other blocking proof is complete."
   ],
-  "lastUpdated": "2026-10-08",
-  "silScore": 877,
-  "silAvg3": 868.7,
-  "silVelocity": 6,
-  "silDebt": "down",
-  "silLastSession": 133,
+  "lastUpdated": "2026-12-12",
+  "silScore": 844,
+  "silAvg3": 863.3,
+  "silVelocity": 0,
+  "silDebt": "flat",
+  "silLastSession": 134,
   "silMax": 1000,
   "silSparkline": [
-    998,
     1000,
     860,
     869,
-    877
+    877,
+    844
   ],
   "ignisScore": 43354,
   "ignisGrade": "FORGE",
   "ignisLastComputed": "2026-10-08",
-  "testsPassing": 109,
-  "testsTotal": 109,
-  "testsLastRun": "2026-10-08",
-  "lastDeployStatus": "Implementation commit 33726d96f5d178f4989e0afe150489e4237589f6 is verified at stable staging and production with content digest 433cd071a0b04bee64aaac9e1f58573cfae2c497a692fff8ff9d9cd57a661e06. Exact CI and release workflows: https://github.com/VaultSparkStudios/promogrind/actions/runs/37728061061; https://github.com/VaultSparkStudios/promogrind/actions/runs/37728061114. This closeout metadata will pass through the same pipeline; its final HEAD is verified after push, without a self-referential commit loop.",
-  "truthAuditStatus": "green-repo-owned-with-history-and-external-proof-follow-ups",
-  "truthAuditLastRun": "2026-10-08",
+  "testsPassing": 114,
+  "testsTotal": 114,
+  "testsLastRun": "2026-12-12",
+  "lastDeployStatus": "Pending isolated staging. Both hosted manifests report 83c1382a9d060fdf12877c69a08924dfcfeab53d.",
+  "truthAuditStatus": "local-checks-pass-hosted-acceptance-pending",
+  "truthAuditLastRun": "2026-12-12",
   "truthGenome": "24/25",
   "runway": "~2 sessions",
   "testingSurfaces": [
     {
       "type": "tests",
       "command": "npm test",
-      "status": "S133 pass:109 files,745 assertions"
+      "status": "S134 local pass: 114 files, 774 tests"
     },
     {
       "type": "edge",
       "command": "npm run verify:edge",
-      "status": "S133 pass:16 entries,69 assertions,10 files"
+      "status": "S134 local pass: 16 entrypoints, 91 tests"
     },
     {
       "type": "launch-gate",
       "command": "npm run verify:launch-local",
-      "status": "S133 full launch-local exit0"
-    },
-    {
-      "type": "ux-integrity",
-      "command": "npm run smoke:ux",
-      "status": "63 app routes and101 public HTML files accepted"
-    },
-    {
-      "type": "local",
-      "command": "npm run dev",
-      "url": "http://localhost:5173",
-      "status": "Verified; session-owned dev server stopped"
+      "status": "S134 local pass, including Chromium and sanitization"
     },
     {
       "type": "staging",
       "url": "https://staging.promogrind.bet",
-      "status": "Verified 33726d96f5d178f4989e0afe150489e4237589f6; content 433cd071a0b04bee64aaac9e1f58573cfae2c497a692fff8ff9d9cd57a661e06; closeout HEAD verification follows push"
+      "status": "Previous artifact 83c1382a9d060fdf12877c69a08924dfcfeab53d. Candidate staging pending."
     },
     {
       "type": "production",
       "url": "https://promogrind.bet",
-      "status": "Verified 33726d96f5d178f4989e0afe150489e4237589f6; content 433cd071a0b04bee64aaac9e1f58573cfae2c497a692fff8ff9d9cd57a661e06; closeout HEAD verification follows push"
+      "status": "Previous artifact 83c1382a9d060fdf12877c69a08924dfcfeab53d. Candidate promotion pending."
     }
   ],
   "stagingUrl": "https://staging.promogrind.bet",
@@ -111,26 +101,26 @@
   "stripeProductionPriceIds": [],
   "silRubricVersion": "3.0",
   "silCategoriesV3": {
-    "devHealth": 96,
-    "creativeAlignment": 97,
-    "momentum": 94,
-    "engagement": 68,
-    "processQuality": 93,
-    "crossRepoCoherence": 91,
-    "securityPosture": 78,
-    "ecosystemIntegration": 85,
-    "capitalEfficiency": 80,
+    "devHealth": 95,
+    "creativeAlignment": 96,
+    "momentum": 70,
+    "engagement": 66,
+    "processQuality": 90,
+    "crossRepoCoherence": 88,
+    "securityPosture": 83,
+    "ecosystemIntegration": 82,
+    "capitalEfficiency": 79,
     "automationCoverage": 95
   },
   "doctorScore": {
-    "date": "2026-10-08",
-    "passing": 11,
+    "date": "2026-12-12",
+    "passing": 10,
     "warning": 0,
-    "failing": 1,
+    "failing": 2,
     "blockingFailing": 0,
-    "advisoryFailing": 1,
+    "advisoryFailing": 2,
     "total": 12,
-    "score": 92,
+    "score": 83,
     "checks": [
       {
         "id": "manifest",
@@ -197,7 +187,7 @@
       },
       {
         "id": "ignis",
-        "pass": true,
+        "pass": false,
         "warn": false,
         "driftClass": "derived-stale",
         "blocking": false
@@ -218,8 +208,8 @@
       }
     ]
   },
-  "entropyScore": 0.027,
-  "entropyLastComputed": "2026-10-08",
+  "entropyScore": 0.113,
+  "entropyLastComputed": "2026-12-12",
   "modelTier": "T2_opusplan",
   "modelTierDefault": "opus",
   "modelTierCtxLimit": 200000,
@@ -231,39 +221,31 @@
   "planModeCheckedAt": "2026-07-01T23:13:09.14Z",
   "planModeLastActivatedAt": "2026-05-14T01:19:08.85Z",
   "lastAgent": "codex",
-  "sessionShellHygiene": {
-    "session": 133,
-    "started": 114,
-    "closed": 114,
-    "running": 0,
-    "enumeratedAt": "2026-10-08T04:41:11.665Z",
-    "evidence": "113 prior root background sessions reconciled, plus closeout automation session93798 observed exit0. No owned dev/capture/scan process remains; final deployment monitor jobs are verified after completion."
-  },
-  "lastSessionSummary": "S133 customer website clarity/readability, current project runtime and exact release evidence delivered.",
+  "lastSessionSummary": "S134 audited 16 outcomes and recorded partial acceptance. The local launch suite passed 774 app tests, 91 Edge tests and Chromium checks.",
   "testsLatestRunState": "green",
   "testEvidence": {
     "schemaVersion": "1.0",
-    "generatedAt": "2026-10-08T03:12:41.136Z",
-    "commitSha": "1daa0da70e64f7d721710808907d93cc1e33b51d",
+    "generatedAt": "2026-12-12T04:07:48.873Z",
+    "commitSha": "bbe6e374bc3f419625c89df22318541ac16418e8",
     "complete": true,
     "partial": false,
     "success": true,
     "exitCode": 0,
     "files": {
-      "passing": 109,
-      "total": 109
+      "passing": 114,
+      "total": 114
     },
     "assertions": {
-      "passing": 745,
-      "total": 745
+      "passing": 774,
+      "total": 774
     },
-    "reportSha256": "ec7d591301a29070e3e9556ba576a11aa83bd03aae22fc2f40e17d46bdb78a14"
+    "reportSha256": "0963f101ed46f763e8a49126b8e97dced92dccb5df115f4a79f35654b2b8c0a3"
   },
-  "testsAssertionsPassing": 745,
-  "testsAssertionsTotal": 745,
-  "testsAssertionsFiles": 109,
-  "testsAssertionsLastRun": "2026-10-08",
-  "lastSession": 133,
+  "testsAssertionsPassing": 774,
+  "testsAssertionsTotal": 774,
+  "testsAssertionsFiles": 114,
+  "testsAssertionsLastRun": "2026-12-12",
+  "lastSession": 134,
   "publicStats": {
     "url": "https://promogrind.bet/stats",
     "feedUrl": "https://promogrind.bet/stats.json",
@@ -279,18 +261,9 @@
   },
   "sessionState": {
     "version": 1,
-    "durableSession": 133,
-    "currentFocus": "S133 customer website clarity/readability, current project runtime and exact release evidence delivered.",
-    "nextMilestone": "Complete existing launch proofs and verify owner Node24 workflow propagation; do not auto-expand completed scope.",
-    "lastSessionSummary": "S133 customer website clarity/readability, current project runtime and exact release evidence delivered."
-  },
-  "closeoutExecution": {
-    "session": 133,
-    "exitCode": 0,
-    "finishedAt": "2026-10-08T04:39:39.136Z",
-    "source": "Observed local closeout-autopilot process; canonical receipt wrapper",
-    "receipt": "portfolio/CLOSEOUT_AUTOPILOT_RECEIPTS.ndjson",
-    "metadataCommit": "597ae4170d4d427eac4f179bf6a813eef0800370",
-    "finalHeadVerification": "Owned-domain release identity and exact CI are checked after this evidence commit; no self-referential commit ID."
+    "durableSession": 134,
+    "currentFocus": "S134 candidate verified locally. Hosted promotion pending isolated staging.",
+    "nextMilestone": "Verify an isolated hosted account journey, then promote and read back the exact candidate.",
+    "lastSessionSummary": "S134 audited 16 outcomes and recorded partial acceptance. The local launch suite passed 774 app tests, 91 Edge tests and Chromium checks."
   }
 }

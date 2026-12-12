@@ -2,7 +2,8 @@ import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const EXPECTED_VERSION = "7.18.4";
+// https://github.com/remix-run/react-router/security/advisories/GHSA-2rq8-3rm6-2w8f
+const MIN_PATCHED_RELEASE = "7.18.5";
 const RSC_API_PATTERN = /\b(?:unstable_RSCStaticRouter|unstable_matchRSCServerRequest|unstable_getRSCStream|RSCRouteConfigEntry|createCallServer|decodeReply|decodeAction)\b/;
 
 async function sourceFiles(directory) {
@@ -19,12 +20,17 @@ const pkg = JSON.parse(await readFile(path.join(ROOT, "package.json"), "utf8"));
 const lock = JSON.parse(await readFile(path.join(ROOT, "package-lock.json"), "utf8"));
 const main = await readFile(path.join(ROOT, "src", "main.jsx"), "utf8");
 const failures = [];
+const pin = pkg.dependencies?.["react-router-dom"];
+const version = /^7\.(\d+)\.(\d+)$/.exec(pin ?? "");
+const [, minMinor, minPatch] = MIN_PATCHED_RELEASE.split(".").map(Number);
 
-if (pkg.dependencies?.["react-router-dom"] !== EXPECTED_VERSION) {
-  failures.push("package.json must pin react-router-dom " + EXPECTED_VERSION);
+if (!version || Number(version[1]) < minMinor || (Number(version[1]) === minMinor && Number(version[2]) < minPatch)) {
+  failures.push("package.json must exactly pin a React Router 7 release at or above " + MIN_PATCHED_RELEASE);
 }
-if (lock.packages?.["node_modules/react-router-dom"]?.version !== EXPECTED_VERSION) {
-  failures.push("package-lock.json must resolve react-router-dom " + EXPECTED_VERSION);
+for (const name of ["react-router-dom", "react-router"]) {
+  if (lock.packages?.[`node_modules/${name}`]?.version !== pin) {
+    failures.push(`package-lock.json must resolve ${name} to the pinned React Router release ${pin}`);
+  }
 }
 if (!main.includes('import { BrowserRouter } from "react-router-dom"') || !main.includes("<BrowserRouter")) {
   failures.push("src/main.jsx must retain the client-only BrowserRouter entrypoint");
@@ -43,6 +49,6 @@ if (failures.length) {
 }
 
 console.log("React Router advisory posture: PASS");
-console.log("- react-router-dom " + EXPECTED_VERSION + " pinned");
+console.log(`- react-router-dom and react-router pinned to ${pin}`);
 console.log("- static BrowserRouter entrypoint confirmed");
 console.log("- no React Server Components router APIs found in src/");

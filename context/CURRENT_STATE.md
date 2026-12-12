@@ -1,8 +1,19 @@
 # Current State — PromoGrind
 
-Last updated: 2026-10-08 (Session133)
+Last updated: 2026-12-12 (Session 134 closeout)
 
-PromoGrind remains FORGE/public-unlaunched. Six selected website/runtime outcomes are verified through technical production delivery.
+PromoGrind is FORGE Preview and publicly reachable. The current audit covers public access, calculation correctness, account paths, site structure, analytics and beta readiness. Both stable origins served the same delivery receipt at `83c1382a9d060fdf12877c69a08924dfcfeab53d` on Dec. 11. That artifact has an observed public-calculator routing defect.
+
+- Live audit found the Profit Boost article CTA and other calculator entry collisions, an invalid zero-cap result, and absent root auth dialogs. Account sync and email lifecycle need staged proof. [Current audit](../docs/AUDIT_2026-12-11.md)
+- Cloudflare site measurement has partial coverage. Shared account counts have no PromoGrind attribution in the scoped source check. The current public stats feed measures saved workflows and settlements only.
+- Canon now checks 59 entries. All 20 local overlays are preserved, including the router script whose working-copy line endings were normalized after comparing with HEAD. The local FAQ and exact React Router lock posture checks pass. The latest conformance run reported six STRONG gaps and zero ABSOLUTE gaps. See DECISIONS for scope and dispositions.
+- The next release follows the dependency-ordered beta plan. Stable rollout proof and founder lifecycle approvals remain open. [Implementation plan](../docs/IMPLEMENT_PLAN.md)
+- The S134 candidate includes 29 free guest calculator entry points, corrected cent-rounded Profit Boost, shared calculator examples and API contract 1.1, replayable receipts, and distinct Workspace, Account, Learn and Help routes. Local account and recovery checks use isolated synthetic data. Advisor and Chat validate opted-in fields at the same boundary.
+- Local release verification passed 774 app tests and 91 Edge tests. Chromium covered guest routes, versioned calculators and support drafts. The 16 selected audit outcomes retain their outstanding acceptance checks. Hosted staging needs a separate account backend and a candidate-specific smoke receipt before production promotion. [Closeout handoff](LATEST_HANDOFF.md)
+
+## Historical delivery (S133)
+
+Six selected website/runtime outcomes were verified through technical production delivery.
 
 Removed internal launch/observability controls, private feed alerts and demonstration bankroll panels. Improved typography, themes, navigation, controls, wrapping and scroll behavior across63 app routes and101 HTML files:51 independent content pages and50 immediate aliases. Clarified conditional calculator math, reference examples, availability and planned pricing. Fixed blank/import failures, entered tax assumptions, community errors, explicit leaderboard consent and failed/partial team saves.
 
@@ -23,4 +34,4 @@ Read-only source observation found seven succeeded daily dispatches October1–7
 
 ## Continuity
 
-Next unused session S134 unless intervening work advances it. Final closeout deployment identity comes from the owned-domain _release.json and exact GitHub workflows after push.
+The S134 plan is the active audit for selected follow-through. Final deployment identity comes from the owned-domain release manifests and exact workflow acceptance.

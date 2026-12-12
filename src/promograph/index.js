@@ -1,5 +1,6 @@
 import { parseRealizedOutcomeValue } from "../lib/realizedOutcome.js";
 import { createEntityId } from "../lib/entityId.js";
+import { normalizeProfitBoostReceipt } from '../lib/profitBoostReceipt.js';
 
 function toNumber(value) {
   const parsed = Number.parseFloat(value);
@@ -141,6 +142,8 @@ export function normalizeWorkflowEntry(entry = {}) {
   const recommendation = normalizeRecommendation(entry);
   const parsedActionability = Number.parseInt(entry.actionability, 10);
   const parsedExecutionMinutes = Number.parseFloat(entry.executionMinutes);
+  const receipt = entry.source === 'offer_receipt' ? normalizeProfitBoostReceipt(entry.decisionReceipt) : null;
+  const createdAt = entry.createdAt || entry.updatedAt || new Date().toISOString();
   return {
     id: entry.id ?? createEntityId("workflow"),
     calculatorKey: entry.calculatorKey || normalizeCalculatorSlug(entry.calculatorSlug) || "unknown",
@@ -177,19 +180,20 @@ export function normalizeWorkflowEntry(entry = {}) {
       : recommendation.opportunityScore,
     note: String(entry.note || "").trim(),
     source: String(entry.source || "result_feedback").trim(),
+    ...(receipt ? { decisionReceipt: receipt } : {}),
     sourceId: entry.sourceId ? String(entry.sourceId).trim() : null,
     sourceUrl: entry.sourceUrl ? String(entry.sourceUrl).trim() : null,
     nextStep: String(entry.nextStep || "").trim(),
     expiresAt: entry.expiresAt || null,
-    createdAt: entry.createdAt || new Date().toISOString(),
-    updatedAt: entry.updatedAt || entry.createdAt || new Date().toISOString(),
+    createdAt,
+    updatedAt: entry.updatedAt || createdAt,
   };
 }
 
 export function upsertWorkflowEntry(entries = [], nextEntry = {}) {
   const normalized = normalizeWorkflowEntry(nextEntry);
   const index = entries.findIndex((entry) => entry?.id === normalized.id);
-  if (index === -1) return [normalized, ...entries].slice(0, 250);
+  if (index === -1) return retainWorkflowInbox([normalized, ...entries]);
   const copy = [...entries];
   const existing = normalizeWorkflowEntry(copy[index]);
   const existingRank = WORKFLOW_STATUS_PRIORITY[existing.status] ?? 0;
@@ -198,6 +202,12 @@ export function upsertWorkflowEntry(entries = [], nextEntry = {}) {
     ? { ...normalized, ...existing }
     : resolveWorkflowStatusConflict(existing, normalized);
   return copy;
+}
+
+export function retainWorkflowInbox(entries) {
+  // Saved offers are deliberate history and do not consume the rolling workflow allowance.
+  let recent = 0;
+  return entries.filter((entry) => entry && (entry.source === 'offer_receipt' || entry.source === 'offer_review' || recent++ < 250));
 }
 
 export function summarizeWorkflows(entries = []) {

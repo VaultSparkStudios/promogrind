@@ -235,7 +235,7 @@ export default function UserMenu({
             <div style={{
               position: 'absolute', bottom: 0, right: 0,
               width: 9, height: 9, borderRadius: '50%',
-              background: syncStatus === 'syncing' ? K.yl : K.gn,
+              background: syncStatus === 'saved' ? K.gn : syncStatus === 'error' ? K.rd : K.yl,
               border: `1.5px solid ${K.bg}`,
               transition: 'background 0.3s',
             }}/>
@@ -560,7 +560,6 @@ export default function UserMenu({
                 value={currency}
                 onChange={e => {
                   setCurrency(e.target.value);
-                  try { localStorage.setItem('pg_currency', e.target.value); } catch {}
                 }}
                 style={{
                   padding: '5px 8px', background: K.s2,

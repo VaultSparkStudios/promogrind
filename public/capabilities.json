@@ -8,10 +8,11 @@
     "sources": [
       "supabase/functions/calc-api/calculator-contract.json",
       "supabase/functions/calc-api/index.ts",
+      "supabase/functions/calc-api/handler.ts",
       "context/LAUNCH_PROOFS.json",
       "src/launchState.js"
     ],
-    "source_digest": "02431c58005b454625183471fac3969c7241ae1e57e1ffe61a01f8df0cddbe4b"
+    "source_digest": "e428ff996ce26918a361f6a9f338e1193e669288eb6f612d06397c247822aa2e"
   },
   "agent_policy": {
     "autonomous_betting": false,
@@ -68,7 +69,7 @@
         "stake": "number",
         "odds": "odds",
         "boostPct": "number",
-        "maxExtra": "number",
+        "maxExtra": "number_optional",
         "hedgeOdds": "odds"
       }
     },
@@ -144,7 +145,7 @@
             "stake": "number",
             "odds": "odds",
             "boostPct": "number",
-            "maxExtra": "number",
+            "maxExtra": "number_optional",
             "hedgeOdds": "odds"
           }
         },

@@ -21,7 +21,7 @@ const requiredHeaders = [
   ["permissions-policy", "Permissions-Policy"],
 ];
 const requiredFiles = ["/_health", "/.well-known/security.txt", "/favicon.ico", "/robots.txt", "/sitemap.xml", "/agents.json", "/.well-known/llms.txt"];
-const requiredRoutes = ["/dashboard", "/arb-scanner", "/pricing"];
+const requiredRoutes = ["/dashboard", "/arb-scanner", "/pricing", "/tools", "/tools/profit-boost", "/tools/bonus-bet", "/workspace", "/account", "/learn", "/help", "/methodology"];
 const rootResponse = await fetch(origin, { redirect: "follow" });
 const headers = requiredHeaders.map(([name, label]) => ({ name: label, present: Boolean(rootResponse.headers.get(name)) }));
 const files = [];
@@ -36,8 +36,35 @@ for (const pathname of requiredFiles) {
 const routes = [];
 for (const pathname of requiredRoutes) {
   try {
-    const response = await fetch(new URL(pathname, origin), { redirect: "follow" });
-    routes.push({ path: pathname, ok: response.status === 200, status: response.status });
+    const response = await fetch(new URL(pathname, origin), { redirect: "manual" });
+    const appShellRequired = pathname.startsWith("/tools") || ["/workspace", "/account", "/learn", "/help", "/methodology"].includes(pathname);
+    const hasAppShell = !appShellRequired || (await response.text()).includes('id="root"');
+    routes.push({ path: pathname, ok: response.status === 200 && hasAppShell, status: response.status, hasAppShell });
+  } catch (error) {
+    routes.push({ path: pathname, ok: false, status: null, error: error.message });
+  }
+}
+const widgetPath = "/widgets/?tool=profit-boost";
+try {
+  const response = await fetch(new URL(widgetPath, origin), { redirect: "manual" });
+  const policy = response.headers.get("content-security-policy") ?? "";
+  const isolated = !response.headers.has("x-frame-options")
+    && /\bframe-ancestors https:/.test(policy)
+    && !/\bframe-ancestors\s+'none'/.test(policy)
+    && /\bdefault-src\s+'none'/.test(policy)
+    && response.headers.get("referrer-policy") === "no-referrer"
+    && (await response.text()).includes("PromoGrind calculator widget");
+  routes.push({ path: widgetPath, ok: response.status === 200 && isolated, status: response.status, isolated });
+} catch (error) {
+  routes.push({ path: widgetPath, ok: false, status: null, error: error.message });
+}
+for (const pathname of ['/account', '/widgets/unknown']) {
+  try {
+    const response = await fetch(new URL(pathname, origin), { redirect: 'manual' });
+    const policy = response.headers.get('content-security-policy') ?? '';
+    const protectedFromFraming = /\bframe-ancestors\s+'none'/.test(policy)
+      && response.headers.get('x-frame-options') === 'DENY';
+    routes.push({ path: pathname, ok: protectedFromFraming, status: response.status, protectedFromFraming });
   } catch (error) {
     routes.push({ path: pathname, ok: false, status: null, error: error.message });
   }

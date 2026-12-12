@@ -1,5 +1,14 @@
 # Task Board
 
+## Now — S134 release follow-through
+
+- [ ] Confirm and configure an eligible isolated hosted staging backend and a dedicated synthetic account. Replay signed-in import, fresh-device restore, deletion and cleanup on the exact candidate.
+- [ ] Run target-verified backend compatibility and migrations, verify candidate checks, then promote the staged artifact. Compare both owned-domain manifests after promotion.
+- [ ] Record hosted telemetry coverage, attributable activation and public performance. Verify support delivery and reply identity, live auth email, payment lifecycle and independent beta feedback before the applicable launch decisions.
+- [ ] Reconcile the remaining 16 acceptance checks against the audit sidecar. Local evidence and hosted acceptance remain separate dispositions. [Current audit](../docs/AUDIT_2026-12-11.md)
+
+S134 scaffold reconciled. Local routing and math, workspace and retention, and differentiated tools each have local implementation evidence. Hosted acceptance and promotion stay open. Zero items are marked in progress.
+
 ## Selected website/runtime outcomes (S133 · complete)
 
 - [x] **DONE S133** customer-dashboard-boundary: selected acceptance verified; see current audit and site release receipt.
@@ -72,6 +81,9 @@ Scaffold: 3 waves · 3 done · 0 in progress · 0 open. Selected outcomes: 7/7 c
 
 ## Now
 
+- [ ] **S134 audit 1–5** Recover direct public calculator access, validate Boost math, repair auth links and verify scoped identity, measure first durable value, and close applicable beta security gaps. [Acceptance](../docs/AUDIT_2026-12-11.md)
+- [ ] **S134 audit 6–9** Consolidate Tools, Workspace and Learn. Reconcile signed-in performance and add accountable help. [Plan](../docs/IMPLEMENT_PLAN.md)
+
 - [x] **OBSERVED S133** seven succeeded daily stats dispatches October1–7 and October7 published artifact. Dispatch is not proof of every HTTP result; full result history remains unmeasured. `[SIL:2]`
 
 - [ ] Complete Zoho alias/DNS/delivery/reply proof and live Obelisk human+agent delegation. `[SIL:1]`
@@ -79,6 +91,8 @@ Scaffold: 3 waves · 3 done · 0 in progress · 0 open. Selected outcomes: 7/7 c
 - [ ] Obtain independent friend-beta evidence and complete historical credential rotation/remediation.
 
 ## Next
+
+- [ ] **S134 audit 10–16** Complete agent/browser schema parity, measured performance and token budgets, provenance and practice, and exact-candidate beta/launch proofs after core recovery. [Plan](../docs/IMPLEMENT_PLAN.md)
 
 - [ ] Receive and verify Studio Ops owner propagation of the generated Node24 brief-format workflow; signed S133 request sent, adoption not claimed.
 

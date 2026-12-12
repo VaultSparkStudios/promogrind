@@ -1,4 +1,5 @@
 import { validateCalculatorSlug } from "./validate.ts";
+import { isCurrentActionPlanObservation } from "./action-plan-freshness.mjs";
 
 export type ActionPlanObservation = {
   evidenceRef: string;
@@ -26,18 +27,16 @@ export type ActionPlanContext = {
   };
 };
 
-const MAX_OBSERVATION_AGE_MS = 7 * 86_400_000;
-const FUTURE_SKEW_MS = 5 * 60_000;
 const MODES = new Set(["verify_terms", "calculate_value", "queue_review"]);
 
 function finiteOrNull(value: unknown) {
+  if (value === null || value === undefined || (typeof value === "string" && !value.trim())) return null;
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : null;
 }
 function boundedText(value: unknown, max: number) {
   return String(value || "").trim().slice(0, max);
 }
-
 export function parseActionPlanContext(input: unknown, now = Date.now()): ActionPlanContext {
   if (!input || typeof input !== "object") throw new Error("Evidence context is required");
   const body = input as Record<string, unknown>;
@@ -50,8 +49,7 @@ export function parseActionPlanContext(input: unknown, now = Date.now()): Action
   const observations = body.observations.map((raw) => {
     const item = (raw || {}) as Record<string, unknown>;
     const observedAt = new Date(String(item.observedAt || ""));
-    const age = now - observedAt.getTime();
-    if (Number.isNaN(observedAt.getTime()) || age < -FUTURE_SKEW_MS || age > MAX_OBSERVATION_AGE_MS) {
+    if (!isCurrentActionPlanObservation(observedAt.getTime(), now)) {
       throw new Error("Action-plan observation is stale or invalid");
     }
     const evidenceRef = boundedText(item.evidenceRef, 240);

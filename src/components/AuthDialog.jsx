@@ -47,6 +47,7 @@ export default function AuthDialog({ mode = "signup", open, onClose, onModeChang
   const [info, setInfo] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [secondarySubmitting, setSecondarySubmitting] = useState(false);
+  const [passwordUpdated, setPasswordUpdated] = useState(false);
   const panelRef = useRef(null);
   useFocusTrap(open, panelRef);
 
@@ -55,6 +56,7 @@ export default function AuthDialog({ mode = "signup", open, onClose, onModeChang
     setError("");
     setInfo("");
     setPassword("");
+    setPasswordUpdated(false);
   }, [open, mode]);
 
   useEffect(() => {
@@ -89,6 +91,7 @@ export default function AuthDialog({ mode = "signup", open, onClose, onModeChang
         : "Sign in to sync your calculators, tracker, ledger, and account settings.";
 
   const submitLabel = useMemo(() => {
+    if (isUpdatePassword && passwordUpdated) return "Done";
     if (submitting) {
       if (isSignup) return "Creating account...";
       if (isReset) return "Sending reset link...";
@@ -99,12 +102,16 @@ export default function AuthDialog({ mode = "signup", open, onClose, onModeChang
     if (isReset) return "Send reset link";
     if (isUpdatePassword) return "Save new password";
     return "Sign in";
-  }, [isSignup, isReset, isUpdatePassword, submitting]);
+  }, [isSignup, isReset, isUpdatePassword, passwordUpdated, submitting]);
 
   if (!open) return null;
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (isUpdatePassword && passwordUpdated) {
+      onClose?.();
+      return;
+    }
     setError("");
     setInfo("");
 
@@ -149,9 +156,9 @@ export default function AuthDialog({ mode = "signup", open, onClose, onModeChang
         setInfo("Password reset email sent. Check your inbox and spam folder, then use the link to set a new password.");
       } else if (isUpdatePassword) {
         await updatePromoGrindPassword(password);
-        setInfo("Password updated. You can sign in with the new password now.");
+        setInfo("Password updated. Use the new password the next time you sign in.");
         setPassword("");
-        onModeChange?.("signin");
+        setPasswordUpdated(true);
       } else {
         await signInToPromoGrind({ email, password });
         onClose?.();
@@ -306,7 +313,7 @@ export default function AuthDialog({ mode = "signup", open, onClose, onModeChang
               </label>
             )}
 
-            {!isReset && (
+            {!isReset && !passwordUpdated && (
               <label style={{ display: "grid", gap: 6 }}>
                 <span style={{ fontSize: 12, color: K.mt, textTransform: "uppercase", letterSpacing: "1.2px" }}>
                   {isUpdatePassword ? "New password" : "Password"}
@@ -338,13 +345,13 @@ export default function AuthDialog({ mode = "signup", open, onClose, onModeChang
           )}
 
           {error && (
-            <div style={{ marginTop: 14, padding: "10px 12px", borderRadius: 10, border: `1px solid ${K.rd}40`, background: `${K.rd}12`, color: K.rd, fontSize: 12, lineHeight: 1.5 }}>
+            <div role="alert" style={{ marginTop: 14, padding: "10px 12px", borderRadius: 10, border: `1px solid ${K.rd}40`, background: `${K.rd}12`, color: K.rd, fontSize: 12, lineHeight: 1.5 }}>
               {error}
             </div>
           )}
 
           {info && (
-            <div style={{ marginTop: 14, padding: "10px 12px", borderRadius: 10, border: `1px solid ${K.ac}40`, background: `${K.ac}12`, color: K.ac, fontSize: 12, lineHeight: 1.5 }}>
+            <div role="status" style={{ marginTop: 14, padding: "10px 12px", borderRadius: 10, border: `1px solid ${K.ac}40`, background: `${K.ac}12`, color: K.ac, fontSize: 12, lineHeight: 1.5 }}>
               {info}
             </div>
           )}

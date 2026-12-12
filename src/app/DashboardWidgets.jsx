@@ -3,6 +3,7 @@ import AccessibleToggle from "../components/AccessibleToggle.jsx";
 import { disableDailyBriefPush, enableDailyBriefPush, isDailyBriefEnabled } from "../sw-register.js";
 import { AppDataCtx } from "../contexts.jsx";
 import { K, S, f, font, fontD } from "../lib/shared.js";
+import { openTrackedBets } from '../lib/betSettlement.js';
 
 export function DailyRoutinePanel({ openBetsCount, expiringCount }) {
   const hour = new Date().getHours();
@@ -128,7 +129,7 @@ export function DailyBriefingBtn({ openBets, todayPromos }) {
 }
 
 export function OpenExposurePanel({ bets }) {
-  const openBets = (bets || []).filter((bet) => bet.status === "open");
+  const openBets = openTrackedBets(bets);
   if (!openBets.length) return null;
   const byBook = {};
   openBets.forEach((bet) => {

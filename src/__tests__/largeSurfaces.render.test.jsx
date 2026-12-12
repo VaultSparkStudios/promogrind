@@ -9,6 +9,8 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { AppDataCtx, ToastCtx } from "../contexts.jsx";
 import { getDashboardSnapshot } from "../dashboard/today.js";
 import { PROMO_SCHED } from "../data/promoSchedule.js";
+import { exportLedgerCsv, exportTrackerCsv } from '../lib/workspaceCsv.js';
+import { computeDisciplineScore } from '../lib/discipline.js';
 
 vi.mock("../auth.js", () => ({
   supabase: {
@@ -89,6 +91,38 @@ describe("BetTracker", () => {
       bets: [expect.objectContaining({ event: "Chiefs vs Bills", type: "Moneyline", stake: "25" })],
     }));
   });
+
+  it('reconciles a partial fill with split cash, void and refund portions across tracker, dashboard and export', async () => {
+    const syncAppData = vi.fn().mockResolvedValue(true);
+    const bet = { id: 'split-bet', date: '2026-06-30', event: 'Fixture market', stake: '100', toWin: '100', book: 'FanDuel', status: 'open' };
+    render(<AppDataCtx.Provider value={{ appData: { bets: [bet], ledger: [] }, syncAppData }}><BetTracker /></AppDataCtx.Provider>);
+    fireEvent.click(screen.getByRole('button', { name: 'Reconcile Fixture market' }));
+    const change = (label, value, index = 0) => fireEvent.change(screen.getAllByLabelText(label)[index], { target: { value } });
+    const add = () => fireEvent.click(screen.getByRole('button', { name: 'Add settled portion' }));
+    change('Accepted cash stake', '75');
+    change('Settlement date', '2026-06-30');
+    change('Settled cash stake', '25');
+    change('Cash returned, including returned stake', '45');
+    add();
+    change('Settlement date', '2026-07-01', 1);
+    change('Outcome', 'void', 1);
+    change('Settled cash stake', '15', 1);
+    add();
+    change('Settlement date', '2026-07-02', 2);
+    change('Outcome', 'refund', 2);
+    change('Settled cash stake', '10', 2);
+    change('Cash returned, including returned stake', '2', 1);
+    change('Promo credit received', '8');
+    expect(screen.getByRole('status').textContent).toContain('Cash result $12.00 · Open accepted stake $25.00 · Promo credit $8.00');
+    fireEvent.click(screen.getByRole('button', { name: 'Save to tracker and ledger' }));
+    await waitFor(() => expect(syncAppData).toHaveBeenCalledTimes(1));
+    const [saved] = syncAppData.mock.lastCall;
+    const reload = JSON.parse(JSON.stringify(saved));
+    expect(getDashboardSnapshot(reload, [], new Date('2026-07-03T12:00:00Z'))).toMatchObject({ totalProfit: 12, monthProfit: -8, openStake: 25 });
+    expect(computeDisciplineScore(reload).openStake).toBe(25);
+    expect(exportLedgerCsv(reload.ledger).split('\n').slice(1).map((row) => row.split(',')[5])).toEqual(['"20.00"', '"0.00"', '"-8.00"']);
+    expect(exportTrackerCsv(reload.bets)).toContain('"75.00","25.00","12.00","8.00"');
+  });
 });
 
 describe("ProfilePanel", () => {
@@ -161,6 +195,17 @@ describe("UserMenu", () => {
 });
 
 describe("Ledger", () => {
+  it('preserves untouched legacy ledger shapes when adding a cash entry', () => {
+    const legacy = { id: 'legacy', date: '2026-06-01', book: 'DraftKings', type: 'Other', actualProfit: '$1,250.125', notes: 'Original record' };
+    const unclassified = { id: 'unclassified', book: 'Test book', profit: '?' };
+    const syncAppData = vi.fn();
+    render(<AppDataCtx.Provider value={{ appData: { ledger: [legacy, unclassified] }, syncAppData }}><Ledger /></AppDataCtx.Provider>);
+    fireEvent.change(screen.getByLabelText('Net Profit'), { target: { value: '10' } });
+    fireEvent.click(screen.getByRole('button', { name: '+ ADD' }));
+    const [saved] = syncAppData.mock.lastCall;
+    expect(saved.ledger).toEqual([expect.objectContaining({ profit: '10' }), legacy, unclassified]);
+  });
+
   it("renders seeded entries with P/L totals", () => {
     const { container } = wrap(<Ledger />);
     expect(container.textContent).toMatch(/P\/?L|Ledger/i);

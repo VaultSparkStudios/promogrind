@@ -17,6 +17,7 @@ import { computeDisciplineScore } from "./discipline.js";
 import { listDriftedPromos } from "./termsDrift.js";
 import { summarizeCalibration } from "./aiCalibration.js";
 import { buildEdgeDecayHeatmap, buildHeatmapPromoRows } from "./edgeDecayHeatmap.js";
+import { openTrackedBets } from './betSettlement.js';
 
 // Attention states: "act" needs the operator's eyes now, "live" has a
 // real signal, "idle" is waiting on data (coach line explains how to feed it).
@@ -28,7 +29,7 @@ function money(value) {
 }
 
 function openPositions(appData) {
-  return (Array.isArray(appData.bets) ? appData.bets : []).filter((b) => String(b.status || "").toLowerCase() === "open");
+  return openTrackedBets(appData.bets);
 }
 
 const MODULES = [

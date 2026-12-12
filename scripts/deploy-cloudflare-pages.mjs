@@ -12,10 +12,12 @@ import {
   hashArtifactDirectory,
   prepareReleaseBinding,
   validateStagingReceipt,
+  validateStagingAccountReceipt,
   resolveReleaseTarget,
   waitForReleaseOrigin,
   partitionWebDnsRecords,
 } from "./lib/cloudflare-pages-release.mjs";
+import { isolatedHostedBackend } from '../src/lib/backendTarget.mjs';
 
 const args = process.argv.slice(2);
 const value = (flag) => { const index = args.indexOf(flag); return index >= 0 ? args[index + 1] : null; };
@@ -26,8 +28,9 @@ const probe = args.includes("--probe");
 const dist = path.resolve(value("--dist") || "dist");
 const allowDnsCutover = args.includes("--allow-dns-cutover");
 const stagingReceiptPath = value("--staging-receipt");
+const stagingAccountPath = value('--staging-account-receipt');
 if (args.includes("--help")) {
-  console.log("Usage: node scripts/deploy-cloudflare-pages.mjs --environment staging|production [--probe|--apply] [--dist dist] [--commit <sha>] [--staging-receipt <path>]\nProduction --apply requires a verified staging receipt for the same commit and artifact.");
+  console.log("Usage: node scripts/deploy-cloudflare-pages.mjs --environment staging|production [--probe|--apply] [--dist dist] [--commit <sha>] [--staging-receipt <path>] [--staging-account-receipt <path>]\nProduction --apply requires verified staging deployment and account receipts for the same commit and artifact.");
   process.exit(0);
 }
 if (!probe && !apply) {
@@ -65,10 +68,15 @@ const artifactDigest = hashArtifactDirectory(dist);
 let stagingReceipt = null;
 if (environment === "production") {
   if (!stagingReceiptPath) throw new Error("Production promotion requires --staging-receipt <path> from this artifact's verified staging deployment");
+  if (!stagingAccountPath) throw new Error('Production promotion requires --staging-account-receipt from the staged browser run.');
   const staged = JSON.parse(fs.readFileSync(path.resolve(stagingReceiptPath), "utf8"));
+  const stageAccount = JSON.parse(fs.readFileSync(path.resolve(stagingAccountPath), 'utf8'));
   stagingReceipt = {
     path: stagingReceiptPath.replaceAll("\\", "/"),
     ...validateStagingReceipt(staged, { artifactDigest, commit, releaseBinding }),
+    account: validateStagingAccountReceipt(stageAccount, {
+      releaseBinding, deployedAt: staged.deployedAt, backend: isolatedHostedBackend(process.env)?.origin,
+    }),
   };
   // Local receipts are action records, not signed attestations. Recheck the staging origin now.
   const stagingTarget = resolveReleaseTarget("staging");

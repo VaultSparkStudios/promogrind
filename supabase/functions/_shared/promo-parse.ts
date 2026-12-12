@@ -1,227 +1,133 @@
-function parseDollar(value: string): number | null {
-  const parsed = Number.parseFloat(String(value || "").replace(/[$,\s]/g, ""));
-  return Number.isFinite(parsed) ? parsed : null;
+import { cashCents } from "./calculator-inputs.mjs";
+import { normalizeOfferText, offerNumberQualifier, reviewBoostTerms } from "./offer-terms.mjs";
+
+const calculators: Record<string, { slug: string; label: string }> = {
+  bonus_bet: { slug: "bonus-bet", label: "Bonus Bet Converter" },
+  profit_boost: { slug: "profit-boost", label: "Profit Boost Calculator" },
+  safety_net: { slug: "first-bet", label: "First Bet Converter" },
+  deposit_match: { slug: "deposit-match", label: "Deposit Match Calculator" },
+  insurance: { slug: "insurance", label: "Insurance Calculator" },
+  parlay: { slug: "parlay", label: "Parlay Calculator" },
+  arb: { slug: "arb-2way", label: "2-Way Arbitrage Calculator" },
+};
+
+const descriptions: Record<string, string> = {
+  bonus_bet: "Check whether the bonus stake is returned and enter both accepted prices before estimating cash conversion.",
+  profit_boost: "Confirm the boost applies to profit, the maximum eligible stake, and any separate cap on extra winnings.",
+  safety_net: "Confirm which losses qualify and whether the refund is cash or a bonus credit.",
+  deposit_match: "Verify deposit eligibility, rollover and withdrawal restrictions before modeling the offer.",
+  insurance: "Confirm the covered loss, refund type and qualifying market.",
+  parlay: "Check eligible legs, minimum odds, and how a void or push affects the offer.",
+  arb: "Confirm both prices cover opposing outcomes under the same settlement rules.",
+};
+
+function getBonusAmount(text: string) {
+  const matches = [...text.matchAll(/(?<![-−])\$\s*(\d[\d,]*(?:\.\d+)?)(?![\w,]|\.\d)\s+(?:in\s+)?(?:bonus|free)\s+bets?\b/gi)];
+  const amounts = new Set<bigint>();
+  const ceilings = new Set<bigint>();
+  let invalid = false;
+  for (const match of matches) {
+    const token = match[1];
+    const grouped = /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(token);
+    const cents = grouped ? cashCents(token.replaceAll(",", "")) : null;
+    const end = match.index + match[0].indexOf(token) + token.length;
+    const qualifier = offerNumberQualifier(text, match.index, end);
+    if (cents === null || cents === 0n || qualifier === "uncertain") invalid = true;
+    else if (qualifier === "ceiling") ceilings.add(cents);
+    else amounts.add(cents);
+  }
+  const conflict = amounts.size + ceilings.size > 1;
+  const amount = !conflict && !invalid && amounts.size === 1 ? Number([...amounts][0]) / 100 : null;
+  const ceiling = !conflict && !invalid && ceilings.size === 1 ? Number([...ceilings][0]) / 100 : null;
+  return { amount, ceiling, conflict, invalid };
 }
 
-function formatMoney(value: number | null): string | null {
-  if (value === null || !Number.isFinite(value)) return null;
-  return `$${Math.round(value)}`;
-}
-
-function unique(values: Array<string | null | undefined>) {
-  return [...new Set(values.filter(Boolean))] as string[];
-}
-
-function extractAmounts(text: string) {
-  return [...text.matchAll(/\$\s?(\d[\d,]*(?:\.\d{1,2})?)/g)]
-    .map((match) => parseDollar(match[0]))
-    .filter((value): value is number => value !== null);
-}
-
-function extractPercentages(text: string) {
-  return [...text.matchAll(/(\d{1,3})\s?%/g)]
-    .map((match) => Number.parseInt(match[1], 10))
-    .filter((value) => Number.isFinite(value));
-}
-
-function extractExpiryDays(text: string) {
-  const normalized = String(text || "").toLowerCase();
-  const matches = [
-    normalized.match(/expires?\s+(?:in\s+)?(\d+)\s+days?/),
-    normalized.match(/(\d+)\s+days?\s+to\s+use/),
-    normalized.match(/valid\s+for\s+(\d+)\s+days?/),
-    normalized.match(/within\s+(\d+)\s+days?/),
-  ].filter(Boolean);
-  const parsed = Number.parseInt(matches[0]?.[1] || "", 10);
-  return Number.isFinite(parsed) ? parsed : null;
-}
-
-function extractBook(text: string) {
-  const normalized = text.toLowerCase();
-  const knownBooks = [
-    "DraftKings",
-    "FanDuel",
-    "Caesars",
-    "BetMGM",
-    "bet365",
-    "BetRivers",
-    "ESPN BET",
-    "theScore BET",
-    "Fanatics",
-  ];
-  return knownBooks.find((book) => normalized.includes(book.toLowerCase())) || null;
-}
-
-function scoreTypeSignals(normalized: string) {
+function scoreTypeSignals(text: string) {
   return {
-    safety_net: (/(first bet loses|lose your first bet|get it back if your first|stake back as bonus bet|second chance bet)/.test(normalized) ? 4 : 0)
-      + (/(refund|stake back|bonus back)/.test(normalized) ? 2 : 0),
-    bonus_bet: (/(bonus bet|bonus bets|free bet|free bets)/.test(normalized) ? 3 : 0)
-      + (/(wager|bet)\s+\$\d/.test(normalized) ? 1 : 0),
-    profit_boost: (/(profit boost|odds boost|boosted odds|odds profit boost|profit% boost)/.test(normalized) ? 4 : 0)
-      + (/\d{1,3}\s?%/.test(normalized) ? 1 : 0),
-    deposit_match: (/(deposit match|match your deposit|deposit bonus|deposit and get)/.test(normalized) ? 4 : 0)
-      + (/deposit/.test(normalized) ? 1 : 0),
-    insurance: (/(insurance|insured|parlay insurance|sgp insurance|refund if .* loses|no sweat)/.test(normalized) ? 4 : 0)
-      + (/(parlay|sgp)/.test(normalized) ? 1 : 0),
-    parlay: (/same game parlay|sgp|parlay/.test(normalized) ? 2 : 0),
-    arb: (/arbitrage|arb\b/.test(normalized) ? 4 : 0),
+    safety_net: (/(first bet loses|lose your first bet|get it back if your first|stake back as bonus bet|second chance bet)/.test(text) ? 4 : 0)
+      + (/(refund|stake back|bonus back)/.test(text) ? 2 : 0),
+    bonus_bet: (/(bonus|free) bets?\b/.test(text) ? 3 : 0) + (/(wager|bet)\s+\$\d/.test(text) ? 1 : 0),
+    profit_boost: (/(profit boost|odds boost|boosted odds)/.test(text) ? 4 : 0) + (/\d\s?%/.test(text) ? 1 : 0),
+    deposit_match: (/(deposit match|match your deposit|deposit bonus|deposit and get)/.test(text) ? 4 : 0) + (/deposit/.test(text) ? 1 : 0),
+    insurance: (/(insurance|insured|parlay insurance|sgp insurance|refund if .* loses|no sweat)/.test(text) ? 4 : 0)
+      + (/(parlay|sgp)/.test(text) ? 1 : 0),
+    parlay: (/same game parlay|sgp|parlay/.test(text) ? 2 : 0),
+    arb: (/arbitrage|\barb\b/.test(text) ? 4 : 0),
   };
 }
 
-function calculatorForType(type: string) {
-  return {
-    bonus_bet: "bonus-bet",
-    profit_boost: "profit-boost",
-    safety_net: "first-bet",
-    deposit_match: "deposit-match",
-    insurance: "insurance",
-    parlay: "parlay",
-    arb: "arb-2way",
-    other: "hedge",
-  }[type] || "hedge";
-}
-
-function explanationForType(type: string, amount: number | null, percentage: number | null, expiryDays: number | null) {
-  const amountText = formatMoney(amount);
-  const expiryText = expiryDays ? ` It appears to expire in about ${expiryDays} day${expiryDays === 1 ? "" : "s"}, so speed matters.` : "";
-  switch (type) {
-    case "bonus_bet":
-      return `${amountText || "This bonus bet"} is usually worth roughly 65-75% of face value after hedging. Route it through the bonus bet converter and price the hedge quickly.${expiryText}`;
-    case "profit_boost":
-      return `${percentage ? `${percentage}%` : "This"} boost is strongest when used on a longshot line with a clean hedge. Treat it as boosted-edge inventory, not a generic bet.${expiryText}`;
-    case "safety_net":
-      return `${amountText || "This first-bet safety net"} behaves like downside protection, not a guaranteed bonus. The value depends on refund format and the fallback hedge after a loss.${expiryText}`;
-    case "deposit_match":
-      return `${amountText || "This deposit match"} can be excellent, but only if rollover and minimum-odds terms stay sane. Treat the unlock path as a bankroll allocation problem first.${expiryText}`;
-    case "insurance":
-      return `Insurance promos are only valuable when the protected scenario is worth the friction and the hedge path is clean. Prioritize this if the refund is bonus cash and the qualifying line is efficient.${expiryText}`;
-    case "parlay":
-      return `Parlay promos are usually only worth touching when the boost or insurance materially offsets parlay hold. Route it through the parlay tools before staking.${expiryText}`;
-    default:
-      return `This promo is recognizable, but the exact value still depends on the fine print. Use the recommended calculator and confirm the hedge path before placing anything.${expiryText}`;
-  }
-}
-
-function actionForType(type: string, amount: number | null, percentage: number | null) {
-  switch (type) {
-    case "bonus_bet":
-      return `Run Bonus Bet Converter with ${formatMoney(amount) || "the bonus amount"} and hedge the longest efficient line you can still match cleanly.`;
-    case "profit_boost":
-      return `Use Profit Boost Calculator on a ${percentage ? `${percentage}% boosted` : "boosted"} longshot and compare hedge price before committing.`;
-    case "safety_net":
-      return `Model both win and loss branches in First Bet Converter before placing the qualifying wager.`;
-    case "deposit_match":
-      return `Check rollover math and break the deposit match into staged bankroll-safe steps before funding.`;
-    case "insurance":
-      return `Run the Insurance calculator and only place this if the protected downside still leaves a clean positive path.`;
-    default:
-      return `Open the mapped calculator and validate the cash conversion before acting.`;
-  }
+function listedExpiry(text: string) {
+  const days = new Set([...text.matchAll(/\bexpires?\s+(?:in\s+)?(\d{1,3})\s+days?\b/gi)]
+    .map(([, value]) => Number(value)));
+  return days.size === 1 ? [...days][0] : null;
 }
 
 export function parsePromoTextHeuristic(text = "") {
-  const raw = String(text || "");
-  const normalized = raw.toLowerCase().replace(/\s+/g, " ").trim();
-  const amounts = extractAmounts(raw);
-  const percentages = extractPercentages(raw);
-  const expiryDays = extractExpiryDays(raw);
-  const book = extractBook(raw);
-  const scores = scoreTypeSignals(normalized);
-  const ranked = Object.entries(scores).sort((a, b) => b[1] - a[1]);
-  const [topType = "other", topScore = 0] = ranked[0] || [];
-  const secondScore = ranked[1]?.[1] || 0;
-  const amount = amounts[0] || null;
-  const percentage = percentages[0] || null;
-  const clearWinner = topScore >= 4 && topScore >= secondScore + 2;
-  const confidence = clearWinner ? "high" : topScore >= 3 ? "medium" : "low";
-  const rating =
-    topType === "deposit_match" && /rollover|playthrough|1x|2x|3x|5x|10x/.test(normalized) ? "good" :
-    topType === "bonus_bet" || topType === "profit_boost" ? "excellent" :
-    topType === "safety_net" || topType === "insurance" ? "good" :
-    topType === "deposit_match" ? "fair" :
-    topType === "parlay" ? "fair" :
-    "fair";
-  const riskFlags = unique([
-    expiryDays && expiryDays <= 7 ? `expires in ${expiryDays}d` : null,
-    /rollover|playthrough/.test(normalized) ? "rollover terms" : null,
-    /min(?:imum)? odds/.test(normalized) ? "minimum odds constraint" : null,
-    /parlay/.test(normalized) && topType !== "parlay" ? "parlay leg risk" : null,
-  ]).slice(0, 3);
-  const opportunityScore = Math.max(
-    35,
-    Math.min(
-      94,
-      50 +
-        (topType === "bonus_bet" ? 22 : 0) +
-        (topType === "profit_boost" ? 18 : 0) +
-        (topType === "safety_net" ? 12 : 0) +
-        (topType === "deposit_match" ? 10 : 0) +
-        (amount ? Math.min(12, Math.round(amount / 40)) : 0) +
-        (percentage ? Math.min(8, Math.round(percentage / 20)) : 0) -
-        (riskFlags.length * 3),
-    ),
-  );
-  const calculatorSlug = calculatorForType(topType);
+  const raw = normalizeOfferText(text);
+  const normalized = raw.toLowerCase();
+  const ranked = Object.entries(scoreTypeSignals(normalized)).sort((a, b) => b[1] - a[1]);
+  const [match, score] = ranked[0];
+  const type = score >= 3 ? match : "other";
+  const bonus = type === "bonus_bet" ? getBonusAmount(raw) : null;
+  const clearWinner = (score >= 4 || bonus?.amount != null) && score >= ranked[1][1] + 2;
+  const confidence = clearWinner ? "high" : score >= 3 ? "medium" : "low";
+  const calculator = calculators[type];
+  const expiryDays = listedExpiry(raw);
+  const assumptions: string[] = [];
+  const missingInputs = ["Confirm current prices and settlement rules before modeling a cash outcome."];
+  const riskFlags: string[] = [];
+  let amount: number | null = null;
+  let percentage: number | null = null;
+
+  if (type === "profit_boost") {
+    const terms = reviewBoostTerms(raw);
+    percentage = terms.find(({ key }) => key === "boost")?.value ?? null;
+    for (const term of terms) {
+      if (term.state === "matched") {
+        const value = term.key === "boost" ? `${term.inputValue}%` : `$${term.inputValue}`;
+        assumptions.push(`${term.label}: ${value} in the pasted offer.`);
+      } else if (term.state === "conflict") missingInputs.unshift(`Resolve conflicting ${term.label.toLowerCase()} terms.`);
+      else missingInputs.push(`Confirm the ${term.label.toLowerCase()}.`);
+    }
+  }
+
+  if (bonus) {
+    amount = bonus.amount;
+    if (amount !== null) assumptions.push(`Listed bonus credit: $${amount.toFixed(2)}. Check the award conditions.`);
+    else if (bonus.ceiling !== null) {
+      assumptions.push(`Listed bonus credit cap: $${bonus.ceiling.toFixed(2)}.`);
+      missingInputs.push("Confirm the amount awarded under the offer terms.");
+    } else if (bonus.conflict) missingInputs.unshift("Resolve conflicting bonus credit amounts.");
+    else if (bonus.invalid) missingInputs.push("Confirm one exact bonus credit amount with valid cents.");
+    else missingInputs.push("Confirm the separately stated bonus credit.");
+  }
+
+  if (expiryDays !== null) riskFlags.push(`expires in ${expiryDays}d`);
+  else missingInputs.push("Confirm the offer's expiry.");
+  if (/rollover|playthrough/.test(normalized)) riskFlags.push("Check rollover terms");
+  if (/min(?:imum)? odds/.test(normalized)) riskFlags.push("Check the minimum qualifying odds");
 
   return {
-    type: topType,
-    confidence,
-    score: topScore,
-    clearWinner,
-    amount,
-    percentage,
-    expiryDays,
-    book,
+    type, confidence, score, clearWinner, amount, percentage, expiryDays,
     result: {
-      verdict:
-        topType === "bonus_bet" ? "Strong bonus-bet conversion spot" :
-        topType === "profit_boost" ? "Likely profitable boost spot" :
-        topType === "safety_net" ? "Useful safety-net offer if hedged cleanly" :
-        topType === "deposit_match" ? "Potentially high-value deposit match" :
-        topType === "insurance" ? "Viable insurance angle if terms are clean" :
-        "Promo recognized — verify terms before staking",
-      rating,
+      verdict: calculator ? `Likely offer type: ${type.replaceAll("_", " ")}` : "Offer terms need review",
+      rating: null,
       confidence,
-      promoType: topType,
-      calculatorSlug,
-      explanation: explanationForType(topType, amount, percentage, expiryDays),
-      ev:
-        topType === "bonus_bet" && amount ? `~${formatMoney(amount * 0.7)} modeled value before execution risk` :
-        topType === "profit_boost" && percentage ? `${percentage}% boost — validate hedge spread` :
-        topType === "deposit_match" && amount ? `${formatMoney(amount)} match cap before rollover drag` :
-        null,
-      action: actionForType(topType, amount, percentage),
-      hedge: ["bonus_bet", "profit_boost", "safety_net", "insurance"].includes(topType)
-        ? "Price the hedge immediately on the best opposing book before placing the qualifying leg."
-        : null,
-      nextStep: `Open ${calculatorSlug === "first-bet" ? "First Bet Converter" : calculatorSlug.replace(/-/g, " ")} and model the conversion.`,
+      promoType: type,
+      calculatorSlug: calculator?.slug ?? null,
+      explanation: descriptions[type] ?? "The pasted text does not identify a clear offer type.",
+      ev: null,
+      opportunityScore: null,
+      positiveOutcomeProbability: null,
+      action: "Check the original offer and confirm the missing terms.",
+      hedge: null,
+      nextStep: calculator ? `Use ${calculator.label} when the necessary terms and prices are known.` : "Review the offer terms before choosing a calculator.",
       riskFlags,
-      opportunityScore,
-      opsTags: unique([
-        book ? book.toLowerCase().replace(/\s+/g, "_") : null,
-        topType,
-        expiryDays ? "time_sensitive" : null,
-        /rollover|playthrough/.test(normalized) ? "terms_check" : "conversion_ready",
-      ]).slice(0, 4),
-      assumptions: unique([
-        amount ? `Face value appears to be about ${formatMoney(amount)}.` : null,
-        percentage ? `Boost appears to be about ${percentage}%.` : null,
-        book ? `Offer appears to be from ${book}.` : null,
-      ]).slice(0, 3),
-      missingInputs: unique([
-        !amount ? "Maximum eligible stake or reward value was not found." : null,
-        !expiryDays ? "Offer expiry was not found." : null,
-        !/min(?:imum)? odds/.test(normalized) ? "Minimum qualifying odds were not found." : null,
-      ]).slice(0, 3),
-      sensitivityTriggers: unique([
-        "Re-run if the eligible stake, reward cap, or conversion odds change.",
-        "Re-run if rollover, minimum-odds, or expiry terms differ from the pasted text.",
-        ["bonus_bet", "profit_boost", "safety_net", "insurance"].includes(topType)
-          ? "Re-price if the best opposing hedge line moves materially."
-          : null,
-      ]).slice(0, 3),
-      evidenceGrade: amount && expiryDays ? "complete" : "partial",
+      opsTags: [type, "terms_check"],
+      assumptions,
+      missingInputs,
+      sensitivityTriggers: ["Review again if the offer limits, prices, or settlement rules change."],
+      evidenceGrade: "partial",
       analysisSource: "rule_engine",
     },
   };

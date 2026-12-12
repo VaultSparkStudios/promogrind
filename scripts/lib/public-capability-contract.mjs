@@ -2,7 +2,8 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 
 const CONTRACT_PATH = "supabase/functions/calc-api/calculator-contract.json";
-const FUNCTION_PATH = "supabase/functions/calc-api/index.ts";
+const FUNCTION_PATH = "supabase/functions/calc-api/handler.ts";
+const ENTRY_PATH = "supabase/functions/calc-api/index.ts";
 const LAUNCH_PATH = "context/LAUNCH_PROOFS.json";
 const FLAGS_PATH = "src/launchState.js";
 
@@ -33,6 +34,10 @@ function readDefaultFlag(source, key) {
 
 export function buildPublicCapabilityContract() {
   const calculatorSource = fs.readFileSync(FUNCTION_PATH, "utf8");
+  const entrySource = fs.readFileSync(ENTRY_PATH, "utf8");
+  if (!entrySource.includes('serve(handleCalculatorRequest)') || !entrySource.includes('"./handler.ts"')) {
+    throw new Error('The calculator entrypoint does not serve the declared public handler.');
+  }
   const flagSource = fs.readFileSync(FLAGS_PATH, "utf8");
   const calculator = readJson(CONTRACT_PATH);
   const launch = readJson(LAUNCH_PATH);
@@ -63,9 +68,10 @@ export function buildPublicCapabilityContract() {
     canonical_url: "https://promogrind.bet/",
     truth_basis: {
       policy: "Fail closed: source implementation is not evidence of live availability.",
-      sources: [CONTRACT_PATH, FUNCTION_PATH, LAUNCH_PATH, FLAGS_PATH],
+      sources: [CONTRACT_PATH, ENTRY_PATH, FUNCTION_PATH, LAUNCH_PATH, FLAGS_PATH],
       source_digest: sha256([
         fs.readFileSync(CONTRACT_PATH),
+        Buffer.from(entrySource),
         Buffer.from(calculatorSource),
         fs.readFileSync(LAUNCH_PATH),
         Buffer.from(flagSource),

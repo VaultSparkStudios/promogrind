@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { recordAiUsage, requireAiAccess } from "../_shared/ai-access.ts";
 import { AI_ENTITLEMENTS } from "../_shared/ai-entitlements.ts";
 import { normalizeAdvisorResult } from "../_shared/advisor-result.ts";
-import { ADVISOR_PRIVACY_CONTRACT_VERSION, redactAdvisorInput, sanitizeAdvisorContext } from "../_shared/advisor-privacy.ts";
+import { ADVISOR_PRIVACY_CONTRACT_VERSION, formatAdvisorProfile, redactAdvisorInput, sanitizeAdvisorContext } from "../_shared/advisor-privacy.ts";
 import { clientKey, enforceRateLimit, getCorsHeaders, inMemoryRateLimit, json, rateLimitResponse } from "../_shared/http.ts";
 import { parsePromoTextHeuristic } from "../_shared/promo-parse.ts";
 import { parseAiJson, PROMO_TYPE_GUARDRAIL, SLUG_GUARDRAIL } from "../_shared/validate.ts";
@@ -35,7 +35,7 @@ Be concise, practical, and product-native. Focus on real cash value after modele
 ${SLUG_GUARDRAIL}
 ${PROMO_TYPE_GUARDRAIL}`;
 
-function streamRuleEngineResult(req: Request, corsHeaders: HeadersInit, payload: Record<string, unknown>) {
+function streamRuleEngineResult(corsHeaders: HeadersInit, payload: Record<string, unknown>) {
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
   const writer = writable.getWriter();
   const encoder = new TextEncoder();
@@ -60,7 +60,11 @@ serve(async (req) => {
   }
 
   try {
-    const { promoText, userContext, privacyContractVersion, personalizationConsent } = await req.json() as {
+    const payload = await req.json().catch(() => null);
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+      return json(req, { error: "JSON object required" }, 400);
+    }
+    const { promoText, userContext, privacyContractVersion, personalizationConsent } = payload as {
       promoText: string;
       userContext?: { bankroll?: number; books?: string[]; hitRate?: number; topPromoType?: string };
       privacyContractVersion?: number;
@@ -97,35 +101,37 @@ serve(async (req) => {
 
     const privacy = redactAdvisorInput(promoText);
     const sanitizedPromoText = privacy.text;
-    const sanitizedUserContext = sanitizeAdvisorContext(userContext, personalizationConsent);
-    const privacyReceipt = {
+    const textPrivacyReceipt = {
       contractVersion: ADVISOR_PRIVACY_CONTRACT_VERSION,
       redactions: privacy.redactions,
       redactionCount: privacy.total,
-      profileIncluded: Boolean(sanitizedUserContext),
-      profileFields: sanitizedUserContext ? Object.keys(sanitizedUserContext) : [],
     };
     const heuristic = parsePromoTextHeuristic(sanitizedPromoText);
     const wantsStream = req.headers.get("accept") === "text/event-stream";
 
     if (heuristic.clearWinner && heuristic.confidence === "high") {
-      const result = { ...normalizeAdvisorResult(heuristic.result, String(heuristic.result.explanation || "")), privacyReceipt };
+      const rulePrivacyReceipt = { ...textPrivacyReceipt, profileIncluded: false, profileFields: [] };
+      const result = { ...normalizeAdvisorResult(heuristic.result, "", "rule_engine"), privacyReceipt: rulePrivacyReceipt };
+      const usage = { input_tokens: 0, output_tokens: 0 };
       recordAiUsage(access.supabase, access.user.id, "promo_advisor", {
         chars: sanitizedPromoText.length,
         tier: access.tier,
         analysis_source: "rule_engine",
-        estimated_tokens_saved: 650,
+        provider_requests: 0,
+        ...usage,
         privacy_redactions: privacy.total,
-        profile_context_included: Boolean(sanitizedUserContext),
+        profile_context_included: false,
       }).catch(() => {});
       if (wantsStream) {
-        return streamRuleEngineResult(req, corsHeaders, {
+        return streamRuleEngineResult(corsHeaders, {
           result,
+          usage,
           remaining: access.remaining,
         });
       }
       return json(req, {
         ...result,
+        usage,
         remaining: access.remaining,
       });
     }
@@ -134,15 +140,9 @@ serve(async (req) => {
       return json(req, { error: "AI service not configured" }, 503);
     }
 
-    let contextNote = "";
-    if (sanitizedUserContext) {
-      const parts: string[] = [];
-      if (sanitizedUserContext.bankroll) parts.push(`bankroll $${sanitizedUserContext.bankroll}`);
-      if (sanitizedUserContext.books?.length) parts.push(`active books: ${sanitizedUserContext.books.slice(0, 5).join(", ")}`);
-      if (sanitizedUserContext.hitRate !== undefined) parts.push(`hit rate ${Math.round(sanitizedUserContext.hitRate * 100)}%`);
-      if (sanitizedUserContext.topPromoType) parts.push(`best lane: ${sanitizedUserContext.topPromoType}`);
-      if (parts.length) contextNote = `\n\nUser profile: ${parts.join(" | ")}`;
-    }
+    const profile = formatAdvisorProfile(sanitizeAdvisorContext(userContext, personalizationConsent));
+    const contextNote = profile.text;
+    const privacyReceipt = { ...textPrivacyReceipt, profileIncluded: profile.fields.length > 0, profileFields: profile.fields };
 
     const anthropicRes = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
@@ -164,12 +164,11 @@ serve(async (req) => {
     });
 
     if (!anthropicRes.ok) {
-      const errText = await anthropicRes.text();
-      console.error("Anthropic API error:", errText);
+      console.error("Promo Advisor provider returned status", anthropicRes.status);
       return json(req, { error: "AI analysis failed" }, 502);
     }
 
-    const remaining = access.remaining === null ? null : Math.max(0, access.remaining - 1);
+    const remaining = access.remaining;
 
     if (wantsStream && anthropicRes.body) {
       const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
@@ -215,15 +214,17 @@ serve(async (req) => {
         const parsed = parseAiJson(fullText);
 
         const result = { ...normalizeAdvisorResult(parsed, fullText), privacyReceipt };
-        await writer.write(encoder.encode(`data: ${JSON.stringify({ type: "done", result, remaining })}\n\n`));
+        const usage = { input_tokens: inputTokens, output_tokens: outputTokens };
+        await writer.write(encoder.encode(`data: ${JSON.stringify({ type: "done", result, remaining, usage })}\n\n`));
         await writer.close();
 
         recordAiUsage(access.supabase, access.user.id, "promo_advisor", {
-          input_tokens: inputTokens,
-          output_tokens: outputTokens,
+          ...usage,
+          analysis_source: "ai",
+          provider_requests: 1,
           tier: access.tier,
           privacy_redactions: privacy.total,
-          profile_context_included: Boolean(sanitizedUserContext),
+          profile_context_included: privacyReceipt.profileIncluded,
         }).catch(() => {});
       })();
 
@@ -246,19 +247,24 @@ serve(async (req) => {
       chars: sanitizedPromoText.length,
       tier: access.tier,
       analysis_source: "ai",
+      provider_requests: 1,
       input_tokens: anthropicData.usage?.input_tokens ?? 0,
       output_tokens: anthropicData.usage?.output_tokens ?? 0,
       privacy_redactions: privacy.total,
-      profile_context_included: Boolean(sanitizedUserContext),
+      profile_context_included: privacyReceipt.profileIncluded,
     });
 
     return json(req, {
       ...normalizeAdvisorResult(parsed, content),
       privacyReceipt,
       remaining,
+      usage: {
+        input_tokens: anthropicData.usage?.input_tokens ?? 0,
+        output_tokens: anthropicData.usage?.output_tokens ?? 0,
+      },
     });
-  } catch (err) {
-    console.error("promo-advisor error:", err);
+  } catch {
+    console.error("Promo Advisor could not complete the request");
     return json(req, { error: "Internal error" }, 500);
   }
 });

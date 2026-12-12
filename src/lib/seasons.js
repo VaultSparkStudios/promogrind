@@ -1,4 +1,5 @@
 import { computeDisciplineScore } from "./discipline.js";
+import { openTrackedBets } from './betSettlement.js';
 
 const SEASON_LENGTH_DAYS = 14;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -44,7 +45,7 @@ export function buildOperatorSeason(appData = {}, now = new Date()) {
   const settled = feedback.filter((entry) => entry.status === "settled").length;
   const skipped = feedback.filter((entry) => entry.status === "skipped").length;
   const repeatVotes = feedback.filter((entry) => entry.wouldRepeat).length;
-  const openBets = (appData.bets || []).filter((bet) => ["open", "pending"].includes(String(bet.status || "").toLowerCase()));
+  const openBets = openTrackedBets(appData.bets);
   const bankrollSet = Boolean(appData.bankroll || appData.bankroll === 0);
   const discipline = computeDisciplineScore(appData, now);
 

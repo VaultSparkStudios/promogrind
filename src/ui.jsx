@@ -1,8 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { toD, K, font, fontD, S as _S } from "./lib/shared.js";
 import { CANONICAL_APP_URL, getFeatureState, getProjectAuthHref } from "./launchState.js";
 import { trackFeatureGateSeen, trackFeatureGateClick } from "./launchTelemetry.js";
 import { CompactCtx } from "./contexts.jsx";
+import { appRouteSlug } from "./app/appRoutes.js";
+import { widgetPath, widgetTools } from "./widgets/routes.js";
 
 // Extend S with JSX meter (shared.js stays pure JS)
 _S.meter = (pct, c) => (<div style={{marginTop:8}}><div style={{display:"flex",justifyContent:"space-between",marginBottom:2}}><span style={{fontSize:12,color:K.mt}}>QUALITY</span><span style={{fontSize:12,color:c,fontWeight:600}}>{pct>=70?"EXCELLENT":pct>=60?"GOOD":pct>=50?"FAIR":"POOR"} ({pct}%)</span></div><div style={{height:4,borderRadius:2,background:K.s3}}><div style={{height:4,borderRadius:2,background:c,width:`${Math.min(100,pct)}%`,transition:"width 0.4s"}}/></div></div>);
@@ -40,7 +42,8 @@ export const RR = ({l,v,c,b}) => (<div style={S.rr}><span style={{fontSize:14,co
 export const Tl = ({t,badge,bc,shareable,getParams}) => {
   const [copied,setCopied]=useState(false);
   const [embedCopied,setEmbedCopied]=useState(false);
-  const copy=()=>{
+  const tool = appRouteSlug(window.location.pathname);
+  const copy=async()=>{
     let url = window.location.href.split('?')[0];
     if (getParams) {
       try {
@@ -48,20 +51,21 @@ export const Tl = ({t,badge,bc,shareable,getParams}) => {
         url = url + '?' + p.toString();
       } catch(e) {}
     }
-    try{navigator.clipboard.writeText(url);}catch(e){}
-    setCopied(true); setTimeout(()=>setCopied(false),1500);
+    try { await navigator.clipboard.writeText(url); setCopied(true); }
+    catch { setCopied("Copy unavailable"); }
+    setTimeout(()=>setCopied(false),1500);
   };
-  const copyEmbed=()=>{
-    const slug = window.location.pathname.replace(/^\/+/,'');
-    const iframe = `<iframe src="${new URL(slug + '?embed=1', CANONICAL_APP_URL).href}" width="480" height="600" frameborder="0"></iframe>`;
-    try{navigator.clipboard.writeText(iframe);}catch(e){}
-    setEmbedCopied(true); setTimeout(()=>setEmbedCopied(false),1500);
+  const copyEmbed=async()=>{
+    const iframe = `<iframe src="${new URL(widgetPath(tool), CANONICAL_APP_URL).href}" title="PromoGrind calculator" width="480" height="600" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>`;
+    try { await navigator.clipboard.writeText(iframe); setEmbedCopied(true); }
+    catch { setEmbedCopied("Copy unavailable"); }
+    setTimeout(()=>setEmbedCopied(false),1500);
   };
   return (<div style={{fontSize:18,fontWeight:600,color:K.tx,marginBottom:14,display:"flex",alignItems:"center",gap:8,fontFamily:fontD,flexWrap:"wrap"}}>
     <h1 style={{font:'inherit',lineHeight:1.3,margin:0}}>{t}</h1>
     {badge&&<span style={{...S.tag(bc||K.ac)}}>{badge}</span>}
-    {shareable&&<button onClick={copy} aria-label={copied?"Link copied":"Copy share link"} aria-pressed={copied} style={{marginLeft:"auto",padding:"2px 8px",background:"transparent",border:`1px solid ${K.bd2}`,borderRadius:4,color:copied?K.gn:K.mt,fontSize:12,cursor:"pointer",fontFamily:font,letterSpacing:"1px",whiteSpace:"nowrap"}}>{copied?"✓ COPIED":"⎘ SHARE"}</button>}
-    {shareable&&<button onClick={copyEmbed} aria-label={embedCopied?"Embed code copied":"Copy embed code"} aria-pressed={embedCopied} style={{padding:"2px 8px",background:"transparent",border:`1px solid ${K.bd2}`,borderRadius:4,color:embedCopied?K.gn:K.mt,fontSize:12,cursor:"pointer",fontFamily:font,letterSpacing:"1px",whiteSpace:"nowrap"}}>{embedCopied?"✓ Copied!":"<> Embed"}</button>}
+    {shareable&&<button onClick={copy} aria-label={copied===true?"Link copied":"Copy share link"} aria-pressed={copied===true} style={{marginLeft:"auto",padding:"2px 8px",background:"transparent",border:`1px solid ${K.bd2}`,borderRadius:4,color:copied===true?K.gn:K.mt,fontSize:12,cursor:"pointer",fontFamily:font,letterSpacing:"1px",whiteSpace:"nowrap"}}>{copied===true?"✓ COPIED":copied||"⎘ SHARE"}</button>}
+    {shareable && widgetTools.has(tool) && <button onClick={copyEmbed} aria-label={embedCopied===true?"Embed code copied":"Copy embed code"} aria-pressed={embedCopied===true} style={{padding:"2px 8px",background:"transparent",border:`1px solid ${K.bd2}`,borderRadius:4,color:embedCopied===true?K.gn:K.mt,fontSize:12,cursor:"pointer",fontFamily:font,letterSpacing:"1px",whiteSpace:"nowrap"}}>{embedCopied===true?"✓ Copied!":embedCopied||"<> Embed"}</button>}
   </div>);
 };
 export const Nt = ({children,c}) => (<div style={S.note(c)}>{children}</div>);
@@ -178,17 +182,24 @@ export const FeatureUnavailableCard = ({ featureKey, title, body }) => {
 // ═══ CALC MEMORY HOOK ═══
 export const useCalcMemory = (slug, defaults) => {
   const key = `pg_calc_${slug}`;
-  const stored = (() => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } })();
-  const urlParams = (() => {
+  const [vals, setVals] = useState(() => {
+    let stored = {};
+    try { stored = JSON.parse(localStorage.getItem(key)) || {}; } catch {}
+    const initial = { ...defaults, ...stored };
     try {
-      const p = new URLSearchParams(window.location.search);
-      const out = {};
-      Object.keys(defaults).forEach(k => { if (p.has(k)) out[k] = p.get(k); });
-      return out;
-    } catch { return {}; }
-  })();
-  const merged = { ...defaults, ...stored, ...urlParams };
-  const [vals, setVals] = useState(merged);
+      const params = new URLSearchParams(window.location.search);
+      for (const field of Object.keys(defaults)) {
+        if (params.has(field)) initial[field] = params.get(field);
+      }
+    } catch {}
+    return initial;
+  });
+  useEffect(() => {
+    // Keep a shared calculation on this device if account email confirmation returns without its input query.
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has('auth') || params.has('demo') || !Object.keys(vals).some((field) => params.has(field))) return;
+    try { localStorage.setItem(key, JSON.stringify(vals)); } catch {}
+  }, [key, vals]);
   const set = (k, v) => {
     setVals(prev => {
       const next = { ...prev, [k]: v };

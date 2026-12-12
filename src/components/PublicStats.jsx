@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { K, font, fontD } from '../lib/shared.js';
 import { STATS_URL, STATS_POLL_MS, validatePublicStats, statsAreStale, metricDisplay } from '../lib/publicStats.js';
+import { browserBackend, isHostedStaging } from '../lib/runtimeBackend.js';
+
+export const publicStatsReportUrl = isHostedStaging
+  ? browserBackend && `${browserBackend.origin}/storage/v1/object/public/public-stats/stats.json`
+  : STATS_URL;
 
 export function usePublicStats() {
   const [state, setState] = useState({ feed: null, loading: true, error: false, now: Date.now() });
@@ -14,7 +19,8 @@ export function usePublicStats() {
       controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 10000);
       try {
-        const response = await fetch(STATS_URL, { signal: controller.signal, cache: 'no-cache', credentials: 'omit' });
+        if (!publicStatsReportUrl) throw new Error('Staging statistics are unavailable');
+        const response = await fetch(publicStatsReportUrl, { signal: controller.signal, cache: 'no-cache', credentials: 'omit' });
         if (!response.ok) throw new Error('Unavailable');
         const feed = validatePublicStats(await response.json());
         if (active) setState({ feed, loading: false, error: false, now: Date.now() });

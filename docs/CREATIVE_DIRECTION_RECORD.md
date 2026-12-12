@@ -92,3 +92,11 @@ CDR reviewed across the resumed session; no new brand, visual-style or licensing
 - Approved policy and commercial availability corrections.
 
 Public-safe subjects regenerated from the private append-only direction record; no new brand or licensing direction inferred.
+
+### 2026-12-12 — S134 tools and account experience
+
+- Keep public calculators accessible to guests and make results easy to verify.
+- Make account navigation, performance tracking, and Help easy to discover.
+- Favor clear evidence and efficient model use as the site prepares for beta.
+
+This public summary records the approved product themes. The direction ledger is maintained separately.

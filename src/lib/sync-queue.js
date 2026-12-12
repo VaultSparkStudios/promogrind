@@ -79,8 +79,9 @@ export async function enqueueWrite(item) {
   return saveQueue([...existing, { ...item, queuedAt: item.queuedAt ?? Date.now() }]);
 }
 
-export function getQueueDepthSync() {
-  return _readMirror().length;
+export function getQueueDepthSync(userId) {
+  const queue = _readMirror();
+  return userId === undefined ? queue.length : queue.filter((item) => item.userId === userId).length;
 }
 
 export function __resetForTests() { _dbPromise = null; _idbDead = false; }

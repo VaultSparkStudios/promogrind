@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import path from 'node:path'
 
 // Fail fast if auth bypass is accidentally on during a production build
 if (process.env.NODE_ENV === "production" && process.env.VITE_DEV_BYPASS_AUTH === "true") {
@@ -15,6 +16,10 @@ export default defineConfig({
     sourcemap: false,
     chunkSizeWarningLimit: 600,
     rollupOptions: {
+      input: {
+        app: path.resolve(import.meta.dirname, 'index.html'),
+        widgets: path.resolve(import.meta.dirname, 'widgets/index.html'),
+      },
       output: {
         manualChunks: {
           // React vendor — cached separately so app deploys don't bust the React download

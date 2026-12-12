@@ -1,4 +1,6 @@
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL ?? "";
+import { browserBackend } from '../lib/runtimeBackend.js';
+
+const SUPABASE_URL = browserBackend?.origin ?? '';
 
 export function readDailyUsage(prefix, date = new Date()) {
   const key = `${prefix}_${date.toISOString().slice(0, 10)}`;
@@ -57,6 +59,38 @@ export function buildCacheKey(prefix, payload = {}) {
   return `${prefix}:${JSON.stringify(stableSort(payload))}`;
 }
 
+export function createSessionPromptCache({ maxAgeMs, maxEntries = 12 }) {
+  const entries = new Map();
+  return {
+    read(key) {
+      const entry = entries.get(key);
+      if (!entry) return null;
+      if (Date.now() - entry.at >= maxAgeMs) {
+        entries.delete(key);
+        return null;
+      }
+      return entry.value;
+    },
+    write(key, value) {
+      if (!value) return;
+      entries.delete(key);
+      entries.set(key, { at: Date.now(), value });
+      if (entries.size > maxEntries) entries.delete(entries.keys().next().value);
+    },
+  };
+}
+
+export function clearRetiredPromptCaches() {
+  try {
+    localStorage.removeItem('pg_action_plan_cache');
+    localStorage.removeItem('pg_action_plan_date');
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i);
+      if (key?.startsWith('promo-advisor:v') || key?.startsWith('promo-chat:{')) localStorage.removeItem(key);
+    }
+  } catch { /* Storage may be blocked. */ }
+}
+
 export function readTimedCache(key, maxAgeMs, fallback = null) {
   const cached = readJsonCache(key, null);
   if (!cached || typeof cached !== "object") return fallback;
@@ -87,6 +121,7 @@ export async function streamProjectFunction(functionName, {
   session,
   body = {},
   signal = null,
+  retry = true,
   onDelta = () => {},
   onDone = () => {},
 } = {}) {
@@ -109,7 +144,7 @@ export async function streamProjectFunction(functionName, {
       });
     } catch (err) {
       if (err.name === "AbortError") return;
-      if (attempt < RETRY_DELAYS.length) {
+      if (retry && attempt < RETRY_DELAYS.length) {
         await new Promise((r) => setTimeout(r, RETRY_DELAYS[attempt++]));
         continue;
       }
@@ -119,7 +154,7 @@ export async function streamProjectFunction(functionName, {
     if (!response.ok || !response.body) {
       const errJson = await response.json().catch(() => ({}));
       const err = new Error(errJson?.error || `HTTP ${response.status}`);
-      if (response.status >= 500 && attempt < RETRY_DELAYS.length) {
+      if (retry && response.status >= 500 && attempt < RETRY_DELAYS.length) {
         await new Promise((r) => setTimeout(r, RETRY_DELAYS[attempt++]));
         continue;
       }

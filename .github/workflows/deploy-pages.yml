@@ -2,6 +2,11 @@ name: Deploy Cloudflare Pages
 
 on:
   workflow_dispatch:
+    inputs:
+      staging_only:
+        description: Run staging verification and stop before production
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -15,6 +20,7 @@ on:
       - 'src/**'
       - 'public/**'
       - 'supabase/**'
+      - 'widgets/**'
       - 'vite.config.js'
 
 # Finish a promotion before admitting another commit; never cancel midway.
@@ -38,12 +44,15 @@ jobs:
       VITE_DOMAIN: promogrind.bet
       VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
       VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+      VITE_STAGING_SUPABASE_URL: ${{ secrets.VITE_STAGING_SUPABASE_URL }}
+      VITE_STAGING_SUPABASE_ANON_KEY: ${{ secrets.VITE_STAGING_SUPABASE_ANON_KEY }}
       VITE_PG_FEATURE_PROMO_CHAT: ${{ secrets.VITE_PG_FEATURE_PROMO_CHAT }}
       VITE_PG_FEATURE_PROMO_ADVISOR: ${{ secrets.VITE_PG_FEATURE_PROMO_ADVISOR }}
       VITE_PG_FEATURE_AI_ACTION_PLAN: ${{ secrets.VITE_PG_FEATURE_AI_ACTION_PLAN }}
       VITE_PG_FEATURE_AI_SCAN: ${{ secrets.VITE_PG_FEATURE_AI_SCAN }}
       VITE_PG_FEATURE_STACK_BUILDER: ${{ secrets.VITE_PG_FEATURE_STACK_BUILDER }}
       VITE_PG_FEATURE_PUSH_ALERTS: ${{ secrets.VITE_PG_FEATURE_PUSH_ALERTS }}
+      VITE_POSTHOG_ENABLED: ${{ vars.VITE_POSTHOG_ENABLED }}
       VITE_POSTHOG_KEY: ${{ secrets.VITE_POSTHOG_KEY }}
       VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
       VITE_VAPID_PUBLIC_KEY: ${{ secrets.VITE_VAPID_PUBLIC_KEY }}
@@ -64,6 +73,8 @@ jobs:
         run: node scripts/check-release-candidate.mjs --sha "$GITHUB_SHA" --json
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      - name: Verify isolated staging backend compatibility
+        run: node scripts/check-release-backend.mjs staging
       - name: Build release artifact once
         run: |
           npm run build:pages
@@ -83,10 +94,19 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_DNS_TOKEN: ${{ secrets.CLOUDFLARE_DNS_TOKEN }}
+      - name: Prove the exact staging account journey
+        run: node scripts/check-staging-account.mjs
+        env:
+          PROMOGRIND_STAGING_TEST_EMAIL: ${{ secrets.PROMOGRIND_STAGING_TEST_EMAIL }}
+          PROMOGRIND_STAGING_TEST_PASSWORD: ${{ secrets.PROMOGRIND_STAGING_TEST_PASSWORD }}
+      - name: Verify production backend compatibility
+        if: ${{ github.ref == 'refs/heads/main' && !inputs.staging_only }}
+        run: node scripts/check-release-backend.mjs production
       - name: Promote verified staging artifact
+        if: ${{ github.ref == 'refs/heads/main' && !inputs.staging_only }}
         run: |
-          RECEIPT=$(node --input-type=module -e "import fs from 'node:fs'; const d='artifacts/cloudflare-pages'; const f=fs.readdirSync(d).filter(n=>/^staging-.*\\.json$/.test(n)&&!n.includes('-dns-')).sort().at(-1); if(!f)process.exit(1); console.log(d+'/'+f);")
-          node scripts/deploy-cloudflare-pages.mjs --environment production --apply --dist dist --commit "$GITHUB_SHA" --staging-receipt "$RECEIPT"
+          RECEIPT=$(node --input-type=module -e "import fs from 'node:fs'; const d='artifacts/cloudflare-pages'; const f=fs.readdirSync(d).filter(n=>/^staging-\d{4}-.*\\.json$/.test(n)&&!n.includes('-dns-')).sort().at(-1); if(!f)process.exit(1); console.log(d+'/'+f);")
+          node scripts/deploy-cloudflare-pages.mjs --environment production --apply --dist dist --commit "$GITHUB_SHA" --staging-receipt "$RECEIPT" --staging-account-receipt "artifacts/cloudflare-pages/staging-account-$GITHUB_SHA.json"
           npm run verify:web-live -- --url https://promogrind.bet
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

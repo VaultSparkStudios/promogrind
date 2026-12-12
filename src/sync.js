@@ -11,20 +11,29 @@
 
 import { supabase } from './auth.js';
 import { recordTrustReceipt } from './lib/trustReceipts.js';
-import { _appendWorkflowHistory, _loadRemoteEntityData, _saveEntityState, _saveWorkflowEntities } from './lib/sync-workflows.js';
-import { normalizeWorkflowEntry, resolveWorkflowStatusConflict } from './promograph/index.js';
-import { enqueueWrite as _queueEnqueue, getQueueDepthSync, loadQueue as _queueLoad, saveQueue as _queueSave } from './lib/sync-queue.js';
+import { _appendWorkflowHistory, _loadRemoteEntityData, buildWorkflowMirrors } from './lib/sync-workflows.js';
+import { normalizeWorkflowEntry, resolveWorkflowStatusConflict, retainWorkflowInbox } from './promograph/index.js';
+import { getQueueDepthSync, loadQueue as _queueLoad, saveQueue as _queueSave } from './lib/sync-queue.js';
 import { quarantineLedgerData } from './lib/ledgerEvidence.js';
+import { conflictingSettlement, reconcileSettlementLedger, settlementEdits, settlementRevision } from './lib/betSettlement.js';
+import { recordProjectActivation } from './lib/projectActivation.js';
+import { createImportEntityId } from './lib/entityId.js';
 
 const LOCAL_KEY = 'promo_engine_v3';
-const LEDGER_STATE_TABLE = 'ledger_state';
-const TRACKER_STATE_TABLE = 'tracker_state';
-const WORKFLOW_STATE_TABLE = 'workflow_state';
-const WORKFLOW_HISTORY_TABLE = 'workflow_history';
-const WORKFLOW_BLOB_KEYS = ['workflowInbox', 'workflowHistory'];
-const TRACKER_BLOB_KEYS = ['resultFeedback', 'promoValueHistory', 'journal', 'oddsCompare'];
+const ACCOUNT_KEY_PREFIX = 'promo_engine_v3_account:';
+let queuedOperation = Promise.resolve();
+
+function withinSyncQueue(operation) {
+  const run = () => globalThis.navigator?.locks?.request
+    ? navigator.locks.request('promogrind-workspace-sync', operation)
+    : operation();
+  const next = queuedOperation.then(run);
+  queuedOperation = next.catch(() => {});
+  return next;
+}
 const MERGED_COLLECTION_KINDS = Object.freeze({
   ledger: 'ledger',
+  bets: 'bet',
   workflowInbox: 'workflow',
   resultFeedback: 'workflow',
   workflowHistory: 'history',
@@ -48,85 +57,79 @@ const ENTITY_KEYS = [
 
 // ── Load ──────────────────────────────────────────────────────────────────────
 // Returns the most up-to-date data: remote if newer, local otherwise.
-// Migrates local data to remote on first authenticated load.
-
-export async function loadData() {
-  const local = _loadLocal();
-
-  let session = null;
+// A device-only workspace is imported only by an explicit account action.
+async function currentUserId() {
   try {
-    const { data } = await supabase.auth.getSession();
-    session = data.session;
-  } catch { /* offline or misconfigured — use local */ }
+    const { data, error } = await supabase.auth.getSession();
+    return error ? undefined : data?.session?.user?.id ?? null;
+  } catch { return undefined; }
+}
 
-  if (!session) return local;
+export async function loadData(expectedUserId, { strict = false } = {}) {
+  const userId = expectedUserId === undefined ? await currentUserId() : expectedUserId;
+  const local = readLocalWorkspace(userId ?? null);
+  if (!userId) return local;
 
   try {
-    await _flushQueue(session.user.id);
-    const remoteEntityData = await _loadRemoteEntityData(session.user.id);
-    const { data: row } = await supabase
-      .from('promogrind_data')
-      .select('ledger, tracker, updated_at')
-      .eq('user_id', session.user.id)
-      .maybeSingle();
-
-    if (!row) {
-      // First cloud load — push local data up
-      await _saveRemote(session.user.id, local);
-      return local;
-    }
-
-    const enrichedRow = {
-      ...row,
-      tracker: {
-        ..._stripTrackerCompat(row.tracker),
-        ...remoteEntityData,
-        _entities: {
-          ...(_stripTrackerCompat(row.tracker)._entities || {}),
-          ...(remoteEntityData._entities || {}),
-        },
-      },
-      ledger: Array.isArray(remoteEntityData.ledger) ? remoteEntityData.ledger : row.ledger,
-    };
-
-    const remoteTs = new Date(enrichedRow.updated_at).getTime();
-    const localTs  = local._updated ?? 0;
-
-    if (remoteTs >= localTs) {
-      const merged = _mergeEntityAware(local, enrichedRow);
-      _saveLocal(merged);
-      if (_shouldCompactLegacyBlob(row.tracker, remoteEntityData)) {
-        _saveRemote(session.user.id, merged).catch(() => {});
-      }
+    if (await currentUserId() !== userId) return local;
+    const { row } = await _readRemoteWorkspace(userId, strict);
+    if (!row || await currentUserId() !== userId) return local;
+    return await withinSyncQueue(() => {
+      const merged = _mergeEntityAware(readLocalWorkspace(userId), row);
+      _saveLocal(userId, merged);
       return merged;
-    }
+    });
 
-    // Local is newer — push up
-    await _saveRemote(session.user.id, local);
-    return local;
-
-  } catch {
+  } catch (error) {
+    if (strict) throw error;
     return local; // any Supabase error → fall back to local
   }
 }
 
+async function _readRemoteWorkspace(userId, strict = false) {
+  const response = await supabase.from('promogrind_data').select('ledger, tracker, updated_at').eq('user_id', userId).maybeSingle();
+  if (response.error) throw response.error;
+  const revision = response.data?.updated_at ?? null;
+  if (response.data?.tracker?._compat?.snapshotVersion === 1) return { revision, row: response.data };
+
+  const entityData = await _loadRemoteEntityData(userId, { strict });
+  const row = response.data ?? (Object.keys(entityData).length ? {
+    ledger: [], tracker: {},
+    updated_at: new Date(Math.max(0, ...Object.values(entityData._entities ?? {}).filter(Number.isFinite))).toISOString(),
+  } : null);
+  if (!row) return { revision, row };
+
+  const tracker = _stripTrackerCompat(row.tracker);
+  return { revision, row: {
+    ...row,
+    ledger: Array.isArray(entityData.ledger) ? entityData.ledger : row.ledger,
+    tracker: { ...tracker, ...entityData, _entities: { ...tracker._entities, ...entityData._entities } },
+  } };
+}
+
 // ── Save ──────────────────────────────────────────────────────────────────────
-// Writes to localStorage immediately; syncs to Supabase in background.
+// Keeps changes in the owner cache before attempting the cloud transaction.
 
-export async function saveData(data) {
-  const stamped = _stampData(data);
-  _saveLocal(stamped);
-
-  let session = null;
-  try {
-    const { data: sd } = await supabase.auth.getSession();
-    session = sd.session;
-  } catch { /* offline */ }
-
-  if (session) {
+export async function saveData(data, expectedUserId, viewedData) {
+  const actualUserId = expectedUserId === null ? null : await currentUserId();
+  const userId = expectedUserId === undefined ? actualUserId ?? null : expectedUserId;
+  if (userId && actualUserId !== undefined && actualUserId !== userId) throw new Error('Account changed before the workspace save');
+  return withinSyncQueue(async () => {
+    const latest = readLocalWorkspace(userId);
+    const previous = viewedData ?? latest;
+    const edits = settlementEdits(previous.bets, data.bets);
+    if (conflictingSettlement(edits, latest.bets)) throw new Error('This settlement changed in another session.');
+    const now = Math.max(Date.now(), _numericTimestamp(latest._updated) + 1);
+    const stamped = _stampData(data, previous, now);
+    const saved = viewedData && Object.keys(latest).length ? _mergeWithDeviceCache(stamped, previous, latest, edits) : stamped;
+    if (!userId || !edits.size) _saveLocal(userId, saved);
+    if (!userId) return { cloud: false, data: saved };
     try {
-      await _saveRemote(session.user.id, stamped);
-      await _flushQueue(session.user.id);
+      if (await currentUserId() !== userId) throw new Error('Account unavailable for cloud sync');
+      const merged = await _saveRemote(userId, saved, edits);
+      _saveLocal(userId, merged);
+      await _saveQueue((await _loadQueue()).filter((item) => item.userId !== userId));
+      void recordProjectActivation(userId, 'first_cloud_save');
       recordTrustReceipt({
         type: "sync",
         title: "Cloud sync updated",
@@ -136,8 +139,10 @@ export async function saveData(data) {
         undo: "Clear local data or contact account help for remote deletion.",
         dedupeKey: "sync:remote-save",
       });
+      return { cloud: true, data: merged };
     } catch (error) {
-      await _enqueueWrite(stamped);
+      if (edits.size) throw error;
+      await _enqueueWrite(userId, saved);
       recordTrustReceipt({
         type: "sync",
         title: "Offline sync queued",
@@ -149,29 +154,32 @@ export async function saveData(data) {
       });
       throw error;
     }
-  }
+  });
 }
 
 // ── Internals ─────────────────────────────────────────────────────────────────
 
-function _loadLocal() {
+function localKey(userId) { return userId ? `${ACCOUNT_KEY_PREFIX}${userId}` : LOCAL_KEY; }
+
+export function readLocalWorkspace(userId = null) {
   try {
-    const raw = JSON.parse(localStorage.getItem(LOCAL_KEY)) || {};
+    const key = localKey(userId);
+    const raw = JSON.parse(localStorage.getItem(key)) || {};
     const quarantined = quarantineLedgerData(raw);
-    if (quarantined.changed) localStorage.setItem(LOCAL_KEY, JSON.stringify(quarantined.data));
+    if (quarantined.changed) localStorage.setItem(key, JSON.stringify(quarantined.data));
     return quarantined.data;
   }
   catch { return {}; }
 }
 
-function _saveLocal(data) {
-  try { localStorage.setItem(LOCAL_KEY, JSON.stringify(data)); }
+function _saveLocal(userId, data) {
+  try { localStorage.setItem(localKey(userId), JSON.stringify(data)); }
   catch {}
 }
 
-export function readSyncDiagnostics() {
-  const queueDepth = getQueueDepthSync();
-  const local = _loadLocal();
+export function readSyncDiagnostics(userId) {
+  const queueDepth = getQueueDepthSync(userId);
+  const local = readLocalWorkspace(userId);
   const tombstoneCount = Object.values(_normalizeTombstones(local._tombstones))
     .reduce((sum, domain) => sum + Object.keys(domain).length, 0);
   return {
@@ -181,38 +189,87 @@ export function readSyncDiagnostics() {
   };
 }
 
+export function previewDeviceWorkspaceImport(account, device = readLocalWorkspace()) {
+  const additions = {};
+  for (const [key, kind] of [['ledger', 'ledger'], ['bets', 'bet'], ['workflowInbox', 'workflow']]) {
+    const existing = Array.isArray(account?.[key]) ? account[key] : [];
+    const occupied = new Set(existing.map((row) => String(row?.id ?? '')));
+    const removed = account?._tombstones?.[key] || {};
+    additions[key] = [];
+    (Array.isArray(device?.[key]) ? device[key] : []).forEach((row, index) => {
+      if (!row || typeof row !== 'object' || Array.isArray(row)) return;
+      const id = String(row.id ?? '').trim() || createImportEntityId(kind, 'device', row, index);
+      if (occupied.has(id) || Object.hasOwn(removed, id)) return;
+      occupied.add(id);
+      additions[key].push({ ...row, id });
+    });
+  }
+  return additions;
+}
+
+export function mergeDeviceWorkspace(account, additions = previewDeviceWorkspaceImport(account)) {
+  const safe = previewDeviceWorkspaceImport(account, additions);
+  return Object.fromEntries([...Object.entries(account), ...Object.entries(safe).map(([key, rows]) => [key, [...(Array.isArray(account[key]) ? account[key] : []), ...rows]])]);
+}
+
 /** Flush any queued offline writes. Safe to call on reconnect — no-ops if queue is empty. */
-export async function triggerQueueFlush() {
-  try {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session?.user?.id) return;
-    await _flushQueue(session.user.id);
-  } catch { /* best-effort */ }
+export async function triggerQueueFlush(expectedUserId) {
+  const userId = await currentUserId();
+  if (!userId || (expectedUserId !== undefined && expectedUserId !== userId)) return;
+  await withinSyncQueue(() => _flushQueue(userId));
 }
 
-async function _saveRemote(userId, data) {
-  const trackerStateSaved = await _saveEntityState(userId, data).then(() => true).catch(() => false);
-  const workflowStateSaved = await _saveWorkflowEntities(userId, data).then(() => true).catch(() => false);
-  // Store ledger in its own column; tracker stays as a compatibility mirror while entity-backed tables become canonical.
-  const { ledger } = data;
-  const trackerBlob = _buildLegacyBlobTracker(data, { trackerStateSaved, workflowStateSaved });
-  await supabase.from('promogrind_data').upsert({
-    user_id:    userId,
-    ledger:     ledger   ?? [],
-    tracker:    trackerBlob,
-    updated_at: new Date().toISOString(),
-  }, { onConflict: 'user_id' });
+async function _saveRemote(userId, data, edits = new Map()) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const { revision, row } = await _readRemoteWorkspace(userId, true);
+    if (await currentUserId() !== userId) throw new Error('Account changed during workspace sync');
+    if (conflictingSettlement(edits, row?.tracker?.bets)) {
+      if (row) _saveLocal(userId, _mergeEntityAware(readLocalWorkspace(userId), row));
+      throw new Error('This settlement changed in another session.');
+    }
+    const merged = row ? _mergeEntityAware(data, row, edits) : data;
+    const { ledger = [], _updated, ...tracker } = merged;
+    const { workflows, history } = buildWorkflowMirrors(merged);
+    const result = await supabase.rpc('save_promogrind_workspace', {
+      p_account: userId, p_expected: revision, p_ledger: ledger, p_tracker: tracker,
+      p_workflows: workflows, p_history: history,
+    });
+    if (result.error) throw result.error;
+    if (typeof result.data === 'string' && Number.isFinite(Date.parse(result.data))) {
+      return { ...merged, _updated: Math.max(merged._updated, Date.parse(result.data)) };
+    }
+    if (result.data !== null) throw new Error('Invalid workspace save acknowledgment');
+  }
+  throw new Error('Another device is updating this workspace. Changes are queued.');
 }
 
-function _stampData(data) {
-  const previous = _loadLocal();
-  const now = Date.now();
+function _stampData(data, previous, now) {
   let next = _normalizeSyncDomains(previous, { ...data, _updated: now }, now);
+  for (const [domain, kind] of [['bets', 'bet'], ['ledger', 'ledger']]) {
+    if (!Array.isArray(next[domain])) continue;
+    const observed = _collectionKeyMap(previous, domain);
+    next[domain] = next[domain].map((entry, index) => {
+      const old = observed.get(_entryKey(entry, kind, index));
+      if (typeof entry !== 'object' || !entry || Array.isArray(entry) || JSON.stringify(old) === JSON.stringify(entry)) return entry;
+      return { ...entry, updatedAt: new Date(now).toISOString() };
+    });
+  }
   next.workflowHistory = _appendWorkflowHistory(previous, next, now);
   next = quarantineLedgerData(next, now).data;
   next._tombstones = _recordCollectionTombstones(previous, next, now);
   next._entities = _buildEntityMeta(previous, next, now);
   return next;
+}
+
+function _mergeWithDeviceCache(stamped, previous, latest, edits) {
+  const { ledger, _updated, ...tracker } = latest;
+  const merged = _mergeEntityAware(stamped, { ledger, tracker, updated_at: new Date(_numericTimestamp(_updated)).toISOString() }, edits);
+  // A tab may submit an old render after another tab has changed a scalar preference.
+  for (const key of Object.keys(latest)) {
+    if (key.startsWith('_') || Object.hasOwn(MERGED_COLLECTION_KINDS, key)) continue;
+    if (JSON.stringify(stamped[key]) === JSON.stringify(previous[key])) merged[key] = latest[key];
+  }
+  return merged;
 }
 
 function _buildEntityMeta(previous = {}, next = {}, now = Date.now()) {
@@ -234,18 +291,6 @@ function _stripTrackerCompat(tracker) {
   const normalized = _normalizeTracker(tracker);
   const { _compat, ...rest } = normalized;
   return rest;
-}
-
-function _shouldCompactLegacyBlob(tracker, remoteEntityData = {}) {
-  const normalized = _normalizeTracker(tracker);
-  const compatMode = normalized._compat?.blobMode || 'full';
-  if (compatMode === 'compact') return false;
-  const hasEntityBackedData =
-    Array.isArray(remoteEntityData.ledger) ||
-    Array.isArray(remoteEntityData.workflowInbox) ||
-    Array.isArray(remoteEntityData.workflowHistory) ||
-    Object.keys(remoteEntityData._entities || {}).length > 0;
-  return hasEntityBackedData;
 }
 
 function _numericTimestamp(value) {
@@ -348,6 +393,8 @@ function _entryKey(entry = {}, kind, index = 0) {
   if (kind === 'history' && entry?.eventKey) return entry.eventKey;
   const parts = kind === 'ledger'
     ? [entry?.date, entry?.book, entry?.type, entry?.profit]
+    : kind === 'bet'
+      ? [entry?.date, entry?.book, entry?.event || entry?.game, entry?.odds, entry?.stake]
     : kind === 'journal'
       ? [entry?.date, entry?.book, entry?.type, entry?.profit]
       : kind === 'oddsCompare'
@@ -360,7 +407,7 @@ function _entryKey(entry = {}, kind, index = 0) {
 
 function _entryTime(entry = {}, kind) {
   if (kind === 'ledger') return _numericTimestamp(entry?.updatedAt || entry?.date);
-  if (kind === 'journal') return _numericTimestamp(entry?.updatedAt || entry?.createdAt || entry?.date);
+  if (kind === 'journal' || kind === 'bet') return _numericTimestamp(entry?.updatedAt || entry?.createdAt || entry?.date);
   if (kind === 'oddsCompare') return _numericTimestamp(entry?.updatedAt || entry?.createdAt);
   if (kind === 'history') return _numericTimestamp(entry?.eventAt);
   return Math.max(_numericTimestamp(entry?.updatedAt), _numericTimestamp(entry?.createdAt));
@@ -372,13 +419,14 @@ function _preferNewerEntry(existing, incoming, kind) {
   }
   const existingTs = _entryTime(existing, kind);
   const incomingTs = _entryTime(incoming, kind);
-  if (incomingTs >= existingTs) return { ...existing, ...incoming };
+  if (incomingTs > existingTs) return { ...existing, ...incoming };
   return { ...incoming, ...existing };
 }
 
 function _mergeCollection(localEntries, remoteEntries, { kind, normalize = (entry) => entry, limit = null, tombstones = {} } = {}) {
   const merged = new Map();
   const applyEntries = (entries = []) => {
+    if (!Array.isArray(entries)) return;
     entries.forEach((rawEntry, index) => {
       const rawKey = _entryKey(rawEntry, kind, index);
       if (!_entrySurvivesTombstone(rawEntry, kind, rawKey, tombstones)) return;
@@ -394,7 +442,7 @@ function _mergeCollection(localEntries, remoteEntries, { kind, normalize = (entr
   applyEntries(localEntries);
 
   const values = [...merged.values()];
-  return limit ? values.slice(0, limit) : values;
+  return limit ? values.sort((a, b) => _entryTime(b, kind) - _entryTime(a, kind)).slice(0, limit) : values;
 }
 
 function _normalizeJournalEntries(previousEntries = [], nextEntries = [], now = Date.now()) {
@@ -477,7 +525,7 @@ function _normalizeSyncDomains(previous = {}, next = {}, now = Date.now()) {
   };
 }
 
-function _mergeEntityAware(local, row) {
+function _mergeEntityAware(local, row, settlementEdits = new Map()) {
   const trackerData = _stripTrackerCompat(row.tracker);
   const remote = {
     ...trackerData,
@@ -494,7 +542,18 @@ function _mergeEntityAware(local, row) {
   }
 
   base.ledger = _mergeCollection(local.ledger, remote.ledger, { kind: 'ledger', tombstones: mergedTombstones.ledger });
-  base.workflowInbox = _mergeCollection(local.workflowInbox, remote.workflowInbox, { kind: 'workflow', normalize: normalizeWorkflowEntry, limit: 250, tombstones: mergedTombstones.workflowInbox });
+  base.bets = _mergeCollection(local.bets, remote.bets, { kind: 'bet', tombstones: mergedTombstones.bets });
+  const remoteBets = _collectionKeyMap(remote, 'bets');
+  const localBets = _collectionKeyMap(local, 'bets');
+  base.bets = base.bets.map((bet, index) => {
+    const key = _entryKey(bet, 'bet', index);
+    const remoteBet = remoteBets.get(key);
+    const localBet = localBets.get(key);
+    if (!remoteBet || !localBet || settlementRevision(remoteBet) === settlementRevision(localBet)) return bet;
+    const source = settlementEdits.has(bet.id) ? localBet : remoteBet;
+    return { ...bet, status: source.status, settlement: source.settlement };
+  });
+  base.workflowInbox = retainWorkflowInbox(_mergeCollection(local.workflowInbox, remote.workflowInbox, { kind: 'workflow', normalize: normalizeWorkflowEntry, limit: Infinity, tombstones: mergedTombstones.workflowInbox }));
   base.resultFeedback = _mergeCollection(local.resultFeedback, remote.resultFeedback, { kind: 'workflow', normalize: normalizeWorkflowEntry, limit: 250, tombstones: mergedTombstones.resultFeedback });
   base.workflowHistory = _mergeCollection(local.workflowHistory, remote.workflowHistory, { kind: 'history', limit: 500, tombstones: mergedTombstones.workflowHistory });
   base.journal = _mergeCollection(local.journal, remote.journal, { kind: 'journal', normalize: (entry) => entry, limit: 500, tombstones: mergedTombstones.journal });
@@ -506,6 +565,7 @@ function _mergeEntityAware(local, row) {
     const remoteStamp = Number(remoteMeta[key] || 0);
     if (
       key === 'ledger' ||
+      key === 'bets' ||
       key === 'workflowInbox' ||
       key === 'resultFeedback' ||
       key === 'workflowHistory' ||
@@ -530,6 +590,7 @@ function _mergeEntityAware(local, row) {
     ...(Array.isArray(local._ledgerQuarantine) ? local._ledgerQuarantine : []),
   ];
   base._tombstones = _pruneConvergedTombstones(mergedTombstones, local, remote);
+  base.ledger = reconcileSettlementLedger(base.bets, base.ledger);
   return quarantineLedgerData(base).data;
 }
 
@@ -541,31 +602,9 @@ async function _saveQueue(queue) {
   try { await _queueSave(queue); } catch { /* mirror keeps state */ }
 }
 
-function _buildLegacyBlobTracker(data = {}, { trackerStateSaved = false, workflowStateSaved = false } = {}) {
-  const {
-    ledger,
-    _updated,
-    _entities,
-    ...rest
-  } = data || {};
-  const reducedKeys = [
-    ...(workflowStateSaved ? WORKFLOW_BLOB_KEYS : []),
-    ...(trackerStateSaved ? TRACKER_BLOB_KEYS : []),
-  ];
-  const tracker = { ...rest };
-  for (const key of reducedKeys) delete tracker[key];
-  tracker._compat = {
-    blobMode: reducedKeys.length ? 'compact' : 'full',
-    reducedKeys,
-    trackerStateSaved,
-    workflowStateSaved,
-    updatedAt: new Date().toISOString(),
-  };
-  return tracker;
-}
-
-async function _enqueueWrite(data) {
-  try { await _queueEnqueue({ data }); } catch { /* mirror is the fallback */ }
+async function _enqueueWrite(userId, data) {
+  const queue = (await _loadQueue()).filter((item) => item.userId !== userId);
+  await _saveQueue([...queue, { userId, data, queuedAt: Date.now() }]);
 }
 
 async function _flushQueue(userId) {
@@ -574,9 +613,12 @@ async function _flushQueue(userId) {
   const remaining = [];
   let failed = false;
   for (const item of queue) {
-    if (failed) { remaining.push(item); continue; }
+    if (failed || item.userId !== userId) { remaining.push(item); continue; }
     try {
-      await _saveRemote(userId, item.data);
+      if (await currentUserId() !== userId) throw new Error('Account changed before queue replay');
+      const merged = await _saveRemote(userId, item.data);
+      if (readLocalWorkspace(userId)._updated === item.data._updated) _saveLocal(userId, merged);
+      void recordProjectActivation(userId, 'first_cloud_save');
     } catch {
       remaining.push(item);
       failed = true;

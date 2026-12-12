@@ -41,9 +41,11 @@
   ═══════════════════════════════════════════════════════════
 */
 
+import { OPERATOR_NAMES } from "../supabase/functions/_shared/operator-names.mjs";
+
 export const BOOKS = [
   {
-    name: "DraftKings",
+    name: OPERATOR_NAMES.draftkings,
     type: "Bet & Get",
     detail: "Bet $5 → $200 in Bonus Bets + 20% Deposit Match up to $1,000",
     value: "$200-$1,200",
@@ -64,7 +66,7 @@ export const BOOKS = [
     color: "#53d769",
   },
   {
-    name: "FanDuel",
+    name: OPERATOR_NAMES.fanduel,
     type: "Bet Reset",
     detail: "Up to $300/day Bet Reset for 10 days if first bet loses",
     value: "$150-$3,000",
@@ -81,7 +83,7 @@ export const BOOKS = [
     color: "#1493ff",
   },
   {
-    name: "BetMGM",
+    name: OPERATOR_NAMES.betmgm,
     type: "Safety Net",
     detail: "Up to $1,500 back in Bonus Bets if first bet loses",
     value: "$500-$1,500",
@@ -98,7 +100,7 @@ export const BOOKS = [
     color: "#c4a44a",
   },
   {
-    name: "Caesars",
+    name: OPERATOR_NAMES.caesars,
     type: "Profit Boosts",
     detail: "Bet $1 → 10x 100% Profit Boost Tokens ($25 max each)",
     value: "$50-$250",
@@ -115,7 +117,7 @@ export const BOOKS = [
     color: "#1a472a",
   },
   {
-    name: "bet365",
+    name: OPERATOR_NAMES.bet365,
     type: "Choice",
     detail: "Bet $10 → $365 Bonus Bets OR $1K Safety Net",
     value: "$200-$365",
@@ -132,7 +134,7 @@ export const BOOKS = [
     color: "#027b5b",
   },
   {
-    name: "ESPN BET",
+    name: OPERATOR_NAMES.espnBet,
     type: "Bet & Get",
     detail: "Bet $5 → $200 + Deposit Match",
     value: "$200-$500",
@@ -149,7 +151,7 @@ export const BOOKS = [
     color: "#d00",
   },
   {
-    name: "Fanatics",
+    name: OPERATOR_NAMES.fanatics,
     type: "Bet & Get",
     detail: "Bet $5 → $200 FanCash + Profit Boost Tokens",
     value: "$200-$300",
@@ -166,7 +168,7 @@ export const BOOKS = [
     color: "#e44d26",
   },
   {
-    name: "BetRivers",
+    name: OPERATOR_NAMES.betrivers,
     type: "Safety Net",
     detail: "Up to $500 Second Chance Bet",
     value: "$100-$500",

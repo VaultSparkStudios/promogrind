@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { BOOKS } from "../books.js";
 import { toD, f, downloadFile, K, font } from "../lib/shared.js";
 import { AppDataCtx, useToast } from "../contexts.jsx";
@@ -7,6 +7,9 @@ import { CSVImportModal } from "../app/CSVImportModal.jsx";
 import { BET_TRACKER_UI } from "../app/appText.js";
 import { parseBetSlip } from "../app/parseBetSlip.js";
 import { createEntityId } from "../lib/entityId.js";
+import { openTrackedBets, saveBetSettlement } from '../lib/betSettlement.js';
+import BetSettlementPanel from './BetSettlementPanel.jsx';
+import { exportTrackerCsv } from '../lib/workspaceCsv.js';
 
 const BetTracker = () => {
   const { appData: data, syncAppData } = React.useContext(AppDataCtx);
@@ -16,6 +19,15 @@ const BetTracker = () => {
   const [showPasteSlip, setShowPasteSlip] = useState(false);
   const [slipText, setSlipText] = useState("");
   const [slipParsed, setSlipParsed] = useState(null);
+  const [settlementId, setSettlementId] = useState(null);
+  const settlementTrigger = useRef(null);
+  const latestWorkspace = useRef({ data, syncAppData });
+  latestWorkspace.current = { data, syncAppData };
+  const settling = bets.find((bet) => bet.id === settlementId);
+  const closeSettlement = () => {
+    setSettlementId(null);
+    settlementTrigger.current?.focus();
+  };
   const calcToWin = (odds, stake) => { const d=toD(odds), s=parseFloat(stake); if(d<=1||!s) return ""; return f(s*(d-1)); };
   const save = (newBets) => syncAppData({...data, bets: newBets});
   const toast = useToast();
@@ -27,33 +39,40 @@ const BetTracker = () => {
     if(toast) toast("Bet added");
   };
   const setStatus = (id, status) => save(bets.map(b=>b.id===id?{...b,status}:b));
-  const del = id => { const snapshot=[...bets]; save(bets.filter(b=>b.id!==id)); if(toast) toast('Bet deleted',K.rd,{label:'UNDO',fn:()=>save(snapshot)}); };
+  const del = async (id) => {
+    const removed = bets.find((bet) => bet.id === id);
+    if (!removed) return;
+    const saved = await syncAppData({ ...data, bets: bets.filter((bet) => bet.id !== id) }, { requireCloudConfirmation: true });
+    if (!saved) { toast?.('The removal could not be confirmed. Review the current tracker.'); return; }
+    toast?.('Bet deleted', K.rd, { label: 'UNDO', fn: () => {
+      const current = latestWorkspace.current;
+      const records = current.data.bets ?? [];
+      if (!records.some((bet) => bet.id === id)) current.syncAppData({ ...current.data, bets: [removed, ...records] });
+    } });
+  };
   const exportBets = () => {
-    const headers = ["Date","Book","Event / Matchup","Type","Odds","Stake","To Win","Status","Notes"];
-    const rows = bets.map(e=>[e.date,e.book,e.event||e.game||"",e.type,e.odds,e.stake,e.toWin||"",e.status,e.notes||""]);
-    const csv = [headers,...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
-    downloadFile(csv, `promogrind-bets-${new Date().toISOString().split("T")[0]}.csv`, "text/csv");
+    downloadFile(exportTrackerCsv(bets), `promogrind-bets-${new Date().toISOString().split("T")[0]}.csv`, "text/csv");
   };
   const betGrade = (bet) => {
-    if(bet.status==="open"||bet.status==="void") return null;
+    if(!["won","lost"].includes(bet.status)) return null;
     const d=toD(bet.odds);
     if(bet.status==="won"&&d>toD("+100")) return {g:"A",c:K.gn};
     if(bet.status==="won") return {g:"B",c:K.ac};
     if(bet.status==="lost"&&d>=toD("-110")) return {g:"C",c:K.yl};
     return {g:"D",c:K.rd};
   };
-  const open = bets.filter(b=>b.status==="open");
+  const open = openTrackedBets(bets);
   const atRisk = open.reduce((s,b)=>s+(parseFloat(b.stake)||0),0);
   const potentialWin = open.reduce((s,b)=>s+(parseFloat(b.toWin)||0),0);
-  const settled = bets.filter(b=>b.status==="won"||b.status==="lost");
-  const positiveOutcomeShare = settled.length ? (bets.filter(b=>b.status==="won").length/settled.length*100) : null;
+  const taggedOutcomes = bets.map((bet) => bet.settlement?.outcomeTag ?? bet.status).filter((status) => ['won', 'lost'].includes(status));
+  const positiveOutcomeShare = taggedOutcomes.length ? taggedOutcomes.filter((status) => status === 'won').length / taggedOutcomes.length * 100 : null;
   const statusColor = {open:K.yl,won:K.gn,lost:K.rd,void:K.mt};
   return (<div style={S.card}><Tl t="Pending Bet Tracker" badge="OPEN BETS" bc={K.yl}/>
     <div style={{display:"flex",gap:20,marginBottom:16,flexWrap:"wrap",alignItems:"flex-end"}}>
       <div><div style={{fontSize:12,color:K.mt}}>OPEN BETS</div><div style={S.big(K.yl)}>{open.length}</div></div>
       <div><div style={{fontSize:12,color:K.mt}}>AT RISK</div><div style={S.big(K.rd)}>${f(atRisk)}</div></div>
       <div><div style={{fontSize:12,color:K.mt}}>TO WIN</div><div style={S.big(K.gn)}>${f(potentialWin)}</div></div>
-      {positiveOutcomeShare!==null&&<div><div style={{fontSize:12,color:K.mt}}>POSITIVE OUTCOME SHARE</div><div style={S.big(K.ac,{fontSize:22})}>{f(positiveOutcomeShare,1)}%</div><div style={{fontSize:12,color:K.mt}}>{settled.length} settled · descriptive, not predictive</div></div>}
+      {positiveOutcomeShare!==null&&<div><div style={{fontSize:12,color:K.mt}}>POSITIVE OUTCOME SHARE</div><div style={S.big(K.ac,{fontSize:22})}>{f(positiveOutcomeShare,1)}%</div><div style={{fontSize:12,color:K.mt}}>{taggedOutcomes.length} tagged wins and losses · descriptive, not predictive</div></div>}
       {open.length>0&&(()=>{
         const ev=open.reduce((s,b)=>{
           const d=toD(b.odds); if(d<=1) return s;
@@ -92,25 +111,35 @@ const BetTracker = () => {
       <div style={{fontSize:14,fontWeight:600,color:K.dm,marginBottom:4}}>{BET_TRACKER_UI.noBetsTitle}</div>
       <div style={{fontSize:12,color:K.mt}}>Add your first pending bet above to track your open action.</div>
     </div>}
+    {settling && <BetSettlementPanel key={settling.id} bet={settling} onClose={closeSettlement} onSave={(draft) => {
+      const result = saveBetSettlement(data, settling.id, draft);
+      return result.error ? false : syncAppData(result.data, { requireCloudConfirmation: true });
+    }} />}
     {bets.length>0&&<div style={{overflowX:"auto",marginTop:12}}>
       <table style={{width:"100%",borderCollapse:"collapse",fontSize:14}}>
-        <thead><tr>{["Date","Book","Event","Type","Odds","Stake","To Win","Status","Grade",""].map(h=><th key={h} style={{textAlign:"left",padding:"6px 8px",borderBottom:`1px solid ${K.bd2}`,color:K.mt,fontSize:12,textTransform:"uppercase"}}>{h}</th>)}</tr></thead>
+        <thead><tr>{["Actions","Event","Date","Book","Type","Odds","Stake","To Win","Status","Grade"].map(h=><th scope="col" key={h} style={{textAlign:"left",padding:"6px 8px",borderBottom:`1px solid ${K.bd2}`,color:K.mt,fontSize:12,textTransform:"uppercase"}}>{h}</th>)}</tr></thead>
         <tbody>{bets.map(e=>{const gr=betGrade(e);return(
           <tr key={e.id} style={{opacity:e.status==="void"?0.4:1}}>
+            <td style={{padding:"8px",borderBottom:`1px solid ${K.bd}`}}>
+              {e.type === 'Bonus Bet' ? <a href="/ledger">Log net cash</a> : <button type="button" aria-label={`Reconcile ${e.event || e.game || `${e.book} ${e.type}`}`} onClick={(event) => {
+                settlementTrigger.current = event.currentTarget;
+                setSettlementId(e.id);
+              }} style={{padding:"0 10px",borderRadius:6,border:`1px solid ${K.bd2}`,background:K.s2,color:K.tx,cursor:"pointer"}}>{e.settlement ? 'Review' : 'Reconcile'}</button>}
+              {!e.settlement && <button type="button" aria-label={`Delete ${e.book} ${e.type} bet`} onClick={()=>del(e.id)} style={{cursor:"pointer",color:K.rd,fontSize:12,background:"transparent",border:0,padding:"0 10px"}}>×</button>}
+            </td>
+            <td style={{padding:"8px",borderBottom:`1px solid ${K.bd}`,color:K.dm}}>{e.event||e.game||"—"}</td>
             <td style={{padding:"8px",borderBottom:`1px solid ${K.bd}`}}>{e.date}</td>
             <td style={{padding:"8px",borderBottom:`1px solid ${K.bd}`,fontWeight:600}}>{e.book}</td>
-            <td style={{padding:"8px",borderBottom:`1px solid ${K.bd}`,color:K.dm}}>{e.event||e.game||"—"}</td>
             <td style={{padding:"8px",borderBottom:`1px solid ${K.bd}`}}><span style={S.tag(K.ac)}>{e.type}</span></td>
             <td style={{padding:"8px",borderBottom:`1px solid ${K.bd}`,color:K.pp,fontWeight:600}}>{e.odds}</td>
             <td style={{padding:"8px",borderBottom:`1px solid ${K.bd}`}}>${e.stake}</td>
             <td style={{padding:"8px",borderBottom:`1px solid ${K.bd}`,color:K.gn,fontWeight:600}}>{e.toWin?`$${e.toWin}`:"-"}</td>
             <td style={{padding:"8px",borderBottom:`1px solid ${K.bd}`}}>
-              <select aria-label={`Status for ${e.book} ${e.type}`} value={e.status} onChange={ev=>setStatus(e.id,ev.target.value)} style={{...S.input,width:80,padding:"3px 6px",fontSize:12,color:statusColor[e.status]||K.tx}}>
+              {e.settlement ? e.status : <select aria-label={`Status for ${e.book} ${e.type}`} value={e.status} onChange={ev=>setStatus(e.id,ev.target.value)} style={{...S.input,width:80,padding:"3px 6px",fontSize:12,color:statusColor[e.status]||K.tx}}>
                 {["open","won","lost","void"].map(s=><option key={s} value={s}>{s.toUpperCase()}</option>)}
-              </select>
+              </select>}
             </td>
             <td style={{padding:"8px",borderBottom:`1px solid ${K.bd}`}}>{gr?<span style={S.tag(gr.c)}>{gr.g}</span>:<span style={{color:K.mt}}>-</span>}</td>
-            <td style={{padding:"8px",borderBottom:`1px solid ${K.bd}`}}><button type="button" aria-label={`Delete ${e.book} ${e.type} bet`} onClick={()=>del(e.id)} style={{cursor:"pointer",color:K.rd,fontSize:12,background:"transparent",border:0,padding:4}}>x</button></td>
           </tr>
         );})}</tbody>
       </table>

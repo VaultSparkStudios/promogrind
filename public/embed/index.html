@@ -65,7 +65,7 @@
   <div class="card">
     <strong style="color:var(--pg-page-accent)">How it works:</strong>
     <p style="color:var(--pg-page-muted);font-size:14px;margin-top:8px;line-height:1.7">
-      Add <code style="background:var(--pg-page-bg);padding:2px 6px;border-radius:4px;color:var(--pg-page-accent);font-size:14px">?embed=1</code> to any PromoGrind calculator URL and paste it as an iframe on your page.
+      Copy the standalone widget URL for a supported calculator and paste it into an iframe. Widgets use no accounts or saved data.
       The calculator loads without the PromoGrind navigation — just the tool, with a small "Powered by PromoGrind" watermark.
       Works in all modern browsers. No API key or registration required.
     </p>
@@ -85,27 +85,27 @@
         <tr>
           <td><strong>Bonus Bet Converter</strong></td>
           <td>Signup bonus content</td>
-          <td><code>.../bonus-bet?embed=1</code></td>
+          <td><code>.../widgets/?tool=bonus-bet</code></td>
         </tr>
         <tr>
           <td><strong>Profit Boost Calculator</strong></td>
           <td>Odds boost reviews</td>
-          <td><code>.../profit-boost?embed=1</code></td>
+          <td><code>.../widgets/?tool=profit-boost</code></td>
         </tr>
         <tr>
           <td><strong>Arb Calculator</strong></td>
           <td>Arbitrage betting guides</td>
-          <td><code>.../arb-2way?embed=1</code></td>
+          <td><code>.../widgets/?tool=arb-2way</code></td>
         </tr>
         <tr>
           <td><strong>No-Vig Calculator</strong></td>
           <td>Odds comparison pages</td>
-          <td><code>.../no-vig?embed=1</code></td>
+          <td><code>.../widgets/?tool=no-vig</code></td>
         </tr>
         <tr>
           <td><strong>Kelly Criterion</strong></td>
           <td>Bankroll management content</td>
-          <td><code>.../kelly?embed=1</code></td>
+          <td><code>.../widgets/?tool=kelly</code></td>
         </tr>
       </tbody>
     </table>
@@ -118,7 +118,7 @@
     <p style="color:var(--pg-page-muted);font-size:14px;margin-top:4px">The highest-traffic calculator — converts bonus bets to modeled cash value.</p>
     <div class="code-block" id="code-bb">
       <button class="copy-btn" onclick="copyCode('code-bb', this)">Copy</button>&lt;iframe
-  src="https://promogrind.bet/bonus-bet?embed=1"
+  src="https://promogrind.bet/widgets/?tool=bonus-bet"
   width="100%"
   height="520"
   style="border:none;border-radius:8px"
@@ -131,7 +131,7 @@
     <p style="color:var(--pg-page-muted);font-size:14px;margin-top:4px">Calculates optimal strategy for odds boosts and profit boost promos.</p>
     <div class="code-block" id="code-pb">
       <button class="copy-btn" onclick="copyCode('code-pb', this)">Copy</button>&lt;iframe
-  src="https://promogrind.bet/profit-boost?embed=1"
+  src="https://promogrind.bet/widgets/?tool=profit-boost"
   width="100%"
   height="520"
   style="border:none;border-radius:8px"
@@ -144,7 +144,7 @@
     <p style="color:var(--pg-page-muted);font-size:14px;margin-top:4px">Two-way arb calculator with stake sizing and modeled return display.</p>
     <div class="code-block" id="code-arb">
       <button class="copy-btn" onclick="copyCode('code-arb', this)">Copy</button>&lt;iframe
-  src="https://promogrind.bet/arb-2way?embed=1"
+  src="https://promogrind.bet/widgets/?tool=arb-2way"
   width="100%"
   height="520"
   style="border:none;border-radius:8px"
@@ -157,7 +157,7 @@
     <p style="color:var(--pg-page-muted);font-size:14px;margin-top:4px">Removes the book's margin to show the true fair odds on any market.</p>
     <div class="code-block" id="code-novig">
       <button class="copy-btn" onclick="copyCode('code-novig', this)">Copy</button>&lt;iframe
-  src="https://promogrind.bet/no-vig?embed=1"
+  src="https://promogrind.bet/widgets/?tool=no-vig"
   width="100%"
   height="480"
   style="border:none;border-radius:8px"
@@ -165,19 +165,7 @@
   loading="lazy"&gt;&lt;/iframe&gt;</div>
   </div>
 
-  <h2>Embeddable Promo Widget</h2>
-  <div class="card">
-    <strong style="color:var(--pg-page-text)">Promo Expiry Countdown</strong>
-    <p style="color:var(--pg-page-muted);font-size:14px;margin-top:4px">Use this on promo roundup pages to create urgency with a configurable expiry countdown.</p>
-    <div class="code-block" id="code-widget">
-      <button class="copy-btn" onclick="copyCode('code-widget', this)">Copy</button>&lt;iframe
-  src="https://promogrind.bet/promo-expiry-widget/?title=DraftKings%20Boost%20Ends%20Soon&amp;subtitle=Countdown%20to%20the%20next%20promo%20cutoff&amp;expires=2026-04-02T03:59:59Z"
-  width="100%"
-  height="260"
-  style="border:none;border-radius:18px"
-  title="Promo expiry countdown — PromoGrind"
-  loading="lazy"&gt;&lt;/iframe&gt;</div>
-  </div>
+  <p><a href="/promo-expiry-widget/">Open the standalone expiry checker</a></p>
 
   <h2>Terms of Use</h2>
   <div class="card" style="font-size:14px;color:var(--pg-page-muted);line-height:1.8">

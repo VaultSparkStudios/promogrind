@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { act, render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { AppDataCtx } from "../contexts.jsx";
 import BonusBet from "../calculators/BonusBet.jsx";
@@ -76,27 +76,23 @@ describe("BonusBet calculator", () => {
     expect(card?.textContent).toMatch(/\$\d+(\.\d+)?/);
   });
 
-  it("shows demo step-by-step block when Demo button is clicked", () => {
+  it("shows an isolated demo with no operator signup links", () => {
     wrap(<BonusBet />);
-    const demoBtn = screen.getByText("▶ Demo");
-    fireEvent.click(demoBtn);
-    expect(screen.getByText("Step-by-step demo")).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Try the demo' }));
+    expect(screen.getByRole('heading', { name: 'Bonus bet demo' })).toBeDefined();
+    expect(document.querySelector('a[rel~="sponsored"]')).toBeNull();
   });
 
-  it("exits demo mode when Exit Demo is clicked", () => {
+  it("returns from practice to the original calculator inputs", () => {
     wrap(<BonusBet />);
-    fireEvent.click(screen.getByText("▶ Demo"));
-    fireEvent.click(screen.getByText("✕ Exit Demo"));
-    expect(screen.queryByText("Step-by-step demo")).toBeNull();
-  });
-
-  it("shows Example button that presets inputs", () => {
-    wrap(<BonusBet />);
-    const exBtn = screen.getByText("★ Show Example");
-    expect(exBtn).toBeDefined();
-    fireEvent.click(exBtn);
-    // After clicking, inputs update — result should still show
-    expect(screen.getByText("modeled profit")).toBeDefined();
+    const amount = screen.getByLabelText('Bonus Bet Size');
+    fireEvent.change(amount, { target: { value: '41' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Try the demo' }));
+    expect(amount.value).toBe('200');
+    fireEvent.change(amount, { target: { value: '75' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Exit demo' }));
+    expect(screen.queryByRole('heading', { name: 'Bonus bet demo' })).toBeNull();
+    expect(amount.value).toBe('41');
   });
 
   it("renders NL parse button and applies detected values", () => {
@@ -107,9 +103,22 @@ describe("BonusBet calculator", () => {
     expect(screen.getByText(/Detected:/)).toBeDefined();
   });
 
-  it("shows scan-in-beta label when aiScan feature flag is off", () => {
+  it("hides the scan control while image scanning is disabled", () => {
     wrap(<BonusBet />);
-    expect(screen.getByText("📷 Scan in beta")).toBeDefined();
+    expect(screen.queryByRole('button', { name: /scan/i })).toBeNull();
+  });
+
+  it('does not count a practice edit as a valid real calculator run when the demo closes', () => {
+    sessionStorage.clear();
+    vi.useFakeTimers();
+    try {
+      wrap(<BonusBet />);
+      fireEvent.click(screen.getByRole('button', { name: 'Try the demo' }));
+      fireEvent.change(screen.getByLabelText('Bonus Bet Size'), { target: { value: '41' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Exit demo' }));
+      act(() => vi.advanceTimersByTime(600));
+      expect(sessionStorage.getItem('pg_session_valid_calculations')).toBeNull();
+    } finally { vi.useRealTimers(); }
   });
 });
 
@@ -125,28 +134,35 @@ describe("ProfitBoost calculator", () => {
     expect(screen.getByText("Profit Boost Converter")).toBeDefined();
   });
 
-  it("shows modeled profit result with default inputs", () => {
+  it("shows the lower modeled outcome with default inputs", () => {
     wrap(<ProfitBoost />);
-    expect(screen.getByText("modeled profit")).toBeDefined();
+    expect(screen.getByText(/lower modeled outcome/i).parentElement.textContent).toContain("$12.50");
   });
 
-  it("shows demo step-by-step block when Demo button is clicked", () => {
+  it("asks for a decision using a capped example", () => {
     wrap(<ProfitBoost />);
-    fireEvent.click(screen.getByText("▶ Demo"));
-    expect(screen.getByText("Step-by-step demo")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Practice a decision" }));
+    fireEvent.click(screen.getByRole("button", { name: "Verify the terms" }));
+    expect(screen.getByText(/a positive model is a reason/i)).toBeDefined();
   });
 
-  it("exits demo mode when Exit Demo is clicked", () => {
+  it("withholds a matched result for mismatched settlement and restores the active draft on exit", () => {
     wrap(<ProfitBoost />);
-    fireEvent.click(screen.getByText("▶ Demo"));
-    fireEvent.click(screen.getByText("✕ Exit Demo"));
-    expect(screen.queryByText("Step-by-step demo")).toBeNull();
+    const stake = screen.getByLabelText(/your stake/i);
+    fireEvent.change(stake, { target: { value: "87.50" } });
+    fireEvent.click(screen.getByRole("button", { name: "Practice a decision" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next example" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next example" }));
+    expect(screen.getByText(/a matched result cannot be modeled/i)).toBeDefined();
+    expect(screen.queryByText(/lower modeled outcome/i)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Exit practice" }));
+    expect(stake.value).toBe("87.50");
   });
 
   it("Example button presets inputs and shows result", () => {
     wrap(<ProfitBoost />);
     fireEvent.click(screen.getByText("★ Show Example"));
-    expect(screen.getByText("modeled profit")).toBeDefined();
+    expect(screen.getByText(/lower modeled outcome/i).parentElement.textContent).toContain("$4.69");
   });
 
   it("shows help section with Profit Boost term", () => {
@@ -209,24 +225,25 @@ describe("KellyCriterion calculator", () => {
     expect(screen.getByText("Kelly Criterion Bet Sizer")).toBeDefined();
   });
 
-  it("shows recommended bet size with default edge scenario", () => {
+  it("shows the modeled stake for the default inputs", () => {
     render(<KellyCriterion />);
-    // Default: wp=55%, odds=+110, br=1000, frac=25% → positive EV → shows bet size
-    expect(screen.getByText("recommended bet size")).toBeDefined();
+    expect(screen.getByText("modeled stake")).toBeDefined();
+    expect(screen.getByText("$35.23")).toBeDefined();
   });
 
-  it("shows risk optimizer when positive EV", () => {
+  it("describes how size scales without publishing a risk-of-ruin percentage", () => {
     render(<KellyCriterion />);
-    // Default inputs have edge → risk optimizer panel should appear
-    expect(screen.getByText("Fraction Risk Optimizer")).toBeDefined();
+    expect(screen.getByText(/smaller Kelly fraction produces a smaller modeled stake/)).toBeDefined();
+    expect(screen.queryByText(/high ruin risk/i)).toBeNull();
   });
 
-  it("shows skip message when win probability is too low", () => {
+  it("shows zero modeled stake when win probability is too low", () => {
     render(<KellyCriterion />);
-    // Change win probability to 40% (below break-even for -110 = ~52.4%)
+    // A 40% win probability is below the roughly 47.6% break-even point at +110.
     const wpInput = screen.getByPlaceholderText("55");
     fireEvent.change(wpInput, { target: { value: "40" } });
-    expect(screen.getByText(/Kelly says skip/i)).toBeDefined();
+    expect(screen.getByText("$0.00")).toBeDefined();
+    expect(screen.getByText(/do not produce a positive edge/)).toBeDefined();
   });
 
   it("copy button shows Copied! feedback on click", () => {
@@ -244,7 +261,7 @@ describe("KellyCriterion calculator", () => {
   it("shows full help section entries", () => {
     render(<KellyCriterion />);
     // Help renders each term as "{term}:" in a span
-    expect(screen.getByText("Kelly Criterion:")).toBeDefined();
+    expect(screen.getByText("Full Kelly:")).toBeDefined();
     expect(screen.getByText("Fractional Kelly:")).toBeDefined();
   });
 });
@@ -268,7 +285,7 @@ describe("CalculatorReceipt component", () => {
 
   it("renders the calculator name in the receipt header", () => {
     render(<CalculatorReceipt {...defaultProps} />);
-    expect(screen.getByText("Test Calculator")).toBeDefined();
+    expect(screen.getByRole('dialog', { name: 'Test Calculator receipt' })).toBeDefined();
   });
 
   it("renders all input labels and values", () => {
@@ -295,8 +312,8 @@ describe("CalculatorReceipt component", () => {
 
   it("renders Copy and Print buttons", () => {
     render(<CalculatorReceipt {...defaultProps} />);
-    expect(screen.getByText("📋 Copy")).toBeDefined();
-    expect(screen.getByText("🖨 Print / Save PDF")).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Copy receipt' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Print / Save PDF' })).toBeDefined();
   });
 
   it("uses custom disclaimer when provided", () => {
@@ -320,10 +337,8 @@ describe("Receipt button in ProfitBoost", () => {
   it("opens CalculatorReceipt modal when Receipt button clicked", () => {
     render(<ProfitBoost />);
     fireEvent.click(screen.getByText("📄 Receipt"));
-    // Both the calc card title and receipt header now show the name
-    expect(screen.getAllByText("Profit Boost Converter").length).toBeGreaterThanOrEqual(2);
-    // Print button is unique to the receipt modal
-    expect(screen.getByText("🖨 Print / Save PDF")).toBeDefined();
+    expect(screen.getByRole('dialog', { name: 'Profit Boost Converter receipt' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Print / Save PDF' })).toBeDefined();
   });
 });
 

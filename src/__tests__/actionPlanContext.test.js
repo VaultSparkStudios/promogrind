@@ -26,6 +26,14 @@ describe("AI action-plan evidence boundary", () => {
     expect(canInvokeActionPlanModel(context)).toBe(true);
   });
 
+  it('rejects just-expired and future-dated evidence before calling a provider', () => {
+    const old = recordPromoObservation({}, PROMO_SCHED[0], 'confirmed', new Date('2026-07-25T11:59:59Z'));
+    const mixed = recordPromoObservation(old, PROMO_SCHED[1], 'confirmed', new Date('2026-08-01T12:05:01Z'));
+    expect(canInvokeActionPlanModel(buildActionPlanContext({ observations: mixed, now }))).toBe(false);
+    const boundary = recordPromoObservation(mixed, PROMO_SCHED[2], 'confirmed', new Date('2026-07-25T12:00:00Z'));
+    expect(buildActionPlanContext({ observations: boundary, now }).observations).toMatchObject([{ book: PROMO_SCHED[2].book }]);
+  });
+
   it("keeps financial and book profile absent until explicit one-request consent", () => {
     const appData = { bankroll: 900, ledger: [{ profit: "12.50" }, { profit: "-2.50" }], resultFeedback: [{ status: "settled" }], done: { Alpha: true, Beta: false } };
     expect(buildActionPlanContext({ appData, includeProfile: false, now }).profile).toBeNull();

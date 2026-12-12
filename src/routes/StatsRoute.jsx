@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { K, font, fontD } from '../lib/shared.js';
 import { AppFooter } from '../app/AppChrome.jsx';
-import { usePublicStats, StatsSummary, statsLinkStyle } from '../components/PublicStats.jsx';
+import { usePublicStats, StatsSummary, statsLinkStyle, publicStatsReportUrl } from '../components/PublicStats.jsx';
 import { metricDisplay } from '../lib/publicStats.js';
 
 export default function StatsRoute({ darkMode, toggleTheme }) {
@@ -39,7 +39,7 @@ export default function StatsRoute({ darkMode, toggleTheme }) {
         </div>)}
         <p style={{ color: K.dm, lineHeight: 1.8 }}>Only aggregate counts are published. Each nonzero figure requires at least 10 contributing accounts and is shown as a range of 10. A single prolific account cannot make a small group publishable. Zero means the source returned no qualifying records; an unavailable source never becomes zero.</p>
         <p style={{ color: K.dm, lineHeight: 1.8 }}>Reports refresh daily. This page checks for an updated report every five minutes; a missed daily refresh is labelled stale. As-of dates describe when the source was read. Saved workflows use app-supplied creation times. History uses record creation timestamps, normally assigned by the database when synced but editable by account owners. These dates are not independently verified; delayed sync, edits and deletions can change earlier weeks.</p>
-        <a href='/stats.json' style={statsLinkStyle()}>Read the same report as JSON →</a>
+        {publicStatsReportUrl && <a href={publicStatsReportUrl} style={statsLinkStyle()}>Read the same report as JSON →</a>}
       </section>
     </main>
     <footer><AppFooter /></footer>

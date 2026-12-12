@@ -26,6 +26,12 @@ export function clearTrustReceipts() {
   writeJson(TRUST_RECEIPTS_KEY, []);
 }
 
+export function clearRetiredReceiptDedupeKeys() {
+  const entries = Object.entries(readJson(TRUST_RECEIPT_DEDUPE_KEY, {}));
+  const retained = entries.filter(([key]) => !key.startsWith('ai:advisor:promo-advisor:v') && !key.startsWith('account:signup:'));
+  if (retained.length < entries.length) writeJson(TRUST_RECEIPT_DEDUPE_KEY, Object.fromEntries(retained));
+}
+
 export function recordTrustReceipt({
   type = "activity",
   title = "Account activity recorded",

@@ -5,18 +5,6 @@ const LEDGER_STATE_TABLE = 'ledger_state';
 const TRACKER_STATE_TABLE = 'tracker_state';
 const WORKFLOW_STATE_TABLE = 'workflow_state';
 const WORKFLOW_HISTORY_TABLE = 'workflow_history';
-const WORKFLOW_BLOB_KEYS = ['workflowInbox', 'workflowHistory'];
-function _getTrackerState(data = {}) {
-  const {
-    ledger,
-    _updated,
-    _entities,
-    workflowInbox,
-    workflowHistory,
-    ...tracker
-  } = data || {};
-  return tracker;
-}
 
 function _getCombinedWorkflows(data = {}) {
   return [
@@ -68,20 +56,22 @@ export function _appendWorkflowHistory(previous = {}, next = {}, now = Date.now(
   return history.slice(0, 500);
 }
 
-export async function _loadRemoteEntityData(userId) {
+export async function _loadRemoteEntityData(userId, { strict = false } = {}) {
   const result = {};
   const entityMeta = {};
 
   try {
     const { data, error } = await supabase.from(LEDGER_STATE_TABLE).select('*').eq('user_id', userId).maybeSingle();
+    if (error && strict) throw error;
     if (!error && data && Array.isArray(data.ledger)) {
       result.ledger = data.ledger;
       entityMeta.ledger = new Date(data.updated_at || 0).getTime();
     }
-  } catch {}
+  } catch (error) { if (strict) throw error; }
 
   try {
     const { data, error } = await supabase.from(TRACKER_STATE_TABLE).select('*').eq('user_id', userId).maybeSingle();
+    if (error && strict) throw error;
     if (!error && data && data.tracker && typeof data.tracker === 'object' && !Array.isArray(data.tracker)) {
       Object.assign(result, data.tracker);
       const updatedAt = new Date(data.updated_at || 0).getTime();
@@ -93,9 +83,9 @@ export async function _loadRemoteEntityData(userId) {
         Object.assign(entityMeta, data.tracker._entities);
       }
     }
-  } catch {}
+  } catch (error) { if (strict) throw error; }
 
-  const workflowData = await _loadRemoteWorkflowData(userId);
+  const workflowData = await _loadRemoteWorkflowData(userId, strict);
   Object.assign(result, workflowData);
   Object.assign(entityMeta, workflowData._entities || {});
 
@@ -103,12 +93,13 @@ export async function _loadRemoteEntityData(userId) {
   return result;
 }
 
-async function _loadRemoteWorkflowData(userId) {
+async function _loadRemoteWorkflowData(userId, strict) {
   const result = {};
   const entityMeta = {};
 
   try {
     const { data, error } = await supabase.from(WORKFLOW_STATE_TABLE).select('*').eq('user_id', userId);
+    if (error && strict) throw error;
     if (!error && Array.isArray(data) && data.length) {
       result.workflowInbox = data.map((row) => normalizeWorkflowEntry({
         id: row.workflow_id,
@@ -140,14 +131,15 @@ async function _loadRemoteWorkflowData(userId) {
       }));
       entityMeta.workflowInbox = Math.max(...data.map((row) => new Date(row.updated_at || row.created_at || 0).getTime()));
     }
-  } catch {}
+  } catch (error) { if (strict) throw error; }
 
   try {
     const { data, error } = await supabase.from(WORKFLOW_HISTORY_TABLE).select('*').eq('user_id', userId);
+    if (error && strict) throw error;
     if (!error && Array.isArray(data) && data.length) {
       result.workflowHistory = data
         .map((row) => ({
-            eventKey: row.event_key,
+            eventKey: row.event_key?.startsWith(`${userId}:`) ? row.event_key.slice(userId.length + 1) : row.event_key,
             workflowId: row.workflow_id,
             fromStatus: row.from_status,
             status: row.status,
@@ -165,32 +157,20 @@ async function _loadRemoteWorkflowData(userId) {
         .sort((a, b) => new Date(b.eventAt).getTime() - new Date(a.eventAt).getTime());
       entityMeta.workflowHistory = Math.max(...data.map((row) => new Date(row.event_at || 0).getTime()));
     }
-  } catch {}
+  } catch (error) { if (strict) throw error; }
 
   if (Object.keys(entityMeta).length) result._entities = entityMeta;
   return result;
 }
 
-export async function _saveEntityState(userId, data) {
-  await supabase.from(LEDGER_STATE_TABLE).upsert({
-    user_id: userId,
-    ledger: Array.isArray(data.ledger) ? data.ledger : [],
-    updated_at: new Date().toISOString(),
-  }, { onConflict: 'user_id' });
-
-  const tracker = _getTrackerState(data);
-  await supabase.from(TRACKER_STATE_TABLE).upsert({
-    user_id: userId,
-    tracker,
-    updated_at: new Date().toISOString(),
-  }, { onConflict: 'user_id' });
-}
-
-export async function _saveWorkflowEntities(userId, data) {
-  const workflows = _getCombinedWorkflows(data);
-  if (workflows.length) {
-    const stateRows = workflows.map((workflow) => ({
-      user_id: userId,
+export function buildWorkflowMirrors(data) {
+  const workflows = new Map();
+  for (const entry of _getCombinedWorkflows(data)) {
+    const previous = workflows.get(entry.id);
+    workflows.set(entry.id, previous ? resolveWorkflowStatusConflict(previous, entry) : entry);
+  }
+  return {
+    workflows: [...workflows.values()].map((workflow) => ({
       workflow_id: workflow.id,
       calculator_key: workflow.calculatorKey,
       calculator_slug: workflow.calculatorSlug,
@@ -217,15 +197,9 @@ export async function _saveWorkflowEntities(userId, data) {
       source: workflow.source,
       created_at: workflow.createdAt,
       updated_at: workflow.updatedAt,
-    }));
-    await supabase.from(WORKFLOW_STATE_TABLE).upsert(stateRows, { onConflict: 'user_id,workflow_id' });
-  }
-
-  const historyRows = Array.isArray(data.workflowHistory) ? data.workflowHistory : [];
-  if (historyRows.length) {
-    await supabase.from(WORKFLOW_HISTORY_TABLE).upsert(historyRows.map((entry) => ({
+    })),
+    history: (Array.isArray(data.workflowHistory) ? data.workflowHistory : []).map((entry) => ({
         event_key: entry.eventKey,
-        user_id: userId,
         workflow_id: entry.workflowId,
         from_status: entry.fromStatus,
         status: entry.status,
@@ -239,6 +213,6 @@ export async function _saveWorkflowEntities(userId, data) {
       execution_minutes: entry.executionMinutes,
       would_repeat: entry.wouldRepeat,
       event_at: entry.eventAt,
-    })), { onConflict: 'event_key' });
-  }
+    })),
+  };
 }

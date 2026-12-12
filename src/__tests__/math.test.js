@@ -284,8 +284,19 @@ describe("calcBoost — profit boost / odds boost", () => {
     expect(r).not.toBeNull();
     expect(parseFloat(r.bv)).toBeCloseTo(50, 0); // capped at $50
   });
-  it("returns null when boost percentage is zero", () => {
-    expect(calcBoost(100, "+200", "0", "100", "-200")).toBeNull();
+  it("uses the original price when the boost percentage is zero", () => {
+    expect(calcBoost(100, "+200", "0", "100", "-200").bv).toBe("0.00");
+  });
+  it("preserves an explicit zero cap and recomputes each outcome at the rounded hedge", () => {
+    expect(calcBoost(50, "+200", 50, 0, "-220")).toMatchObject({ bv: "0.00", g: "-3.13", uncapped: false });
+    expect(calcBoost(50, "+200", 50, "", "-220")).toMatchObject({ bv: "50.00", g: "12.50", uncapped: true });
+    expect(calcBoost(50, "+200", 50, 25, "-220")).toMatchObject({ eo: "+250", hs: "120.31", pBW: "4.69", pHW: "4.69" });
+  });
+  it("rejects invalid or malformed values without returning a numeric result", () => {
+    expect(calcBoost(-50, "+200", 50, 25, "-220")).toBeNull();
+    expect(calcBoost(50, "+20", 50, 25, "-220")).toBeNull();
+    expect(calcBoost(50, "+200", "50%", 25, "-220")).toBeNull();
+    expect(calcBoost(50, "+200 points", 50, 25, "-220")).toBeNull();
   });
 });
 

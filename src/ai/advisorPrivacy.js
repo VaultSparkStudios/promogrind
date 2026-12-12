@@ -1,5 +1,4 @@
-const MAX_ADVISOR_CHARS = 2000;
-const PROFILE_FIELDS = ["bankroll", "books"];
+import { MAX_ADVISOR_CHARS, sanitizeAdvisorContext } from "../../supabase/functions/_shared/advisor-privacy.ts";
 
 function replaceCount(value, pattern, replacement, counts, key, predicate = () => true) {
   return value.replace(pattern, (match, ...groups) => {
@@ -50,14 +49,10 @@ export function redactAdvisorInput(input) {
 
 export function buildAdvisorPrivacyEnvelope({ promoText, includeProfile = false, appData = {} } = {}) {
   const sanitized = redactAdvisorInput(promoText);
-  const activeBooks = Object.entries(appData?.done || {}).filter(([, done]) => Boolean(done)).map(([book]) => String(book).slice(0, 40)).slice(0, 5);
-  const bankroll = Number.parseFloat(appData?.bankroll);
-  const availableContext = {
-    ...(Number.isFinite(bankroll) && bankroll >= 0 ? { bankroll } : {}),
-    ...(activeBooks.length ? { books: activeBooks } : {}),
-  };
-  const userContext = includeProfile && Object.keys(availableContext).length ? availableContext : undefined;
-  const omittedContextChars = includeProfile ? 0 : JSON.stringify(availableContext).length;
+  const books = Object.entries(appData?.done || {}).filter(([, done]) => Boolean(done)).map(([book]) => book);
+  const availableContext = sanitizeAdvisorContext({ bankroll: appData?.bankroll, books }, true);
+  const userContext = includeProfile === true ? availableContext : undefined;
+  const omittedContextChars = !userContext && availableContext ? JSON.stringify(availableContext).length : 0;
   return {
     body: {
       promoText: sanitized.text,
@@ -70,7 +65,7 @@ export function buildAdvisorPrivacyEnvelope({ promoText, includeProfile = false,
       redactions: sanitized.redactions,
       redactionCount: sanitized.total,
       profileIncluded: Boolean(userContext),
-      profileFields: userContext ? PROFILE_FIELDS.filter((field) => field in userContext) : [],
+      profileFields: userContext ? Object.keys(userContext) : [],
       inputChars: sanitized.inputChars,
       outputChars: sanitized.outputChars,
       omittedContextChars,

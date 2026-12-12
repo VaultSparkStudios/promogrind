@@ -7,6 +7,8 @@ import { In, RR, Tl, Nt, shouldShowTrigger, dismissTrigger } from "../ui.jsx";
 import { useViewport } from "../app/responsive.js";
 import { createEntityId } from "../lib/entityId.js";
 import { summarizeLedgerEvidence } from "../lib/ledgerEvidence.js";
+import { SETTLEMENT_SOURCE } from '../lib/betSettlement.js';
+import { exportLedgerCsv } from '../lib/workspaceCsv.js';
 
 // ═══ SHARE WEEK BUTTON ═══
 const ShareWeekBtn = ({entries}) => {
@@ -169,16 +171,17 @@ const Ledger = () => {
   const viewport = useViewport();
   const isCompact = viewport.isPhone;
   const ledgerSummary = useMemo(() => summarizeLedgerEvidence(data.ledger || []), [data.ledger]);
-  const entries = ledgerSummary.evidenceRows.map((row) => row.entry);
+  const rawEntries = ledgerSummary.evidenceRows.map(({ entry }) => entry);
+  const entries = ledgerSummary.evidenceRows.map(({ entry, value }) => ({ ...entry, profit: value.toFixed(2) }));
   const quarantinedRows = Array.isArray(data._ledgerQuarantine) ? data._ledgerQuarantine : [];
   const [showExample, setShowExample] = useState(false);
   const [form, setForm] = useState({date:new Date().toISOString().split("T")[0],book:"DraftKings",type:"Bonus Conversion",bonus:"",hedge:"",profit:"",ev:"",myOdds:"",closingOdds:"",notes:""});
-  const save = (newEntries) => syncAppData({...data, ledger: newEntries});
+  const save = (newEntries) => syncAppData({...data, ledger: [...newEntries, ...ledgerSummary.malformedRows.map(({ entry }) => entry)]});
   const toast = useToast();
   const add = () => {
     if(!form.profit) return;
     if(entries.length === 0) window.plausible?.('first_ledger_entry');
-    save([{...form,id:createEntityId("ledger")},...entries]);
+    save([{...form,id:createEntityId("ledger")},...rawEntries]);
     setForm(f=>({...f,bonus:"",hedge:"",profit:"",ev:"",notes:""}));
     if(toast) toast('✓ Entry logged');
     if(form.myOdds&&form.closingOdds&&toast) {
@@ -190,12 +193,22 @@ const Ledger = () => {
       }
     }
   };
-  const del = id => { const snapshot=[...entries]; save(entries.filter(e=>e.id!==id)); if(toast) toast('Entry deleted',K.rd,{label:'UNDO',fn:()=>save(snapshot)}); };
+  const del = id => { const snapshot=[...rawEntries]; save(rawEntries.filter(e=>e.id!==id)); if(toast) toast('Entry deleted',K.rd,{label:'UNDO',fn:()=>save(snapshot)}); };
   const [editId, setEditId] = useState(null);
   const [editForm, setEditForm] = useState({});
   const startEdit = (e) => { setEditId(e.id); setEditForm({...e}); };
   const cancelEdit = () => { setEditId(null); setEditForm({}); };
-  const commitEdit = () => { save(entries.map(e=>e.id===editId?{...editForm}:e)); setEditId(null); setEditForm({}); if(toast) toast('✓ Entry updated'); };
+  const commitEdit = () => {
+    const original = rawEntries.find((entry) => entry.id === editId);
+    if (!original) return cancelEdit();
+    const changed = { ...editForm };
+    if (changed.profit === entries.find((entry) => entry.id === editId)?.profit) {
+      if (Object.hasOwn(original, 'profit')) changed.profit = original.profit;
+      else delete changed.profit;
+    } else if (Object.hasOwn(original, 'actualProfit')) changed.actualProfit = changed.profit;
+    save(rawEntries.map((entry) => entry.id === editId ? changed : entry));
+    setEditId(null); setEditForm({}); if (toast) toast('✓ Entry updated');
+  };
   const [filterBook, setFilterBook] = useState('All');
   const [filterType, setFilterType] = useState('All');
   const [filterFrom, setFilterFrom] = useState('');
@@ -225,10 +238,7 @@ const Ledger = () => {
     return {cur,dir,longest,last10};
   },[entries]);
   const exportCSV = () => {
-    const headers = ["Date","Book","Type","Bonus","Hedge","Profit","EV%","Notes"];
-    const rows = entries.map(e=>[e.date,e.book,e.type,e.bonus||"",e.hedge||"",e.profit,e.ev||"",e.notes||""]);
-    const csv = [headers,...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
-    downloadFile(csv, `promogrind-ledger-${new Date().toISOString().split("T")[0]}.csv`, "text/csv");
+    downloadFile(exportLedgerCsv(entries), `promogrind-ledger-${new Date().toISOString().split("T")[0]}.csv`, "text/csv");
   };
   return (<div style={S.card}>
     <Tl t="Profit & Loss Ledger" badge={user ? "CLOUD SYNC" : "LOCAL"} bc={user ? K.gn : K.mt}/>
@@ -507,10 +517,10 @@ const Ledger = () => {
               <div>CLV: <span style={{color:clv===null?K.mt:clv>=0?K.gn:K.rd,fontWeight:700}}>{clv===null?"—":`${clv>=0?"+":""}${f(clv,2)}%`}</span></div>
               {e.notes&&<div style={{gridColumn:"1 / -1",lineHeight:1.5}}>Notes: <span style={{color:K.dm}}>{e.notes}</span></div>}
             </div>
-            <div style={{display:"flex",gap:8,marginTop:10}}>
+            {e.source === SETTLEMENT_SOURCE ? <a href="/bet-tracker">Review settlement in tracker</a> : <div style={{display:"flex",gap:8,marginTop:10}}>
               <button onClick={()=>startEdit(e)} style={{flex:1,padding:"7px 10px",background:"transparent",border:`1px solid ${K.ac}40`,borderRadius:8,color:K.ac,fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:font}}>Edit</button>
               <button onClick={()=>del(e.id)} style={{flex:1,padding:"7px 10px",background:"transparent",border:`1px solid ${K.rd}30`,borderRadius:8,color:K.rd,fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:font}}>Delete</button>
-            </div>
+            </div>}
           </div>;
         })}
       </div>);
@@ -544,8 +554,9 @@ const Ledger = () => {
             <td style={{padding:"8px",borderBottom:`1px solid ${K.bd}`,color:parseFloat(e.profit)>=0?K.gn:K.rd,fontWeight:600}}>{parseFloat(e.profit)>=0?"+":""}${e.profit}</td>
             <td style={{padding:"8px",borderBottom:`1px solid ${K.bd}`}}>{(()=>{if(!e.myOdds||!e.closingOdds)return<span style={{color:K.mt}}>—</span>;const my=toD(e.myOdds),cl=toD(e.closingOdds);if(my<=1||cl<=1)return<span style={{color:K.mt}}>—</span>;const clv=(my/cl-1)*100;return<span style={{color:clv>=0?K.gn:K.rd,fontWeight:600}}>{clv>=0?"+":""}{f(clv,2)}%</span>;})()}</td>
             <td style={{padding:"8px",borderBottom:`1px solid ${K.bd}`,whiteSpace:"nowrap"}}>
+              {e.source === SETTLEMENT_SOURCE ? <a href="/bet-tracker">Review settlement in tracker</a> : <>
               <button type="button" aria-label={`Edit ${e.book} ledger entry`} onClick={()=>startEdit(e)} style={{cursor:"pointer",color:K.ac,fontSize:12,marginRight:4,background:"transparent",border:0,padding:4}} title="Edit">✎</button>
-              <button type="button" aria-label={`Delete ${e.book} ledger entry`} onClick={()=>del(e.id)} style={{cursor:"pointer",color:K.rd,fontSize:12,background:"transparent",border:0,padding:4}} title="Delete">✕</button>
+              <button type="button" aria-label={`Delete ${e.book} ledger entry`} onClick={()=>del(e.id)} style={{cursor:"pointer",color:K.rd,fontSize:12,background:"transparent",border:0,padding:4}} title="Delete">✕</button></>}
             </td>
           </tr>);
         })}</tbody>

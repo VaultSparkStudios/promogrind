@@ -27,39 +27,38 @@
   <script src="/page-reader.js"></script>
 </head>
 <body>
-<nav class="pg-page-tools" aria-label="Page navigation"><a href="/dashboard">← PromoGrind tools</a><button type="button" data-pg-theme-toggle>Light theme</button></nav>
+<nav class="pg-page-tools" aria-label="Page navigation"><a href="/tools">← PromoGrind tools</a><button type="button" data-pg-theme-toggle>Light theme</button></nav>
   <div class="wrap">
-    <div class="eyebrow">Developer Surface</div>
     <h1>PromoGrind Calc API</h1>
-    <p>Use PromoGrind calculators in your own tools and content. The browser calculators are available now; a public calculator API is planned.</p>
-    <div class="trust"><strong>API availability:</strong> public API access is not currently offered. <a href="/contact/">Contact us</a> to discuss an integration, or use the <a href="/embed/">calculator embeds</a>.</div>
+    <p>Run educational calculations from an integration using the same formulas as the browser tools.</p>
+    <div class="trust">Read the <a href="/capabilities.json">public capability manifest</a> to discover callable endpoints and the <a href="https://fjnpzjjyhnpmunfoycrp.supabase.co/functions/v1/calc-api">running API contract</a> for the active version. Keep account information and promotional codes out of requests.</div>
 
     <div class="card">
-      <p><strong>Planned calculations:</strong> the examples below describe proposed calculator inputs and outputs. Connection details, access requirements and usage limits will be provided when API access becomes available.</p>
+      <p>Send JSON using the exact parameter names in the running contract. Back off on a rate-limit response. Use each result with the prices, stakes, and settlement rules that produced it.</p>
     </div>
 
     <div class="grid">
       <div class="endpoint"><div class="badge">POST</div><div><strong>/bonus-bet</strong></div><p>Convert bonus bets into modeled-cash outputs.</p></div>
       <div class="endpoint"><div class="badge">POST</div><div><strong>/arb-2way</strong></div><p>Calculate arbitrage stake sizing and modeled outcomes.</p></div>
-      <div class="endpoint"><div class="badge">POST</div><div><strong>/ev</strong></div><p>Expected-value calculation against a supplied fair probability.</p></div>
+      <div class="endpoint"><div class="badge">POST</div><div><strong>/ev</strong></div><p>Expected value against a supplied fair price.</p></div>
       <div class="endpoint"><div class="badge">POST</div><div><strong>/profit-boost</strong></div><p>Boosted-odds value and optimal hedge sizing.</p></div>
       <div class="endpoint"><div class="badge">POST</div><div><strong>/no-vig</strong></div><p>Fair-odds and implied probability output.</p></div>
       <div class="endpoint"><div class="badge">POST</div><div><strong>/kelly</strong></div><p>Kelly fraction and bankroll sizing guidance.</p></div>
     </div>
 
     <div class="card">
-      <strong>Example calculator input</strong>
+      <strong>Example payload for /bonus-bet</strong>
       <pre>{
-  "odds": "+300",
-  "hedgeOdds": "-320",
-  "stake": 100
+  "bonusBetSize": 100,
+  "bonusOdds": "+300",
+  "hedgeOdds": "-320"
 }</pre>
     </div>
 
     <div class="card">
       <p><strong>Recommended use cases</strong></p>
       <p>Calculators for educational articles, creator tools and offer comparison workflows.</p>
-      <p><a href="https://promogrind.bet/embed/">Need embed-ready surfaces instead?</a> Use the public iframe docs for the fastest path.</p>
+      <p><a href="/embed/">Embed a calculator in a page</a> or read the <a href="/methodology">calculation methodology</a>.</p>
     </div>
       <p class="footer-note">Use the free calculators without an account. Sign in to save your workspace across devices. Features marked coming soon are unavailable.</p>
   </div>

@@ -6,7 +6,8 @@ const appPath = path.join(process.cwd(), "src", "App.jsx");
 const source = fs.readFileSync(appPath, "utf8");
 const lines = source.split(/\r?\n/);
 
-const markerIndex = lines.findIndex((line) => line.includes('if (pathname.startsWith("/land/"))'));
+const appStart = lines.findIndex((line) => line.includes("export default function App()"));
+const markerIndex = lines.findIndex((line, index) => index > appStart && /^  if \(pathname/.test(line));
 if (markerIndex === -1) {
   console.error("Could not find App.jsx early-return marker for landing routes.");
   process.exit(1);

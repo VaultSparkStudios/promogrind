@@ -952,3 +952,19 @@ The daily 06:17 UTC publisher and encrypted credential storage were explicitly a
 - Read-only source observation found seven succeeded daily dispatches October1–7 and a public feed dated October7 at06:17:05 UTC. Scheduler success proves dispatch, not each HTTP publication result; the latest artifact is consistent with the October7 dispatch. No adoption claim is inferred.
 - Current full staged scans must be clean. Compact image names correct path-only false positives without suppressing scanner rules or changing pixels.
 - The bounded closeout/main push/deployment remains authorized; technical delivery does not grant SPARKED/public-launch or new paid services. Zoho alias delivery/reply identity, live Obelisk delegation, full auth-email and Stripe lifecycle, independent friend beta, historical credential remediation, canonical cost reconciliation and distinct SPARKED/public-launch approval remain unproved.
+
+## 2026-12-11 — S134 audit and protocol reconciliation
+
+- The registered stage is FORGE Preview. A public preview, matching staging artifact, sampled visit, and shared account are distinct observations. Authorized audit outcomes and product repair acceptance live in `docs/AUDIT_2026-12-11.json`.
+- CANON-045 remains open because the compatibility login does not prove Obelisk. The beta plan requires human and agent identity acceptance with account isolation.
+- CANON-054 reported a structural gap. The browser and direct JSON checks prove a live public Stats surface and current feed with privacy-scoped workflow definitions. Review the checker discovery contract without manufacturing metrics.
+- CANON-055 remains open for the local content and tool changes. The observed deployment predates this audit and contains the calculator entry defect.
+- CANON-057 remains open for current dependency and agent configuration findings. The tracked secret scan and router posture check are narrower evidence. Account isolation and telemetry minimization are launch checks.
+- CANON-058 remains open for measured spelling drift and is included in the sitewide claims and language pass.
+- CANON-059 remains open in the default test entry. This session's scoped suite runs use the Studio capacity wrapper. Update the normal local entry before beta.
+
+## 2026-12-12 — S134 closeout evidence boundaries
+
+- Keep the exact-candidate staging account gate for production promotion. A fixture passing save, restore and removal verifies behavior under its own configuration. The hosted gate binds the account check to the isolated hosted data source and candidate manifest.
+- Preserve observed traffic, attributable account activation, modeled cash outcomes and realized cash as distinct measures. Missing coverage stays unknown. Numerical claims require supported inputs and repeatable evidence.
+- Treat source availability in `main`, technical deployment, and beta or public-launch approval as separate verifications. The founder authorized closeout and ordinary deployment. Outstanding checks remain in the audit and deployment records.

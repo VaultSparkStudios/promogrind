@@ -1,5 +1,27 @@
 import { lazy } from "react";
 
+export const AuthDialog = lazy(() => import("../components/AuthDialog.jsx"));
+export const UserMenu = lazy(() => import("../components/UserMenu.jsx"));
+export const Glossary = lazy(() => import("../components/Glossary.jsx"));
+export const KB = lazy(() => import("../components/KnowledgeBase.jsx"));
+export const ProfitCertificate = lazy(() => import("../components/ProfitCertificate.jsx"));
+export const Leaderboard = lazy(() => import("../components/Leaderboard.jsx"));
+export const BetTracker = lazy(() => import("../components/BetTracker.jsx"));
+export const PromoFinder = lazy(() => import("../components/PromoFinder.jsx"));
+export const MiddleBet = lazy(() => import("../calculators/UtilityCalculators.jsx").then((m) => ({ default: m.MiddleBet })));
+export const OddsConvert = lazy(() => import("../calculators/UtilityCalculators.jsx").then((m) => ({ default: m.OddsConvert })));
+export const RolloverCalc = lazy(() => import("../calculators/UtilityCalculators.jsx").then((m) => ({ default: m.RolloverCalc })));
+export const IncomeEstimator = lazy(() => import("../calculators/UtilityCalculators.jsx").then((m) => ({ default: m.IncomeEstimator })));
+export const FreeBetArbTracker = lazy(() => import("../components/TrackingTools.jsx").then((m) => ({ default: m.FreeBetArbTracker })));
+export const PromoJournal = lazy(() => import("../components/TrackingTools.jsx").then((m) => ({ default: m.PromoJournal })));
+export const OddsComparisonTable = lazy(() => import("../components/TrackingTools.jsx").then((m) => ({ default: m.OddsComparisonTable })));
+export const PromoStacking = lazy(() => import("../components/TrackingTools.jsx").then((m) => ({ default: m.PromoStacking })));
+export const DepositOptimizer = lazy(() => import("../calculators/PromoDecisionCalculators.jsx").then((m) => ({ default: m.DepositOptimizer })));
+export const GutCheck = lazy(() => import("../calculators/PromoDecisionCalculators.jsx").then((m) => ({ default: m.GutCheck })));
+export const HedgeValidator = lazy(() => import("../calculators/PromoDecisionCalculators.jsx").then((m) => ({ default: m.HedgeValidator })));
+export const PromoArbFinder = lazy(() => import("../calculators/PromoDecisionCalculators.jsx").then((m) => ({ default: m.PromoArbFinder })));
+export const PromoGuarantee = lazy(() => import("../calculators/PromoDecisionCalculators.jsx").then((m) => ({ default: m.PromoGuarantee })));
+
 export const Tracker = lazy(() => import("../components/Tracker.jsx"));
 export const Ledger = lazy(() => import("../components/Ledger.jsx"));
 export const LiveScanner = lazy(() => import("../components/LiveScanner.jsx"));

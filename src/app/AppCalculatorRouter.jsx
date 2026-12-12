@@ -45,6 +45,8 @@ export function AppCalculatorRouter({
   isDesktop,
   compareSlug,
   setCompareSlug,
+  calculatorReceipt,
+  onExitReceipt,
   DailyDashboard,
   navigate,
 }) {
@@ -59,7 +61,7 @@ export function AppCalculatorRouter({
               <div style={{ display: "grid", gridTemplateColumns: isDesktop ? "1fr 1fr" : "1fr", gap: 16 }}>
                 <div>
                   <div style={{ fontSize: 12, color: K.mt, textTransform: "uppercase", letterSpacing: "1px", marginBottom: 8, fontFamily: font }}>Primary - {item?.n}</div>
-                  {isLiveTool ? <Comp proStatus={proStatus} mode={slug} /> : <Comp />}
+                  {isLiveTool ? <Comp proStatus={proStatus} mode={slug} /> : <Comp calculatorReceipt={calculatorReceipt} onExitReceipt={onExitReceipt} />}
                 </div>
                 <div>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
@@ -79,7 +81,7 @@ export function AppCalculatorRouter({
                 </div>
               </div>
             )
-            : isLiveTool ? <Comp proStatus={proStatus} mode={slug} /> : <Comp />}
+            : isLiveTool ? <Comp proStatus={proStatus} mode={slug} /> : <Comp calculatorReceipt={calculatorReceipt} onExitReceipt={onExitReceipt} />}
       </Suspense>
     </ErrorBoundary>
   );

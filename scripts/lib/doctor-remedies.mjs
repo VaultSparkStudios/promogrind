@@ -133,7 +133,28 @@ export function isSelfRemediable(id, { healMap = HEAL_MAP, remedies = REMEDIES, 
 // blocking:true means a HARD FAIL of this probe blocks closeout (self-clears for
 // warn/pass/skip — see run-doctor.mjs).
 export const DRIFT_META = {
+  'cpx-memory-census': { driftClass: 'local-stale', blocking: false },
+  // S420: a recurring remedy without a runner is future decay, not present breakage — warn.
+  'recurring-remedy-runners': { driftClass: 'local-broken', blocking: false },
+  // S400: a vulnerable PHP runtime is a hard fail; stale/partial receipts only warn.
+  'php-exposure':      { driftClass: 'local-broken', blocking: true },
+  // S435: advisory. Non-green means the inventory or the drill is missing or past 35d —
+  // a derived artifact to regenerate. The posture it reports is a known gap, never a block.
+  'pqc-posture':       { driftClass: 'derived-stale', blocking: false },
+  // S436: a backup lane that does not seal while the repo expects it to is this repo's own
+  // lane in the wrong state. Never blocking: the fix is a host deploy, which is founder-approved.
+  'backup-sealing':    { driftClass: 'local-broken', blocking: false },
+  // S438: the newest restore rehearsal of a cloud database has findings, or there is none.
+  // This repo's own lane and tool. Never blocking: an export written by the old exporter
+  // fails schema statements until the corrected one is deployed to the host (founder-run).
+  'restore-rehearsal': { driftClass: 'local-broken', blocking: false },
   manifest:              { driftClass: 'local-broken', blocking: true },
+  'supabase-rls-exposure': { driftClass: 'local-broken', blocking: true },
+  // S425: a hidden instruction or poisoned agent hook is an active compromise vector — blocking.
+  'agent-surface-integrity': { driftClass: 'local-broken', blocking: true },
+  'supply-chain-baseline': { driftClass: 'local-broken', blocking: true },
+  // S425: host fixes are founder-approved production changes (D-S425.2) — measured, never blocking.
+  'host-security': { driftClass: 'local-broken', blocking: false },
   // S288 [audit item 2] — studio-ops genuinely owns the CPX51 disk healer, so
   // the provenance-derived default would make this blocking. Explicitly NOT:
   // this probe DIAGNOSES the already-blocking cpx-capacity-admission fault by
@@ -153,6 +174,9 @@ export const DRIFT_META = {
   'sil-rolling-header-currency': { driftClass: 'local-broken', blocking: false },
   // S289 — ratchet against recorded debt; diagnoses a growing conflation count.
   'null-vs-absent-ratchet':     { driftClass: 'local-broken', blocking: false },
+  'second-server-trigger':      { driftClass: 'local-stale', blocking: false },
+  'studio-focus-valid':         { driftClass: 'local-broken', blocking: false },
+  'ark-reach':                  { driftClass: 'portfolio-outdated', blocking: false },
   'falsy-legitimate-contracts': { driftClass: 'local-broken', blocking: false },
   'ranked-summary-contracts':   { driftClass: 'local-broken', blocking: false },
   'sibling-adoption-proof':     { driftClass: 'portfolio-outdated', blocking: false },
@@ -238,6 +262,10 @@ export const DRIFT_META = {
   // CANON-055 adoption across SIBLING repos — studio-ops surfaces it but does not own
   // the fix, and the checker is explicitly structural-only, so it warns rather than blocks.
   'surface-followthrough': { driftClass: 'portfolio-outdated', blocking: false },
+  // S371 — reads the Living Protocol's own Live Schema Court run conclusion. The
+  // database, the court and the workflow are all the sibling's; studio-ops only
+  // surfaces the verdict, so it is portfolio-outdated and never blocks a closeout here.
+  'live-schema-drift': { driftClass: 'portfolio-outdated', blocking: false },
 };
 
 // S171 [audit #1] — provenance-derived driftClass. The old run-doctor default

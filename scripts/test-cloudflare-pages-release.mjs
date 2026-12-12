@@ -4,7 +4,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { hashArtifactDirectory, prepareReleaseBinding, validateStagingReceipt, prepareCloudflareArtifact, resolveReleaseTarget, evaluateReleaseResponse, waitForReleaseOrigin, partitionWebDnsRecords, REQUIRED_RELEASE_HEADERS, RELEASE_BINDING_FILE } from "./lib/cloudflare-pages-release.mjs";
+import { hashArtifactDirectory, prepareReleaseBinding, validateStagingReceipt, validateStagingAccountReceipt, prepareCloudflareArtifact, resolveReleaseTarget, evaluateReleaseResponse, waitForReleaseOrigin, partitionWebDnsRecords, REQUIRED_RELEASE_HEADERS, RELEASE_BINDING_FILE } from "./lib/cloudflare-pages-release.mjs";
 
 assert.equal(resolveReleaseTarget("staging").domain, "staging.promogrind.bet");
 assert.equal(resolveReleaseTarget("production").domain, "promogrind.bet");
@@ -145,6 +145,26 @@ for (const [key, value] of Object.entries({ ok: false, releaseVerified: false, o
   assert.throws(() => validateStagingReceipt({ ...stagingReceipt, verification: { ...boundRelease, [key]: value } }, promotion), /matching verified staging receipt/, `reject unverified ${key}`);
 }
 assert.throws(() => validateStagingReceipt({ ...stagingReceipt, releaseBinding: { ...expectedRelease, contentDigest: "old" } }, promotion), /releaseBinding.contentDigest/);
+const accountTarget = { releaseBinding: expectedRelease, deployedAt: '2026-12-11T22:30:00Z', backend: 'https://example-staging.supabase.co', now: Date.parse('2026-12-11T22:32:00Z') };
+const accountReceipt = {
+  ...expectedRelease, site: primaryOrigin, stagedBackend: accountTarget.backend,
+  verifiedAt: '2026-12-11T22:31:00Z',
+  checks: ['sign-in', 'workspace-read', 'workspace-save', 'fresh-browser-restore', 'fixture-cleanup', 'sign-out', 'production-backend-blocked'],
+};
+assert.equal(validateStagingAccountReceipt(accountReceipt, accountTarget).stagedBackend, accountTarget.backend);
+assert.throws(() => validateStagingAccountReceipt(null, accountTarget), /matching isolated staging browser receipt/);
+assert.throws(() => validateStagingAccountReceipt({ ...accountReceipt, verifiedAt: '2026-12-11T22:32:01Z' }, accountTarget), /matching isolated staging browser receipt/);
+for (const missing of ['workspace-save', 'fresh-browser-restore', 'fixture-cleanup']) {
+  const checks = accountReceipt.checks.filter((check) => check !== missing);
+  assert.throws(() => validateStagingAccountReceipt({ ...accountReceipt, checks }, accountTarget), /matching isolated staging browser receipt/);
+}
+for (const [key, value] of Object.entries({
+  site: fallbackOrigin, stagedBackend: 'https://production.supabase.co',
+  verifiedAt: '2026-12-11T22:29:59Z', commit: 'older', contentDigest: 'older', indexSha256: 'older',
+  checks: ['sign-in', 'workspace-read', 'sign-out'],
+})) {
+  assert.throws(() => validateStagingAccountReceipt({ ...accountReceipt, [key]: value }, accountTarget), /matching isolated staging browser receipt/, `reject incorrect account proof ${key}`);
+}
 const partition = partitionWebDnsRecords([
   { id: "web-a", type: "A" },
   { id: "web-v6", type: "AAAA" },

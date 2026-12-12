@@ -10,6 +10,7 @@ import { PROMO_SCHED } from "../data/promoSchedule.js";
 import { flagVisit } from "../lib/missions.js";
 import { useViewport } from "../app/responsive.js";
 import { detectPromoConflicts } from "../lib/promoConflict.js";
+import { openTrackedBets } from '../lib/betSettlement.js';
 
 const Tracker = () => {
   const { appData: data, syncAppData } = React.useContext(AppDataCtx);
@@ -29,8 +30,7 @@ const Tracker = () => {
   const todayStr = new Date().toISOString().split('T')[0];
   const in3Days = new Date(Date.now()+3*24*60*60*1000).toISOString().split('T')[0];
   const activePromoCandidates = useMemo(() => {
-    const fromBets = (data.bets || [])
-      .filter((bet) => ["", "open", "pending", "placed"].includes(String(bet.status || "").toLowerCase()))
+    const fromBets = openTrackedBets(data.bets)
       .map((bet, index) => ({
         id: bet.promoId || bet.id || `bet-${index}`,
         book: bet.book,

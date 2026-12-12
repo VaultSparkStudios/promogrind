@@ -6,6 +6,7 @@ import { S } from "../../ui.jsx";
 import { buildDecayCurve, computeExecutionDeadline, renderSparkline } from "../../lib/edgeDecay.js";
 import { recordTermsSnapshot } from "../../lib/termsDrift.js";
 import { summarizeNearestMistake } from "../../lib/mistakeMemory.js";
+import { openTrackedBets } from '../../lib/betSettlement.js';
 
 function ExplainerDrawer({ promo, terms, deadline, decayCurve, memorySignal }) {
   const rows = [
@@ -108,7 +109,7 @@ export default function SmartPromoRecommender({ data }) {
     [data.bookStatus],
   );
   const doneBooks = data.done || {};
-  const openBets = useMemo(() => (data.bets || []).filter((b) => b.status === "open"), [data.bets]);
+  const openBets = useMemo(() => openTrackedBets(data.bets), [data.bets]);
   const expiringSoon = useMemo(() => PROMO_SCHED.filter((p) => p.expires && p.expires >= todayStr && p.expires <= in3Days), [todayStr, in3Days]);
   const bankroll = (() => { try { return localStorage.getItem("pg_bankroll") || ""; } catch { return ""; } })();
   // Dep on todayStr, not today: a fresh Date object every render made this

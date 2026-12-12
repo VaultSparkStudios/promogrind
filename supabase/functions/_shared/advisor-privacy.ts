@@ -1,5 +1,8 @@
+import { OPERATOR_NAMES } from "./operator-names.mjs";
+
 export const ADVISOR_PRIVACY_CONTRACT_VERSION = 1;
 export const MAX_ADVISOR_CHARS = 2000;
+const knownOperators = new Map(Object.values(OPERATOR_NAMES).map((name) => [name.toLowerCase(), name]));
 
 export type AdvisorUserContext = {
   bankroll?: number;
@@ -37,20 +40,41 @@ export function redactAdvisorInput(input: unknown) {
   return { text, redactions: counts, total: Object.values(counts).reduce((sum, count) => sum + count, 0) };
 }
 
+function profileNumber(value: unknown, maximum: number): number | undefined {
+  const decimalText = typeof value === "string" && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value.trim());
+  if (typeof value !== "number" && !decimalText) return undefined;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed >= 0 && parsed <= maximum ? parsed : undefined;
+}
+
 export function sanitizeAdvisorContext(value: unknown, consent: unknown): AdvisorUserContext | undefined {
   if (consent !== true || !value || typeof value !== "object" || Array.isArray(value)) return undefined;
   const raw = value as Record<string, unknown>;
   const context: AdvisorUserContext = {};
-  const bankroll = Number(raw.bankroll);
-  if (Number.isFinite(bankroll) && bankroll >= 0 && bankroll <= 1_000_000_000) context.bankroll = bankroll;
+  const bankroll = profileNumber(raw.bankroll, 1_000_000_000);
+  if (bankroll !== undefined) context.bankroll = bankroll;
   if (Array.isArray(raw.books)) {
-    const books = raw.books.map((book) => String(book).trim()).filter((book) => /^[\p{L}\p{N} .&'_-]{1,40}$/u.test(book)).slice(0, 5);
+    const labels = raw.books.flatMap((value) => {
+      const label = typeof value === "string" ? knownOperators.get(value.trim().toLowerCase()) : undefined;
+      return label ? [label] : [];
+    });
+    const books = [...new Set(labels)].slice(0, 5);
     if (books.length) context.books = books;
   }
-  const hitRate = Number(raw.hitRate);
-  if (Number.isFinite(hitRate) && hitRate >= 0 && hitRate <= 1) context.hitRate = hitRate;
+  const hitRate = profileNumber(raw.hitRate, 1);
+  if (hitRate !== undefined) context.hitRate = hitRate;
   if (typeof raw.topPromoType === "string" && /^[a-z0-9_-]{1,40}$/i.test(raw.topPromoType)) context.topPromoType = raw.topPromoType;
   return Object.keys(context).length ? context : undefined;
+}
+
+export function formatAdvisorProfile(context: AdvisorUserContext | undefined) {
+  const sections: Partial<Record<keyof AdvisorUserContext, string>> = {};
+  if (context?.bankroll !== undefined) sections.bankroll = `bankroll $${context.bankroll}`;
+  if (context?.books?.length) sections.books = `active books: ${context.books.join(", ")}`;
+  if (context?.hitRate !== undefined) sections.hitRate = `hit rate ${Math.round(context.hitRate * 100)}%`;
+  if (context?.topPromoType) sections.topPromoType = `best lane: ${context.topPromoType}`;
+  const fields = Object.keys(sections);
+  return { fields, text: fields.length ? `\n\nUser profile: ${Object.values(sections).join(" | ")}` : "" };
 }
 
 export function sanitizeChatPayload(value: unknown) {
@@ -74,21 +98,24 @@ export function sanitizeChatPayload(value: unknown) {
           : [];
       })
     : [];
-  const userContext = sanitizeAdvisorContext(raw.userContext, raw.personalizationConsent);
+  const candidate = raw.userContext as { bankroll?: unknown; books?: unknown } | null | undefined;
+  const userContext = sanitizeAdvisorContext({ bankroll: candidate?.bankroll, books: candidate?.books }, raw.personalizationConsent);
+  const profile = formatAdvisorProfile(userContext);
   const historyRedactions = history.reduce((sum, entry) => sum + entry.redactions, 0);
   return {
     ok: true as const,
     message: message.text.slice(0, 1000),
     history: history.map(({ role, content }) => ({ role, content })),
     userContext,
+    profileText: profile.text,
     receipt: {
       contractVersion: ADVISOR_PRIVACY_CONTRACT_VERSION,
       redactionCount: message.total + historyRedactions,
       messageRedactions: message.total,
       historyRedactions,
       historyMessages: history.length,
-      profileIncluded: Boolean(userContext),
-      profileFields: userContext ? ["bankroll", "books"].filter((field) => field in userContext) : [],
+      profileIncluded: profile.fields.length > 0,
+      profileFields: profile.fields,
     },
   };
 }

@@ -1,18 +1,18 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-10-08T03:12:41.136Z",
-  "commitSha": "1daa0da70e64f7d721710808907d93cc1e33b51d",
+  "generatedAt": "2026-12-12T04:07:48.873Z",
+  "commitSha": "bbe6e374bc3f419625c89df22318541ac16418e8",
   "complete": true,
   "partial": false,
   "success": true,
   "exitCode": 0,
   "files": {
-    "passing": 109,
-    "total": 109
+    "passing": 114,
+    "total": 114
   },
   "assertions": {
-    "passing": 745,
-    "total": 745
+    "passing": 774,
+    "total": 774
   },
-  "reportSha256": "ec7d591301a29070e3e9556ba576a11aa83bd03aae22fc2f40e17d46bdb78a14"
+  "reportSha256": "0963f101ed46f763e8a49126b8e97dced92dccb5df115f4a79f35654b2b8c0a3"
 }
