@@ -1,5 +1,10 @@
 # Task Board
 
+## S135 development dependency follow-through
+
+- [x] **DONE S135** update the affected development packages, keep compatible untouched transitives, and verify zero npm audit findings against the final lock. The local launch suite passed 774 app tests across 114 files, 91 Edge tests, and Chromium release smoke.
+- [ ] Confirm an isolated staging backend and synthetic account with Studio Ops. Ark request `01K9KBP58K1C4A88274BA11F30` is sent. Complete the stage proof and production promotion on the exact candidate.
+
 ## Now — S134 release follow-through
 
 - [ ] Confirm and configure an eligible isolated hosted staging backend and a dedicated synthetic account. Replay signed-in import, fresh-device restore, deletion and cleanup on the exact candidate.

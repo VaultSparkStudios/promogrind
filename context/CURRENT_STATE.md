@@ -1,6 +1,8 @@
 # Current State — PromoGrind
 
-Last updated: 2026-12-12 (Session 134 closeout)
+Last updated: 2026-12-12 (Session 135 closeout)
+
+The S135 candidate updates Vite 6.4.6, Happy DOM 21.0.4, Vitest and its UI 4.1.12, and ws 8.23.1. The prior lock reported six npm audit findings. The updated lock reports zero. The full local release suite passed 774 app tests across 114 files, 91 Edge tests, and Chromium release smoke. Hosted staging compatibility still requires an independent backend. The signed Studio Ops request is pending.
 
 PromoGrind is FORGE Preview and publicly reachable. The current audit covers public access, calculation correctness, account paths, site structure, analytics and beta readiness. Both stable origins served the same delivery receipt at `83c1382a9d060fdf12877c69a08924dfcfeab53d` on Dec. 11. That artifact has an observed public-calculator routing defect.
 

@@ -1,5 +1,11 @@
 # Work Log
 
+## 2026-12-12 — Session 135 dependency and release closeout
+
+- Updated Vite 6.4.6, Happy DOM 21.0.4, Vitest and its UI 4.1.12, and ws 8.23.1. Retained unaffected transitive resolutions. Registry checks confirmed exact tarballs and publisher continuity.
+- npm audit reported zero findings. Clean installation skipped lifecycle scripts and the full local release suite passed 774 app tests across 114 files, 91 Edge tests, and Chromium release smoke.
+- Studio Ops has the isolated staging request. Hosted promotion and independent beta evidence remain open.
+
 ## 2026-12-12 — Session 134 closeout
 
 - Audited the public navigation, calculator assumptions, account and recovery paths, and activation coverage. Delivered local routing, arithmetic, workspace, settlement/export, offer receipts, privacy and support improvements.

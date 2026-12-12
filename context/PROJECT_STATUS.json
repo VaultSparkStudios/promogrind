@@ -21,9 +21,9 @@
   "liveUrl": "https://promogrind.bet",
   "vaultStatus": "FORGE",
   "developmentPhase": "launch-hardening",
-  "currentSession": 134,
-  "currentFocus": "S134 candidate verified locally. Hosted promotion pending isolated staging.",
-  "nextMilestone": "Verify an isolated hosted account journey, then promote and read back the exact candidate.",
+  "currentSession": 135,
+  "currentFocus": "S135 development dependency updates verified locally. Isolated hosted staging remains open.",
+  "nextMilestone": "Verify the isolated hosted account journey and promote the exact candidate.",
   "blockers": [
     "The candidate requires an isolated hosted staging backend and current account smoke proof.",
     "Five fully redacted credential findings remain in historical commit b1205ce; current tracked tree is clean, but rotation and approved history remediation are unproved.",
@@ -36,18 +36,18 @@
     "A distinct founder SPARKED/public-launch approval is required after every other blocking proof is complete."
   ],
   "lastUpdated": "2026-12-12",
-  "silScore": 844,
-  "silAvg3": 863.3,
-  "silVelocity": 0,
-  "silDebt": "flat",
-  "silLastSession": 134,
+  "silScore": 852,
+  "silAvg3": 857.7,
+  "silVelocity": 1,
+  "silDebt": "down",
+  "silLastSession": 135,
   "silMax": 1000,
   "silSparkline": [
-    1000,
     860,
     869,
     877,
-    844
+    844,
+    852
   ],
   "ignisScore": 43354,
   "ignisGrade": "FORGE",
@@ -55,7 +55,7 @@
   "testsPassing": 114,
   "testsTotal": 114,
   "testsLastRun": "2026-12-12",
-  "lastDeployStatus": "Pending isolated staging. Both hosted manifests report 83c1382a9d060fdf12877c69a08924dfcfeab53d.",
+  "lastDeployStatus": "Pending isolated staging. Both hosted manifests last verified 83c1382a9d060fdf12877c69a08924dfcfeab53d.",
   "truthAuditStatus": "local-checks-pass-hosted-acceptance-pending",
   "truthAuditLastRun": "2026-12-12",
   "truthGenome": "24/25",
@@ -64,17 +64,17 @@
     {
       "type": "tests",
       "command": "npm test",
-      "status": "S134 local pass: 114 files, 774 tests"
+      "status": "S135 local pass: 114 files, 774 tests"
     },
     {
       "type": "edge",
       "command": "npm run verify:edge",
-      "status": "S134 local pass: 16 entrypoints, 91 tests"
+      "status": "S135 local pass: 91 tests"
     },
     {
       "type": "launch-gate",
       "command": "npm run verify:launch-local",
-      "status": "S134 local pass, including Chromium and sanitization"
+      "status": "S135 full local pass, including Chromium and sanitization"
     },
     {
       "type": "staging",
@@ -101,13 +101,13 @@
   "stripeProductionPriceIds": [],
   "silRubricVersion": "3.0",
   "silCategoriesV3": {
-    "devHealth": 95,
+    "devHealth": 96,
     "creativeAlignment": 96,
-    "momentum": 70,
+    "momentum": 73,
     "engagement": 66,
-    "processQuality": 90,
+    "processQuality": 91,
     "crossRepoCoherence": 88,
-    "securityPosture": 83,
+    "securityPosture": 86,
     "ecosystemIntegration": 82,
     "capitalEfficiency": 79,
     "automationCoverage": 95
@@ -221,12 +221,12 @@
   "planModeCheckedAt": "2026-07-01T23:13:09.14Z",
   "planModeLastActivatedAt": "2026-05-14T01:19:08.85Z",
   "lastAgent": "codex",
-  "lastSessionSummary": "S134 audited 16 outcomes and recorded partial acceptance. The local launch suite passed 774 app tests, 91 Edge tests and Chromium checks.",
+  "lastSessionSummary": "S135 fixed six npm audit findings. The local launch suite passed 774 app tests and 91 Edge tests. Hosted delivery is pending.",
   "testsLatestRunState": "green",
   "testEvidence": {
     "schemaVersion": "1.0",
-    "generatedAt": "2026-12-12T04:07:48.873Z",
-    "commitSha": "bbe6e374bc3f419625c89df22318541ac16418e8",
+    "generatedAt": "2026-12-12T05:42:38.721Z",
+    "commitSha": "20a4662c41b2976e1051abdc08b704add821d99b",
     "complete": true,
     "partial": false,
     "success": true,
@@ -239,13 +239,13 @@
       "passing": 774,
       "total": 774
     },
-    "reportSha256": "0963f101ed46f763e8a49126b8e97dced92dccb5df115f4a79f35654b2b8c0a3"
+    "reportSha256": "362892ecc5acfcc3ea5b765a7768f33efa3e9aa56ffa1c53714198c520afc7da"
   },
   "testsAssertionsPassing": 774,
   "testsAssertionsTotal": 774,
   "testsAssertionsFiles": 114,
   "testsAssertionsLastRun": "2026-12-12",
-  "lastSession": 134,
+  "lastSession": 135,
   "publicStats": {
     "url": "https://promogrind.bet/stats",
     "feedUrl": "https://promogrind.bet/stats.json",
@@ -261,9 +261,9 @@
   },
   "sessionState": {
     "version": 1,
-    "durableSession": 134,
-    "currentFocus": "S134 candidate verified locally. Hosted promotion pending isolated staging.",
-    "nextMilestone": "Verify an isolated hosted account journey, then promote and read back the exact candidate.",
-    "lastSessionSummary": "S134 audited 16 outcomes and recorded partial acceptance. The local launch suite passed 774 app tests, 91 Edge tests and Chromium checks."
+    "durableSession": 135,
+    "currentFocus": "S135 development dependency updates verified locally. Isolated hosted staging remains open.",
+    "nextMilestone": "Verify the isolated hosted account journey and promote the exact candidate.",
+    "lastSessionSummary": "S135 fixed six npm audit findings. The local launch suite passed 774 app tests and 91 Edge tests. Hosted delivery is pending."
   }
 }

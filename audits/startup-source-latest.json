@@ -1,16 +1,16 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-12T04:20:26.901Z",
+  "generatedAt": "2026-12-12T05:45:19.221Z",
   "artifact": "docs/STARTUP_BRIEF.md",
-  "briefSha256": "e4de9b531928febcd139f33e405d8405d5d6273862d351e6eda34da094e7f9d1",
+  "briefSha256": "d4a5b56322da22adc0a5443ad98c70c884c64613cb6386280b17492be2192f1c",
   "rendererVersion": "3.2",
-  "targetSession": 135,
-  "sourceSession": 134,
+  "targetSession": 136,
+  "sourceSession": 135,
   "sources": {
     "projectProfile": {
       "medium": "app",
       "stage": "launch-hardening",
-      "source": "canonical-status+fresh-cache"
+      "source": "canonical-status"
     },
     "truth": {
       "status": "yellow — local checks pass, hosted acceptance pending",
@@ -25,8 +25,8 @@
       "ageDays": 133
     },
     "context": {
-      "confidence": "measured",
-      "recommendation": "WARN_COMPACT_SOON",
+      "confidence": "heuristic-stale",
+      "recommendation": "CONTINUE",
       "measured": true
     },
     "tests": {
@@ -37,7 +37,7 @@
   "claims": [
     {
       "id": "sil-avg3",
-      "rendered": "Avg3: 863.3"
+      "rendered": "Avg3: 857.7"
     },
     {
       "id": "notional-cost",

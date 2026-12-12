@@ -1,6 +1,6 @@
 ╔══ SIGNALS ═════════════════════════════════════════════════════╗
 ║ ✓  Tests         114/114 files · 774/774 assertions…           ║
-║ ⛔  Velocity      0   ·  Debt: →                                ║
+║ ⚠  Velocity      1   ·  Debt: →                                ║
 ║ ✓  Runway        unknown                                       ║
 ║ ✓  Context age   0d                                            ║
 ║ ⛔  IGNIS         43354 FORGE  ·  65d old                       ║

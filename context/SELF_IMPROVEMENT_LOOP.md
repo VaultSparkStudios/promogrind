@@ -11,10 +11,10 @@ The Rolling Status header is overwritten each closeout. Entries are append-only 
 
 <!-- rolling-status-start -->
 ## Rolling Status (auto-updated each closeout)
-Sparkline (last5): S129:1000 | S131:860 | S132:869 | S133:877 | S134:844
-Avgs — 3: 863.3 | 5: 890 | 10: 944.6 | 25: 964.2 | all: 889.6 (recorded /1000 sessions; calibration excluded)
-Velocity:0 verified outcomes | Debt:flat | Intent:partial closeout with hosted acceptance open
-Last session:2026-12-12 | Session134 | Total:844/1000 | Velocity:0
+Sparkline (last5): S131:860 | S132:869 | S133:877 | S134:844 | S135:852
+Avgs — 3: 857.7 | 5: 860.4 | 10: 929.8 | 25: 961.6 | all: 888.5 (recorded /1000 sessions; calibration excluded)
+Velocity:1 verified outcome | Debt:down | Intent: dependency acceptance complete locally; hosted deployment open
+Last session:2026-12-12 | Session135 | Total:852/1000 | Velocity:1
 <!-- rolling-status-end -->
 
 ---
@@ -1994,3 +1994,21 @@ Closeout verification found an old test that demanded a live forecast of at leas
 **Tool-profile lens:** 12 throttled mobile runs measured 1.735 seconds at p75 from the guide CTA to a usable result. Field speed and independent adoption remain unmeasured. Visual review covered 290 scoped captures.
 
 **Carry forward:** prove the isolated hosted account journey [SIL:1], then record exact promotion, observed activation and independent feedback [SIL:1].
+
+## 2026-12-12 — Session 135 | Total: 852/1000 | Velocity: 1 | Debt: down
+
+| Category | Score | vs Last | Notes |
+|---|---:|:---:|---|
+| Dev Health | 96 | +1 | Clean install, full local launch suite and zero audited dependency findings. |
+| Creative Alignment | 96 | 0 | The existing calculator and account experience passed regression checks. |
+| Momentum | 73 | +3 | The selected dependency task is verified locally. Hosted release remains open. |
+| Engagement | 66 | 0 | No new adoption evidence during maintenance. |
+| Process Quality | 91 | +1 | Exact versions, registry metadata and lock integrity checked before install. |
+| Cross-Repo Coherence | 88 | 0 | Existing release and Ark boundaries retained. |
+| Security Posture | 86 | +3 | Six prior npm audit findings reduced to zero in the locked graph. |
+| Ecosystem Integration | 82 | 0 | Hosted identity and stage prerequisites remain open. |
+| Capital Efficiency | 79 | 0 | Existing tooling reused. |
+| Automation Coverage | 95 | 0 | Full suite, staged gates and candidate CI remain the verification path. |
+| **Total** | **852 / 1000** | **+8** | Dependency verification is local. |
+
+**Carry forward:** receive the approved staging configuration and verify candidate account behavior before promotion [SIL:1].

@@ -968,3 +968,8 @@ The daily 06:17 UTC publisher and encrypted credential storage were explicitly a
 - Keep the exact-candidate staging account gate for production promotion. A fixture passing save, restore and removal verifies behavior under its own configuration. The hosted gate binds the account check to the isolated hosted data source and candidate manifest.
 - Preserve observed traffic, attributable account activation, modeled cash outcomes and realized cash as distinct measures. Missing coverage stays unknown. Numerical claims require supported inputs and repeatable evidence.
 - Treat source availability in `main`, technical deployment, and beta or public-launch approval as separate verifications. The founder authorized closeout and ordinary deployment. Outstanding checks remain in the audit and deployment records.
+
+## 2026-12-12 — S135 audited dependency update
+
+- Apply upstream patched development dependencies within the existing Node and build toolchain. Pin the direct upgrade versions and retain unaffected transitive versions when they remain compatible. The final npm audit is clear.
+- Preserve the release gate for isolated hosted staging. The signed Studio Ops request is pending. Technical promotion and beta or public-launch approval remain separate checks.
