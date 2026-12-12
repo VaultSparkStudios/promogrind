@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "capturedAt": "2026-12-12T02:54:26.743Z",
+  "capturedAt": "2026-12-12T08:29:03.906Z",
   "themes": [
     "dark",
     "light"
@@ -4065,6 +4065,198 @@
       "originalSha256": "76abd00e14a5b4bb683c2cae1f9614d0cc5248c0072fab105c34e73443a9739e",
       "rawRgbaSha256": "9e4e9c6c9aa856facbe2e91a25827d9be98e9751d766fce46ae492ebab297c67",
       "sha256": "05f805fca7c847fcf8824896631b7d3cd0dcac9e800661ee721a94907ca74538"
+    },
+    {
+      "file": "s137/after-dark-1440-preview.webp",
+      "page": "/bet-tracker — two logical CSV records with a multiline note",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "s137-tracker-csv",
+      "sha256": "ac3105d9f662706f2ef3d2d41de52549264bd7a06df4d71875f744c48976c7a2"
+    },
+    {
+      "file": "s137/after-dark-1440-settlement.webp",
+      "page": "/bet-tracker — tracker settlement summary import",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "s137-tracker-csv",
+      "sha256": "29fac018ad0663ea92bb6bc79a8d94c05856435d7382a13dc507974074548591"
+    },
+    {
+      "file": "s137/after-dark-390-preview.webp",
+      "page": "/bet-tracker — two logical CSV records with a multiline note",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "s137-tracker-csv",
+      "sha256": "0f00750120f00ab910c5883de89e664d258af80179fdea4ce48f0edcbee3861a"
+    },
+    {
+      "file": "s137/after-dark-390-settlement.webp",
+      "page": "/bet-tracker — tracker settlement summary import",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "s137-tracker-csv",
+      "sha256": "56521e1a51526f3ea2bba7adaef0702ce7df55490eed413efd74767b2e5aaf56"
+    },
+    {
+      "file": "s137/after-light-1440-preview.webp",
+      "page": "/bet-tracker — two logical CSV records with a multiline note",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "s137-tracker-csv",
+      "sha256": "b8e26aaa91b5a03bb9a40e71bc1fa922fa7769f359b46d6539d37cb043222d4d"
+    },
+    {
+      "file": "s137/after-light-1440-settlement.webp",
+      "page": "/bet-tracker — tracker settlement summary import",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "after",
+      "captureBatch": "s137-tracker-csv",
+      "sha256": "64b8685d3287c1c56d2292f88c8ddc9bb17df89af747182303ab2ce57e8c0177"
+    },
+    {
+      "file": "s137/after-light-390-preview.webp",
+      "page": "/bet-tracker — two logical CSV records with a multiline note",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "s137-tracker-csv",
+      "sha256": "a67dd4424aba95f48b455c9b5168cef1294026c41261d189aca664701870a432"
+    },
+    {
+      "file": "s137/after-light-390-settlement.webp",
+      "page": "/bet-tracker — tracker settlement summary import",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "after",
+      "captureBatch": "s137-tracker-csv",
+      "sha256": "0a416be3f2e135fb8265fa1a3b500e0e78ae2b843f314eda40c9a0d42b87ab10"
+    },
+    {
+      "file": "s137/before-dark-1440-preview.webp",
+      "page": "/bet-tracker — two logical CSV records with a multiline note",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "before",
+      "captureBatch": "s137-tracker-csv",
+      "sha256": "96b4f0ca9549f90a1da9fc818a040887e1f6eac15ea8c868654039274f5be96f"
+    },
+    {
+      "file": "s137/before-dark-1440-settlement.webp",
+      "page": "/bet-tracker — tracker settlement summary import",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "before",
+      "captureBatch": "s137-tracker-csv",
+      "sha256": "2fec0c5d7181fe3fdef30d71cf977c053c837c7773f0ad80408222c7c42b2a22"
+    },
+    {
+      "file": "s137/before-dark-390-preview.webp",
+      "page": "/bet-tracker — two logical CSV records with a multiline note",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "before",
+      "captureBatch": "s137-tracker-csv",
+      "sha256": "e83b3cc1e2e1d0f3c46fa800e766f7d6cc347fafbbbe25b156e489cca55a4043"
+    },
+    {
+      "file": "s137/before-dark-390-settlement.webp",
+      "page": "/bet-tracker — tracker settlement summary import",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "before",
+      "captureBatch": "s137-tracker-csv",
+      "sha256": "dae19467a8ec3e8c0a89def2b411ee4d02576caf0385bf0f049808e29e950ce6"
+    },
+    {
+      "file": "s137/before-light-1440-preview.webp",
+      "page": "/bet-tracker — two logical CSV records with a multiline note",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "before",
+      "captureBatch": "s137-tracker-csv",
+      "sha256": "6603279ce46fea2e40cb3ce70e048ed6dedf60d02d52d299c538079872a92ae7"
+    },
+    {
+      "file": "s137/before-light-1440-settlement.webp",
+      "page": "/bet-tracker — tracker settlement summary import",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "phase": "before",
+      "captureBatch": "s137-tracker-csv",
+      "sha256": "4ae27e10d7898012be7b1d0cd8e864acdc93548a5c73cee1ee915134be28aa8e"
+    },
+    {
+      "file": "s137/before-light-390-preview.webp",
+      "page": "/bet-tracker — two logical CSV records with a multiline note",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "before",
+      "captureBatch": "s137-tracker-csv",
+      "sha256": "5cf310636e0666647699318a60f104fbf810112a07a7a99b234a68bd4fe34bbe"
+    },
+    {
+      "file": "s137/before-light-390-settlement.webp",
+      "page": "/bet-tracker — tracker settlement summary import",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "before",
+      "captureBatch": "s137-tracker-csv",
+      "sha256": "3327b87a6acf4632ba0a2cb45d217898c57aa48b113dd5b4916f4a7d6e5e05d1"
     }
   ],
   "inspection": {
@@ -4079,7 +4271,8 @@
       "Calculator batches cover Bonus Bet, two-way arbitrage, Profit Boost rounding, and the invalid-input states in Expected Value and Kelly, with dark and light captures at 390 and 1440 CSS pixels.",
       "Decision receipt captures cover the offer conflict, Profit Boost receipt, saved offers, and workspace replay at 390 and 1440 CSS pixels in both themes.",
       "The calculator Help link previously exposed only an email action. Inspect the default draft, public example opt-in, copy confirmation, and selected-text fallback across both widths and themes.",
-      "Expected Value, No-Vig and Kelly result, receipt and methodology states were inspected in both themes and widths."
+      "Expected Value, No-Vig and Kelly result, receipt and methodology states were inspected in both themes and widths.",
+      "The tracker CSV preview showed a phantom third record before the fix. The two-record result and the settlement rejection were inspected at 390 and 1440 CSS pixels in both themes. Controls and the warning fit each viewport."
     ],
     "fixesApplied": [
       "Focused calculator layout",
@@ -4091,8 +4284,18 @@
       "Remove stale promotion prompts, show both cent-rounded arbitrage payouts, and explain exact validation and Profit Boost rounding at the result",
       "Keep receipt actions visible on narrow screens, return keyboard focus after replay, and show the reviewed cap and accepted hedge separately from the original model.",
       "Focus the report heading from the calculator, preview the draft, label the API example explicitly, and make both email and copy reachable from the panel.",
-      "Use assumption-based language for value and probabilities and remove the duplicated Kelly stake and unsupported ruin estimate."
+      "Use assumption-based language for value and probabilities and remove the duplicated Kelly stake and unsupported ruin estimate.",
+      "Show the logical CSV record count and reject settlement summaries before importing an incorrect open stake."
     ],
-    "limits": "Targeted visual matrix using local builds and synthetic isolated accounts. Earlier public references are sampled. The settlement review is a new state and has no public predecessor. Full affected-state coverage, assistive-technology trials, and promoted artifact parity remain open. Calculator before captures use earlier local S134 builds as references. Hosted comparison is still open. The decision receipt batch verifies local Boost states and offer review. Other shared receipt callers, full assistive-technology coverage, and hosted delivery need separate proof. Support report captures use a local browser with clipboard outcomes simulated. Accessibility-tree and keyboard checks supplement the visual capture. Provider delivery and assistive-technology sessions remain unverified. The model meaning batch uses built local pages and published fixtures, with no hosted or assistive-technology session proof."
+    "limits": "Targeted visual matrix using local builds and synthetic isolated accounts. Earlier public references are sampled. The settlement review is a new state and has no public predecessor. Full affected-state coverage, assistive-technology trials, and promoted artifact parity remain open. Calculator before captures use earlier local S134 builds as references. Hosted comparison is still open. The decision receipt batch verifies local Boost states and offer review. Other shared receipt callers, full assistive-technology coverage, and hosted delivery need separate proof. Support report captures use a local browser with clipboard outcomes simulated. Accessibility-tree and keyboard checks supplement the visual capture. Provider delivery and assistive-technology sessions remain unverified. The model meaning batch uses built local pages and published fixtures, with no hosted or assistive-technology session proof. The S137 tracker batch uses local Chromium and synthetic CSV rows. It covers the preview and settlement rejection in the tested viewport and theme matrix. Hosted and assistive-technology confirmation remain open."
+  },
+  "sourceBatches": {
+    "s137-tracker-csv": {
+      "src/app/CSVImportModal.jsx": "11e20cad9a4005dd943b2dad8ef873e570bd0405ff4ef721b0513b05136807f0",
+      "src/components/BetTracker.jsx": "7abe6c97d3aaba56612047209c39618f1487b750c02b9f4aa0e62ef09f5533c6",
+      "src/app/usePromoAppShell.js": "6c1cd956b79497a444eeaebf312881029aae309d6640a787cb5fcc220d9b6a29",
+      "src/lib/workspaceCsv.js": "95cef62f4058a61293313031254e10000c15153b252fcd71d63a9ede200ed416",
+      "src/sync.js": "de4badfd1364569c91495b34bf08024517f43d066bf041752bbd7ffe50bb9d8f"
+    }
   }
 }

@@ -9,7 +9,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { AppDataCtx, ToastCtx } from "../contexts.jsx";
 import { getDashboardSnapshot } from "../dashboard/today.js";
 import { PROMO_SCHED } from "../data/promoSchedule.js";
-import { exportLedgerCsv, exportTrackerCsv } from '../lib/workspaceCsv.js';
+import { exportLedgerCsv, exportTrackerCsv, parseBetCsvRows } from '../lib/workspaceCsv.js';
 import { computeDisciplineScore } from '../lib/discipline.js';
 
 vi.mock("../auth.js", () => ({
@@ -75,6 +75,27 @@ describe("TodayDashboardPanel", () => {
 });
 
 describe("BetTracker", () => {
+  it('sends the reviewed CSV records through the guarded import path and invalidates edited previews', async () => {
+    const csv = 'date,book,odds,stake,status\n2026-12-11,FanDuel,+150,25,win\n2026-12-11,FanDuel,+150,30,win\n2026-12-11,FanDuel,+150,40,win';
+    const rows = parseBetCsvRows(csv);
+    const appData = { bets: [] };
+    const syncAppData = vi.fn().mockResolvedValue(1);
+    render(<AppDataCtx.Provider value={{ appData, syncAppData }}><BetTracker /></AppDataCtx.Provider>);
+    fireEvent.click(screen.getByRole('button', { name: 'Import CSV' }));
+    const input = screen.getByLabelText('CSV contents');
+    const change = (value) => fireEvent.change(input, { target: { value } });
+    const parse = () => fireEvent.click(screen.getByRole('button', { name: 'Parse CSV' }));
+    change(csv);
+    parse();
+    expect(screen.getByRole('button', { name: 'Import 3 Bets' })).toBeTruthy();
+    change(`${csv}\n`);
+    expect(screen.queryByRole('button', { name: 'Import 3 Bets' })).toBeNull();
+    parse();
+    fireEvent.click(screen.getByRole('button', { name: 'Import 3 Bets' }));
+    await waitFor(() => expect(screen.queryByText('Import Bets from CSV')).toBeNull());
+    expect(syncAppData).toHaveBeenCalledExactlyOnceWith(appData, { trackerImport: rows });
+  });
+
   it("captures event metadata required for concentration analysis", () => {
     const syncAppData = vi.fn();
     render(

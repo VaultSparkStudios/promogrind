@@ -31,6 +31,16 @@ const BetTracker = () => {
   const calcToWin = (odds, stake) => { const d=toD(odds), s=parseFloat(stake); if(d<=1||!s) return ""; return f(s*(d-1)); };
   const save = (newBets) => syncAppData({...data, bets: newBets});
   const toast = useToast();
+  const importBets = async (rows) => {
+    const current = latestWorkspace.current;
+    const count = await current.syncAppData(current.data, { trackerImport: rows });
+    if (count === false) throw new Error('The save could not be confirmed. Check your tracker before retrying.');
+    if (!count) {
+      toast?.('No new bets to import.');
+      return;
+    }
+    toast?.(`Imported ${count} ${count === 1 ? 'bet' : 'bets'}`, K.gn);
+  };
   const add = () => {
     if(!form.stake||!form.odds) return;
     const toWin = calcToWin(form.odds, form.stake);
@@ -144,7 +154,7 @@ const BetTracker = () => {
         );})}</tbody>
       </table>
     </div>}
-    {showImport&&<CSVImportModal onImport={rows=>{save([...rows,...bets]); if(toast) toast(`Imported ${rows.length} bets`,K.gn);}} onClose={()=>setShowImport(false)}/>}
+    {showImport&&<CSVImportModal onImport={importBets} onClose={()=>setShowImport(false)}/>}
   </div>);
 };
 

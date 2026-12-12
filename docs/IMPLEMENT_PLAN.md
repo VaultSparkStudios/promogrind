@@ -1,4 +1,14 @@
-<!-- Source: docs/AUDIT_2026-12-11.json · Session 134 -->
+<!-- Source: docs/AUDIT_2026-12-12.json · Session 137 -->
+
+## S137 recovery and release follow-through
+
+1. Repair Tracker CSV record boundaries and merge behavior. Prove an actual export round trip with embedded quotes and a newline, keep existing workspace records and deletions, and reject reporting summaries that omit settlement parts. Review both affected states in both themes and viewport widths.
+2. Move staging configuration validation ahead of the build and verify the isolated Auth endpoint before the existing workspace and calculator probes. Test missing settings, nonisolated backends and safe failure diagnostics. Keep the browser account proof bound to the staged artifact.
+3. Run the full candidate checks and local staging regression, then deliver the exact candidate through the authorized release path. Hosted promotion depends on commissioned isolated staging, the dedicated account, and the matching production backend contract.
+
+The S134 launch plan below records the earlier scope and its evidence boundaries.
+
+---
 # PromoGrind public beta and launch plan
 
 PromoGrind is at FORGE Preview. The product direction is a free decision workspace that helps people understand an offer, verify the numbers, preserve their reasoning, and learn from the outcome. The next release should prove that full loop with Bonus Bet, Profit Boost, and the workspace before broadening automation or live data. [Ranked audit and readiness matrix](AUDIT_2026-12-11.md)

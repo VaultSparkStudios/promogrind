@@ -69,6 +69,61 @@ beforeEach(() => {
 // ── saveData ──────────────────────────────────────────────────────────────────
 
 describe('saveData', () => {
+  it('checks tracker imports against the latest device cache before inserting', async () => {
+    const edited = { id: 'existing-csv', status: 'lost', notes: 'Edited in another tab' };
+    const added = { id: 'new-csv', status: 'open' };
+    localStorage.setItem('promo_engine_v3', JSON.stringify({ bets: [edited], _tombstones: { bets: { 'deleted-csv': Date.now() } } }));
+    const stale = { bets: [] };
+    const result = await saveData(stale, null, stale, { trackerImport: [
+      { id: edited.id, status: 'won' }, { id: 'deleted-csv', status: 'won' }, added,
+    ] });
+    expect(result.importedBets).toBe(1);
+    expect(result.data.bets).toEqual([expect.objectContaining(added), edited]);
+    expect(result.data._tombstones.bets).toHaveProperty('deleted-csv');
+  });
+
+  it('imports into an empty device cache without restoring an obsolete rendered workspace', async () => {
+    const stale = { bets: [{ id: 'cleared-bet' }], ledger: [{ id: 'cleared-ledger', profit: 12 }] };
+    const newBet = { id: 'new-csv', status: 'open' };
+    localStorage.setItem('promo_engine_v3', '{}');
+    const result = await saveData(stale, null, stale, { trackerImport: [newBet] });
+    expect(result.data.bets).toEqual([expect.objectContaining(newBet)]);
+    expect(result.data.ledger ?? []).toEqual([]);
+  });
+
+  it('rechecks tracker imports after a cloud revision conflict, preserving edits and deletions', async () => {
+    mocks.getSession.mockResolvedValue(WITH_SESSION);
+    mocks.rpc.mockResolvedValueOnce({ data: null, error: null });
+    const revised = new Date().toISOString();
+    const edited = { id: 'existing-csv', status: 'lost', notes: 'Edited on another device' };
+    const added = { id: 'new-csv', status: 'open' };
+    mocks.maybeSingle.mockResolvedValueOnce({ data: null, error: null }).mockResolvedValueOnce({
+      error: null, data: { ledger: [], updated_at: revised, tracker: {
+        _compat: { snapshotVersion: 1 }, bets: [edited], _tombstones: { bets: { 'deleted-csv': Date.parse(revised) } },
+      } },
+    });
+    const stale = { bets: [] };
+    const result = await saveData(stale, 'test-user-1', stale, { trackerImport: [
+      { id: edited.id, status: 'won' }, { id: 'deleted-csv', status: 'won' }, added,
+    ] });
+    expect(result.importedBets).toBe(1);
+    expect(result.data.bets).toEqual([expect.objectContaining(added), edited]);
+    expect(result.data._tombstones.bets).toHaveProperty('deleted-csv');
+    expect(mocks.rpc).toHaveBeenNthCalledWith(2, 'save_promogrind_workspace', expect.objectContaining({
+      p_expected: revised, p_tracker: expect.objectContaining({ bets: result.data.bets }),
+    }));
+  });
+
+  it('leaves account imports available for a manual retry when the remote check fails', async () => {
+    mocks.getSession.mockResolvedValue(WITH_SESSION);
+    mocks.maybeSingle.mockResolvedValueOnce({ data: null, error: { message: 'offline' } });
+    const stale = { bets: [] };
+    await expect(saveData(stale, 'test-user-1', stale, { trackerImport: [{ id: 'new-csv' }] })).rejects.toEqual({ message: 'offline' });
+    expect(mocks.rpc).not.toHaveBeenCalled();
+    expect(syncApi.readLocalWorkspace('test-user-1').bets ?? []).toEqual([]);
+    expect(readSyncDiagnostics('test-user-1').queueDepth).toBe(0);
+  });
+
   it('writes data to localStorage immediately', async () => {
     await saveData({ ledger: [{ id: 1, profit: '50.00' }] });
     const raw = localStorage.getItem('promo_engine_v3');

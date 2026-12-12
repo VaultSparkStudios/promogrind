@@ -117,21 +117,21 @@ export function usePromoAppShell({ onboardingKey, workspaceOwner }) {
     return () => { generation.current++; clearTimeout(syncTimer.current); };
   }, [workspaceOwner]);
 
-  const syncAppData = React.useCallback((nextData, { requireCloudConfirmation = false } = {}) => {
+  const syncAppData = React.useCallback((nextData, { requireCloudConfirmation = false, trackerImport } = {}) => {
     if (!workspaceReady) return false;
     const currentGeneration = generation.current;
     const save = ++saveSequence.current;
-    if (!requireCloudConfirmation) setWorkspace({ owner: workspaceOwner, data: nextData });
+    if (!requireCloudConfirmation && !trackerImport) setWorkspace({ owner: workspaceOwner, data: nextData });
     setSyncStatus("syncing");
-    return saveData(nextData, workspaceOwner, appData).then(({ cloud, data }) => {
+    return saveData(nextData, workspaceOwner, appData, { trackerImport }).then(({ cloud, data, importedBets }) => {
       if (currentGeneration !== generation.current) return false;
-      if (save !== saveSequence.current) return true;
+      if (save !== saveSequence.current) return importedBets ?? true;
       setWorkspace({ owner: workspaceOwner, data });
       setSyncStatus(cloud ? "saved" : "local");
       setSyncDiagnostics(readSyncDiagnostics(workspaceOwner));
       clearTimeout(syncTimer.current);
       syncTimer.current = setTimeout(() => setSyncStatus(null), 2000);
-      return true;
+      return importedBets ?? true;
     }).catch(() => {
       if (currentGeneration !== generation.current || save !== saveSequence.current) return false;
       setWorkspace({ owner: workspaceOwner, data: readLocalWorkspace(workspaceOwner) });

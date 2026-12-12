@@ -1,0 +1,405 @@
+{
+  "session": 137,
+  "generatedAt": "2026-12-12T08:15:39.629Z",
+  "project": {
+    "slug": "promogrind",
+    "type": "app",
+    "name": "PromoGrind"
+  },
+  "lifecycleFocus": {
+    "stage": "F2",
+    "recordedStage": "F2",
+    "display": "FORGE · PREVIEW",
+    "audience": "public-unlaunched",
+    "health": "green",
+    "releaseTarget": null,
+    "mode": "beta-preparation",
+    "readiness": true,
+    "areas": [
+      "core journeys and product correctness",
+      "onboarding and identity/access",
+      "accessibility, mobile parity and every supported theme",
+      "performance and capacity",
+      "security, privacy, data integrity and abuse controls",
+      "backup, recovery and rollback",
+      "email and notifications where used",
+      "observability and actionable analytics",
+      "feedback, support and issue triage",
+      "branding, legal, contact and rights/provenance",
+      "human and agent access where applicable",
+      "staging, release evidence and truthful beta/release communication"
+    ],
+    "stageConflict": null,
+    "statusSource": "project-status",
+    "stageSource": "registry"
+  },
+  "readinessAssessment": [
+    {
+      "area": "core journeys and product correctness",
+      "status": "fail",
+      "evidence": "Real Tracker CSV paste produced three rows from a two-row file. The import converted a settlement with $25 still open into $100 at risk.",
+      "owner": "PromoGrind",
+      "nextAcceptanceCheck": "Exercise the revised parser and import from actual local pages.",
+      "sourceRevision": "27a3f50",
+      "observedAt": "2026-12-12T08:15:39.629Z"
+    },
+    {
+      "area": "onboarding and identity/access",
+      "status": "partial",
+      "evidence": "S136 local account smoke passed. Hosted staging Auth fails TLS before an isolated account can sign in.",
+      "owner": "PromoGrind and Studio Ops",
+      "nextAcceptanceCheck": "Dedicated staging browser signs in, imports, restores and cleans up.",
+      "sourceRevision": "27a3f50",
+      "observedAt": "2026-12-12T08:15:39.629Z"
+    },
+    {
+      "area": "accessibility, mobile parity and every supported theme",
+      "status": "partial",
+      "evidence": "Local Chromium reproduced the CSV defect at 390 and 1440 pixels in both themes.",
+      "owner": "PromoGrind",
+      "nextAcceptanceCheck": "Review the corrected preview and blocked settlement import in the same matrix.",
+      "sourceRevision": "27a3f50",
+      "observedAt": "2026-12-12T08:15:39.629Z"
+    },
+    {
+      "area": "performance and capacity",
+      "status": "partial",
+      "evidence": "S136 initial bundle passed at 62.4 KB gzip. Candidate field performance is unmeasured.",
+      "owner": "PromoGrind",
+      "nextAcceptanceCheck": "Check candidate bundle and retain public beta field performance gap.",
+      "sourceRevision": "27a3f50",
+      "observedAt": "2026-12-12T08:15:39.629Z"
+    },
+    {
+      "area": "security, privacy, data integrity and abuse controls",
+      "status": "fail",
+      "evidence": "CSV can turn requested stake into open risk. S136 staged source sanitization passed. Historical remediation is still open.",
+      "owner": "PromoGrind",
+      "nextAcceptanceCheck": "Verify monetary reporting stays accurate on import and check changed source.",
+      "sourceRevision": "27a3f50",
+      "observedAt": "2026-12-12T08:15:39.629Z"
+    },
+    {
+      "area": "backup, recovery and rollback",
+      "status": "partial",
+      "evidence": "Forward rollback is documented. Both manifests still identify the last deployed artifact. Hosted account restore is unverified.",
+      "owner": "PromoGrind",
+      "nextAcceptanceCheck": "Preserve current receipt and verify isolated account restore.",
+      "sourceRevision": "27a3f50",
+      "observedAt": "2026-12-12T08:15:39.629Z"
+    },
+    {
+      "area": "email and notifications where used",
+      "status": "partial",
+      "evidence": "Launch proof ledger has no current hosted account confirmation or recovery replay.",
+      "owner": "Identity and support owners",
+      "nextAcceptanceCheck": "Verify actual transactional delivery and reply identity separately.",
+      "sourceRevision": "27a3f50",
+      "observedAt": "2026-12-12T08:15:39.629Z"
+    },
+    {
+      "area": "observability and actionable analytics",
+      "status": "stale",
+      "evidence": "Attribution for historical signups was unavailable. Current candidate has no live funnel evidence.",
+      "owner": "PromoGrind",
+      "nextAcceptanceCheck": "Observe attributable events after hosted deployment.",
+      "sourceRevision": "27a3f50",
+      "observedAt": "2026-12-12T08:15:39.629Z"
+    },
+    {
+      "area": "feedback, support and issue triage",
+      "status": "partial",
+      "evidence": "Calculator help supports a local reproducible report. Live support delivery and independent feedback remain open.",
+      "owner": "PromoGrind and support owner",
+      "nextAcceptanceCheck": "Observe reply delivery and a real beta review.",
+      "sourceRevision": "27a3f50",
+      "observedAt": "2026-12-12T08:15:39.629Z"
+    },
+    {
+      "area": "branding, legal, contact and rights/provenance",
+      "status": "partial",
+      "evidence": "Proprietary rights declaration and public legal files are present. Contact reply identity is unproved.",
+      "owner": "PromoGrind and support owner",
+      "nextAcceptanceCheck": "Verify contact alias delivery and sign-off.",
+      "sourceRevision": "27a3f50",
+      "observedAt": "2026-12-12T08:15:39.629Z"
+    },
+    {
+      "area": "human and agent access where applicable",
+      "status": "partial",
+      "evidence": "Public machine-readable files resolved. Widget isolation failed on current hosted staging. Obelisk exchange remains open.",
+      "owner": "PromoGrind and identity owner",
+      "nextAcceptanceCheck": "Run hosted web contract on the candidate and verify authorized identity scope separately.",
+      "sourceRevision": "27a3f50",
+      "observedAt": "2026-12-12T08:15:39.629Z"
+    },
+    {
+      "area": "staging, release evidence and truthful beta/release communication",
+      "status": "fail",
+      "evidence": "Current release exact CI passed, but Pages run 48947412033 stopped before staging upload. Both hosted manifests serve 83c1382. Production calculator returns 1.0.",
+      "owner": "Studio Ops host owner and PromoGrind",
+      "nextAcceptanceCheck": "Commission the staging gateway and verify exact production readback after stage proof.",
+      "sourceRevision": "27a3f50",
+      "observedAt": "2026-12-12T08:15:39.629Z"
+    }
+  ],
+  "axes": {
+    "features-depth": 2,
+    "ui-ux-feedback": 4,
+    "gamification-immersion": 1,
+    "ai-intelligence": 1,
+    "security": 3,
+    "speed-organization-efficiency": 3.5,
+    "token-cost": 1.5,
+    "observability-honesty": 3,
+    "sil-debt": 1
+  },
+  "axisCoverage": {
+    "features-depth": {
+      "surviving": [
+        "tracker-csv-import-integrity"
+      ],
+      "rejectedOnVerify": []
+    },
+    "speed-organization-efficiency": {
+      "surviving": [
+        "staging-release-preflight"
+      ],
+      "rejectedOnVerify": []
+    },
+    "observability-honesty": {
+      "surviving": [
+        "exact-candidate-hosted-promotion"
+      ],
+      "rejectedOnVerify": []
+    },
+    "ui-ux-feedback": {
+      "surviving": [],
+      "rejectedOnVerify": [
+        {
+          "slug": "new-tracker-navigation",
+          "premise": "The import control might be difficult to locate.",
+          "evidence": "Chromium reached the existing control at both viewport widths. The failure is inside import and is covered by the tracker outcome."
+        }
+      ]
+    },
+    "gamification-immersion": {
+      "surviving": [],
+      "rejectedOnVerify": [
+        {
+          "slug": "increase-practice-rewards",
+          "premise": "Tracker use needs more reward mechanics.",
+          "evidence": "The project SOUL prioritizes disciplined decisions, and the verified tracker defect concerns data accuracy."
+        }
+      ]
+    },
+    "ai-intelligence": {
+      "surviving": [],
+      "rejectedOnVerify": [
+        {
+          "slug": "ai-repair-imported-financial-data",
+          "premise": "A model is needed to interpret exported rows.",
+          "evidence": "The repository writes explicit column titles and CSV quoting. Deterministic parsing and settlement boundaries are sufficient."
+        }
+      ]
+    },
+    "security": {
+      "surviving": [],
+      "rejectedOnVerify": [
+        {
+          "slug": "new-host-trust-exception",
+          "premise": "The staging gate can pass using the public host with new trust allowances.",
+          "evidence": "The existing backend selector enforces origin and publishable-key separation, and the dedicated gateway fails TLS. Keep this boundary."
+        }
+      ]
+    },
+    "token-cost": {
+      "surviving": [],
+      "rejectedOnVerify": [
+        {
+          "slug": "optimize-import-model-tokens",
+          "premise": "Tracker CSV import uses a model.",
+          "evidence": "The production import entry point uses a local parser and has no provider call."
+        }
+      ]
+    },
+    "sil-debt": {
+      "surviving": [],
+      "rejectedOnVerify": [
+        {
+          "slug": "replace-release-workflow",
+          "premise": "No exact-candidate installation and rollback path exists.",
+          "evidence": "The existing Pages workflow and ROLLBACK.md already define exact artifact, CI and rollback checks. Repair its diagnostic step."
+        }
+      ]
+    }
+  },
+  "items": [
+    {
+      "id": 1,
+      "slug": "tracker-csv-import-integrity",
+      "axis": "features-depth",
+      "impact": 9,
+      "innovation": 6,
+      "effortHours": 3,
+      "title": "Preserve tracker CSV records and reject settlement summaries",
+      "recipe": "Parse logical CSV records, preserve notes and matchups, invalidate stale previews, and use the workspace import rules to protect existing and deleted records.",
+      "acceptanceCheck": "The browser shows two records for the multiline two-row fixture and blocks a settlement summary. Existing rows and tombstones survive repeated import.",
+      "premises": [
+        {
+          "adapter": "file-content",
+          "target": "src/app/CSVImportModal.jsx",
+          "pattern": "splitCsvLine",
+          "claim": "Import uses physical-line splitting and a cell regex.",
+          "operator": "eq",
+          "expected": true
+        }
+      ],
+      "tier": "🔥",
+      "status": "shipped",
+      "executionLog": [
+        {
+          "at": "2026-12-12T08:33:45.141Z",
+          "status": "shipped",
+          "note": "Tracker CSV parsing and insert-only merge verified in 44 focused tests and eight after captures. The browser imported the two logical rows and withheld the import action for a settlement summary."
+        }
+      ],
+      "readinessArea": "core journeys and product correctness",
+      "stageRationale": "Real Tracker CSV paste produced three rows from a two-row file. The import converted a settlement with $25 still open into $100 at risk.",
+      "priority": 23.26,
+      "ladder": {
+        "L1": {
+          "effortHours": 1,
+          "recipe": "Reproduce the failure and preserve explicit rejection until the condition is understood."
+        },
+        "L2": {
+          "effortHours": 3,
+          "recipe": "Parse logical CSV records, preserve notes and matchups, invalidate stale previews, and use the workspace import rules to protect existing and deleted records."
+        },
+        "L3": {
+          "effortHours": 6,
+          "recipe": "Extend the acceptance proof to additional independent browsers or fixtures after L2 verifies."
+        }
+      }
+    },
+    {
+      "id": 2,
+      "slug": "staging-release-preflight",
+      "axis": "speed-organization-efficiency",
+      "impact": 8,
+      "innovation": 5,
+      "effortHours": 2,
+      "title": "Report stage configuration and backend failures before a Pages upload",
+      "recipe": "Identify all absent staging inputs and reject a failed Auth listener or incompatible backend before the production build and upload. Preserve exact CI and the isolated full browser account proof.",
+      "acceptanceCheck": "A missing or invalid stage configuration exits red without echoing values. The workflow runs the preflight before its build and staging upload, and still requires the exact staged account proof.",
+      "premises": [
+        {
+          "adapter": "file-content",
+          "target": ".github/workflows/deploy-pages.yml",
+          "pattern": "PROMOGRIND_STAGING_TEST_PASSWORD",
+          "claim": "Dedicated test credentials are supplied to the existing account step after upload.",
+          "operator": "eq",
+          "expected": true
+        }
+      ],
+      "tier": "🔥",
+      "status": "shipped",
+      "executionLog": [
+        {
+          "at": "2026-12-12T08:33:45.142Z",
+          "status": "shipped",
+          "note": "Workflow and mock backend checks verified missing setting names, origin isolation, Auth probe ordering and workspace failure diagnostics before the build. Independent review ran positive staging and production fixture probes."
+        }
+      ],
+      "readinessArea": "staging, release evidence and truthful beta/release communication",
+      "stageRationale": "Current release exact CI passed, but Pages run 48947412033 stopped before staging upload. Both hosted manifests serve 83c1382. Production calculator returns 1.0.",
+      "priority": 20,
+      "ladder": {
+        "L1": {
+          "effortHours": 1,
+          "recipe": "Reproduce the failure and preserve explicit rejection until the condition is understood."
+        },
+        "L2": {
+          "effortHours": 2,
+          "recipe": "Identify all absent staging inputs and reject a failed Auth listener or incompatible backend before the production build and upload. Preserve exact CI and the isolated full browser account proof."
+        },
+        "L3": {
+          "effortHours": 5,
+          "recipe": "Extend the acceptance proof to additional independent browsers or fixtures after L2 verifies."
+        }
+      }
+    },
+    {
+      "id": 3,
+      "slug": "exact-candidate-hosted-promotion",
+      "axis": "observability-honesty",
+      "impact": 10,
+      "innovation": 4,
+      "effortHours": 3,
+      "title": "Verify and deliver the exact candidate to staging and production",
+      "recipe": "Recheck the commissioning handoff, verify the target-bound workspace and calculator compatibility, exercise staged account import/restore/cleanup, and check the exact artifact on both sites after direct main delivery.",
+      "acceptanceCheck": "Hosted stage and production readbacks agree on candidate SHA, content digest and index hash, with current staging account, required CI and backend compatibility receipts.",
+      "premises": [
+        {
+          "adapter": "file-content",
+          "target": "scripts/check-release-backend.mjs",
+          "pattern": "workspace/1+activation/1",
+          "claim": "The release backend gate requires the active workspace and activation contract.",
+          "operator": "eq",
+          "expected": true
+        }
+      ],
+      "tier": "🔥",
+      "status": "blocked",
+      "executionLog": [
+        {
+          "at": "2026-12-12T08:33:45.142Z",
+          "status": "blocked",
+          "note": "Hosted commissioning is pending. The dedicated gateway failed TLS and the four staging Actions settings were absent. Both stable manifests served 83c1382. Production calculator API 1.0 and two pending migrations were confirmed by read-only requests."
+        }
+      ],
+      "readinessArea": "staging, release evidence and truthful beta/release communication",
+      "stageRationale": "Current release exact CI passed, but Pages run 48947412033 stopped before staging upload. Both hosted manifests serve 83c1382. Production calculator returns 1.0.",
+      "priority": 17.23,
+      "ladder": {
+        "L1": {
+          "effortHours": 1,
+          "recipe": "Reproduce the failure and preserve explicit rejection until the condition is understood."
+        },
+        "L2": {
+          "effortHours": 3,
+          "recipe": "Recheck the commissioning handoff, verify the target-bound workspace and calculator compatibility, exercise staged account import/restore/cleanup, and check the exact artifact on both sites after direct main delivery."
+        },
+        "L3": {
+          "effortHours": 6,
+          "recipe": "Extend the acceptance proof to additional independent browsers or fixtures after L2 verifies."
+        }
+      }
+    }
+  ],
+  "totals": {
+    "count": 3,
+    "priority": 60.49000000000001,
+    "top3": [
+      "tracker-csv-import-integrity",
+      "staging-release-preflight",
+      "exact-candidate-hosted-promotion"
+    ]
+  },
+  "innovationReserve": [],
+  "skipped": [
+    {
+      "slug": "additional-engagement-loops",
+      "reason": "The proven risk is an incorrect tracker import. More engagement mechanics would not address it."
+    },
+    {
+      "slug": "larger-model-or-prompt-expansion",
+      "reason": "Import and release checks are deterministic. Model expansion and provider spend have no demonstrated benefit for these outcomes."
+    },
+    {
+      "slug": "unverified-email-and-payment-smoke",
+      "reason": "Existing public launch proofs need separate delivery, user participation or payment authorization."
+    }
+  ],
+  "schemaVersion": "2.1"
+}

@@ -7,7 +7,7 @@ const governed = [
   "src/components/BetTracker.jsx",
   "src/components/Ledger.jsx",
   "src/app/DashboardActionWidgets.jsx",
-  "src/app/CSVImportModal.jsx",
+  "src/lib/workspaceCsv.js",
   "src/components/TrackingTools.jsx",
   "src/components/dashboard/PromoExpiryWidget.jsx",
   "src/calculators/BonusBet.jsx",

@@ -110,12 +110,25 @@ async function _readRemoteWorkspace(userId, strict = false) {
 // ── Save ──────────────────────────────────────────────────────────────────────
 // Keeps changes in the owner cache before attempting the cloud transaction.
 
-export async function saveData(data, expectedUserId, viewedData) {
+export async function saveData(data, expectedUserId, viewedData, { trackerImport } = {}) {
   const actualUserId = expectedUserId === null ? null : await currentUserId();
   const userId = expectedUserId === undefined ? actualUserId ?? null : expectedUserId;
   if (userId && actualUserId !== undefined && actualUserId !== userId) throw new Error('Account changed before the workspace save');
   return withinSyncQueue(async () => {
     const latest = readLocalWorkspace(userId);
+    if (trackerImport) {
+      if (!userId) {
+        const result = _insertTrackerBets(latest, trackerImport);
+        if (result.importedBets) localStorage.setItem(localKey(null), JSON.stringify(result.data));
+        return { ...result, cloud: false };
+      }
+      // An account import must recheck the live collection on every retry.
+      // Do not queue a full snapshot that could later revive a deleted bet.
+      const result = await _saveRemote(userId, latest, new Map(), trackerImport);
+      _saveLocal(userId, result.data);
+      if (result.importedBets) void recordProjectActivation(userId, 'first_cloud_save');
+      return { ...result, cloud: true };
+    }
     const previous = viewedData ?? latest;
     const edits = settlementEdits(previous.bets, data.bets);
     if (conflictingSettlement(edits, latest.bets)) throw new Error('This settlement changed in another session.');
@@ -126,7 +139,7 @@ export async function saveData(data, expectedUserId, viewedData) {
     if (!userId) return { cloud: false, data: saved };
     try {
       if (await currentUserId() !== userId) throw new Error('Account unavailable for cloud sync');
-      const merged = await _saveRemote(userId, saved, edits);
+      const { data: merged } = await _saveRemote(userId, saved, edits);
       _saveLocal(userId, merged);
       await _saveQueue((await _loadQueue()).filter((item) => item.userId !== userId));
       void recordProjectActivation(userId, 'first_cloud_save');
@@ -219,7 +232,15 @@ export async function triggerQueueFlush(expectedUserId) {
   await withinSyncQueue(() => _flushQueue(userId));
 }
 
-async function _saveRemote(userId, data, edits = new Map()) {
+function _insertTrackerBets(data, rows) {
+  const { bets } = previewDeviceWorkspaceImport(data, { bets: rows });
+  if (!bets.length) return { data, importedBets: 0 };
+  const now = Math.max(Date.now(), _numericTimestamp(data._updated) + 1);
+  const next = _stampData({ ...data, bets: [...bets, ...(data.bets ?? [])] }, data, now);
+  return { data: next, importedBets: bets.length };
+}
+
+async function _saveRemote(userId, data, edits = new Map(), trackerImport) {
   for (let attempt = 0; attempt < 3; attempt++) {
     const { revision, row } = await _readRemoteWorkspace(userId, true);
     if (await currentUserId() !== userId) throw new Error('Account changed during workspace sync');
@@ -227,7 +248,17 @@ async function _saveRemote(userId, data, edits = new Map()) {
       if (row) _saveLocal(userId, _mergeEntityAware(readLocalWorkspace(userId), row));
       throw new Error('This settlement changed in another session.');
     }
-    const merged = row ? _mergeEntityAware(data, row, edits) : data;
+    let merged = row ? _mergeEntityAware(data, row, edits) : data;
+    let importedBets;
+    if (trackerImport) {
+      // Check the source snapshots as well as the merged view, which may prune
+      // converged tombstones as part of ordinary sync.
+      const local = previewDeviceWorkspaceImport(data, { bets: trackerImport });
+      const remote = previewDeviceWorkspaceImport(row?.tracker, local);
+      const result = _insertTrackerBets(merged, remote.bets);
+      if (!result.importedBets) return result;
+      ({ data: merged, importedBets } = result);
+    }
     const { ledger = [], _updated, ...tracker } = merged;
     const { workflows, history } = buildWorkflowMirrors(merged);
     const result = await supabase.rpc('save_promogrind_workspace', {
@@ -236,11 +267,13 @@ async function _saveRemote(userId, data, edits = new Map()) {
     });
     if (result.error) throw result.error;
     if (typeof result.data === 'string' && Number.isFinite(Date.parse(result.data))) {
-      return { ...merged, _updated: Math.max(merged._updated, Date.parse(result.data)) };
+      return { data: { ...merged, _updated: Math.max(merged._updated, Date.parse(result.data)) }, importedBets };
     }
     if (result.data !== null) throw new Error('Invalid workspace save acknowledgment');
   }
-  throw new Error('Another device is updating this workspace. Changes are queued.');
+  throw new Error(trackerImport
+    ? 'Another device is updating this workspace. Review the tracker and retry the import.'
+    : 'Another device is updating this workspace. Changes are queued.');
 }
 
 function _stampData(data, previous, now) {
@@ -616,7 +649,7 @@ async function _flushQueue(userId) {
     if (failed || item.userId !== userId) { remaining.push(item); continue; }
     try {
       if (await currentUserId() !== userId) throw new Error('Account changed before queue replay');
-      const merged = await _saveRemote(userId, item.data);
+      const { data: merged } = await _saveRemote(userId, item.data);
       if (readLocalWorkspace(userId)._updated === item.data._updated) _saveLocal(userId, merged);
       void recordProjectActivation(userId, 'first_cloud_save');
     } catch {
