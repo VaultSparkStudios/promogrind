@@ -31,6 +31,9 @@ export const PROTOCOL_SCRIPTS = [
   // Scope references travel with their runtime consumer and compact AGENTS entrypoint.
   'docs/EXECUTION_CONTRACT.md',
   'docs/AGENT_ACTION_REFERENCE.md',
+  'docs/STUDIO_GMAIL_INBOX_RULES.md',
+  'docs/PROJECT_SITEMAP_STANDARD.md',
+  'docs/STUDIO_OPS_MCP_SPEC.md',
   'docs/STAGE_DIRECTED_WORK.md',
   'docs/RELEASE_PROMOTION_PROTOCOL.md',
   'scripts/check-release-candidate.mjs',

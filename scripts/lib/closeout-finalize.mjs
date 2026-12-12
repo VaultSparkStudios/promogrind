@@ -134,7 +134,8 @@ export function derivedReceiptLedgers(readFile) {
     return [];
   }
   const out = [];
-  for (const surface of registry?.surfaces || []) {
+  if (!Array.isArray(registry?.surfaces)) return out;
+  for (const surface of registry.surfaces) {
     if (!surface?.ledger || typeof surface.ledger !== 'string') continue;
     out.push({
       pattern: literalPathPattern(surface.ledger),
@@ -161,13 +162,14 @@ export function receiptAllowlist(readFile) {
  * @param {string[]} paths dirty tracked paths (git status porcelain, path only)
  * @returns {{allowed: {path:string, why:string}[], rejected: string[]}}
  */
-export function classifyPostBoundaryPaths(paths, allowlist = RECEIPT_ALLOWLIST) {
+export function classifyPostBoundaryPaths(paths, allowlist = RECEIPT_ALLOWLIST, protectedPaths = []) {
+  const protectedSet = new Set(protectedPaths.map(normalizePath));
   const allowed = [];
   const rejected = [];
   for (const raw of paths) {
     const path = normalizePath(raw);
     if (!path) continue;
-    const hit = allowlist.find((e) => e.pattern.test(path));
+    const hit = protectedSet.has(path) ? null : allowlist.find((e) => e.pattern.test(path));
     if (hit) allowed.push({ path, why: hit.why });
     else rejected.push(path);
   }
@@ -225,8 +227,8 @@ export function dedupeScanReceipts(lines, committedCount = 0) {
  * @returns {{shouldCommit: boolean, allowed: object[], rejected: string[],
  *            reason: string, message: string|null}}
  */
-export function planFinalize({ dirty = [], dry = false, allowlist = RECEIPT_ALLOWLIST } = {}) {
-  const { allowed, rejected } = classifyPostBoundaryPaths(dirty, allowlist);
+export function planFinalize({ dirty = [], dry = false, allowlist = RECEIPT_ALLOWLIST, protectedPaths = [] } = {}) {
+  const { allowed, rejected } = classifyPostBoundaryPaths(dirty, allowlist, protectedPaths);
 
   if (rejected.length) {
     // Refuse to launder an undeclared write into a receipt commit.
@@ -272,16 +274,18 @@ export async function convergeCloseout({
   stage,
   commit,
   push,
+  skipPush = false,
   dry = false,
   maxPasses = 3,
   allowlist = RECEIPT_ALLOWLIST,
+  protectedPaths = [],
 } = {}) {
   if (typeof observeDirty !== 'function') throw new TypeError('observeDirty callback required');
   const passes = [];
   for (let pass = 1; pass <= maxPasses; pass++) {
     await settle(pass);
     const dirty = await observeDirty();
-    const plan = planFinalize({ dirty, dry, allowlist });
+    const plan = planFinalize({ dirty, dry, allowlist, protectedPaths });
     passes.push({ pass, dirty: [...dirty], reason: plan.reason, allowed: plan.allowed.map((row) => row.path), rejected: plan.rejected });
     if (plan.rejected.length) return { ok: false, converged: false, reason: plan.reason, passes, residue: plan.rejected };
     if (plan.reason === 'already-clean') return { ok: true, converged: true, reason: 'quiescent', passes, residue: [] };
@@ -289,8 +293,10 @@ export async function convergeCloseout({
     await stage(plan.allowed.map((row) => row.path), pass);
     const committed = await commit(plan.message, pass);
     if (!commandSucceeded(committed)) return { ok: false, converged: false, reason: 'commit-failed', failure: commandFailure(committed), passes, residue: await observeDirty() };
-    const pushed = await push(pass);
-    if (!commandSucceeded(pushed)) return { ok: false, converged: false, reason: 'push-failed', failure: commandFailure(pushed), passes, residue: await observeDirty() };
+    if (!skipPush) {
+      const pushed = await push(pass);
+      if (!commandSucceeded(pushed)) return { ok: false, converged: false, reason: 'push-failed', failure: commandFailure(pushed), passes, residue: await observeDirty() };
+    }
   }
   await settle(maxPasses + 1);
   const residue = await observeDirty();
@@ -342,7 +348,17 @@ export function preservedUnstagedPaths(dirty, staged) {
   const selected = new Set(staged.map(normalizePath));
   return [...new Set(dirty.map(normalizePath))].filter(p => !selected.has(p));
 }
-export function scopedDirtyPaths(dirty, preserved) {
-  const excluded = new Set(preserved.map(normalizePath));
-  return dirty.filter(p => !excluded.has(normalizePath(p)));
+// Pre-commit residue is outside a staged-scope closeout, including generated
+// outputs the caller did not stage. A matching blob preserves it without
+// claiming which process wrote it. A subsequent change must be classified.
+export function scopeFinalizationResidue(boundary, current) {
+  if (!(boundary instanceof Map) || !(current instanceof Map)) {
+    throw new Error('Cannot verify scoped closeout residue at the primary commit boundary');
+  }
+  const dirty = [];
+  const preserved = [];
+  for (const [path, blob] of current) {
+    (boundary.get(path) === blob ? preserved : dirty).push(path);
+  }
+  return { dirty, preserved };
 }

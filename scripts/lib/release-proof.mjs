@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { summarizeProofRows, validProofRows, validProofSchedule } from './release-proof-schedule.mjs';
 
 export function canonical(value) {
   if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
@@ -50,6 +51,21 @@ export function verifyReleaseProof(receipt, { key, expectedSha, policy, now = Da
   const assertions = Number(receipt.tests?.assertionsPassed || 0);
   if (assertions < Number(policy?.minimumAssertions || 0)) findings.push(`only ${assertions}/${policy?.minimumAssertions || 0} required assertions passed`);
   if (Number(receipt.tests?.filesPassed || 0) !== Number(policy?.tests?.length || 0)) findings.push('not every required proof file passed');
+  if (policy?.schedule !== undefined) {
+    const rows = receipt.tests?.results;
+    if (!Array.isArray(policy.tests) || !validProofRows(rows, policy.tests)) {
+      findings.push('signed proof rows do not match the declared proof files and counts');
+    } else {
+      const { ok, ...totals } = summarizeProofRows(policy.tests, rows, policy.minimumAssertions);
+      if (!ok || !Object.entries(totals).every(([key, value]) => receipt.tests[key] === value)) findings.push('signed proof totals disagree with per-file results');
+      try {
+        if (!validProofSchedule(receipt.execution?.schedule, rows, policy)) findings.push('signed proof scheduling evidence is missing or invalid');
+      } catch (error) {
+        findings.push(error.message);
+      }
+    }
+    if (receipt.execution?.unitExitCode !== 0) findings.push('successful unit exit is not proved');
+  }
   const completed = Date.parse(receipt.completedAt || '');
   const maxAgeMs = Number(policy?.maximumAgeHours || 24) * 3_600_000;
   if (!Number.isFinite(completed)) findings.push('completion timestamp is malformed');
