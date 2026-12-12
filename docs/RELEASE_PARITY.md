@@ -1,6 +1,6 @@
 # Release Parity Evidence
 
-> Generated from typed receipts: 2026-12-12T02:54:26.743Z · visual inspected · defects 0
+> Generated from typed receipts: 2026-12-12T08:29:03.906Z · visual inspected · defects 0
 
 ## Browser matrix
 
@@ -296,11 +296,27 @@
 | 1440 × 960 | light | `s134/model-meaning-after-model-kelly-receipt-light-1440.webp` | `29d7afa2031ac28b9c855835e1dc4611139ab6722586b8ab0bf236a0a734ee76` |
 | 1440 × 960 | light | `s134/model-meaning-after-model-kelly-methodology-light-1440.webp` | `bf62fddb3888b754c1d3e1b13b02772b345837bf9301c7776c1492f779fa4a47` |
 | 1440 × 960 | light | `s134/model-meaning-after-model-no-vig-invalid-light-1440.webp` | `05f805fca7c847fcf8824896631b7d3cd0dcac9e800661ee721a94907ca74538` |
+| 1440 × 960 | dark | `s137/after-dark-1440-preview.webp` | `ac3105d9f662706f2ef3d2d41de52549264bd7a06df4d71875f744c48976c7a2` |
+| 1440 × 960 | dark | `s137/after-dark-1440-settlement.webp` | `29fac018ad0663ea92bb6bc79a8d94c05856435d7382a13dc507974074548591` |
+| 390 × 844 | dark | `s137/after-dark-390-preview.webp` | `0f00750120f00ab910c5883de89e664d258af80179fdea4ce48f0edcbee3861a` |
+| 390 × 844 | dark | `s137/after-dark-390-settlement.webp` | `56521e1a51526f3ea2bba7adaef0702ce7df55490eed413efd74767b2e5aaf56` |
+| 1440 × 960 | light | `s137/after-light-1440-preview.webp` | `b8e26aaa91b5a03bb9a40e71bc1fa922fa7769f359b46d6539d37cb043222d4d` |
+| 1440 × 960 | light | `s137/after-light-1440-settlement.webp` | `64b8685d3287c1c56d2292f88c8ddc9bb17df89af747182303ab2ce57e8c0177` |
+| 390 × 844 | light | `s137/after-light-390-preview.webp` | `a67dd4424aba95f48b455c9b5168cef1294026c41261d189aca664701870a432` |
+| 390 × 844 | light | `s137/after-light-390-settlement.webp` | `0a416be3f2e135fb8265fa1a3b500e0e78ae2b843f314eda40c9a0d42b87ab10` |
+| 1440 × 960 | dark | `s137/before-dark-1440-preview.webp` | `96b4f0ca9549f90a1da9fc818a040887e1f6eac15ea8c868654039274f5be96f` |
+| 1440 × 960 | dark | `s137/before-dark-1440-settlement.webp` | `2fec0c5d7181fe3fdef30d71cf977c053c837c7773f0ad80408222c7c42b2a22` |
+| 390 × 844 | dark | `s137/before-dark-390-preview.webp` | `e83b3cc1e2e1d0f3c46fa800e766f7d6cc347fafbbbe25b156e489cca55a4043` |
+| 390 × 844 | dark | `s137/before-dark-390-settlement.webp` | `dae19467a8ec3e8c0a89def2b411ee4d02576caf0385bf0f049808e29e950ce6` |
+| 1440 × 960 | light | `s137/before-light-1440-preview.webp` | `6603279ce46fea2e40cb3ce70e048ed6dedf60d02d52d299c538079872a92ae7` |
+| 1440 × 960 | light | `s137/before-light-1440-settlement.webp` | `4ae27e10d7898012be7b1d0cd8e864acdc93548a5c73cee1ee915134be28aa8e` |
+| 390 × 844 | light | `s137/before-light-390-preview.webp` | `5cf310636e0666647699318a60f104fbf810112a07a7a99b234a68bd4fe34bbe` |
+| 390 × 844 | light | `s137/before-light-390-settlement.webp` | `3327b87a6acf4632ba0a2cb45d217898c57aa48b113dd5b4916f4a7d6e5e05d1` |
 
 ## Evidence state
 
 - Pixel inspection: **COMPLETE** · blocking defects: 0
-- Tests: **GREEN** · 114/114 files · 775/775 assertions
+- Tests: **GREEN** · 114/114 files · 785/785 assertions
 - Native applicability: **planned-no-native-projects**
 
 Native parity is not claimed from Capacitor configuration alone; an iOS or Android project directory plus rendered evidence is required.

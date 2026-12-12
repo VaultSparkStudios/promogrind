@@ -21,11 +21,11 @@
   "liveUrl": "https://promogrind.bet",
   "vaultStatus": "FORGE",
   "developmentPhase": "launch-hardening",
-  "currentSession": 136,
-  "currentFocus": "S136 recovered staging gateway compatibility. The hosted deployment stopped at isolated staging configuration.",
-  "nextMilestone": "Commission the isolated staging services and dedicated account, then verify exact candidate promotion.",
+  "currentSession": 137,
+  "currentFocus": "S137 verified tracker CSV import and staging preflight locally. Hosted staging commissioning remains open.",
+  "nextMilestone": "Commission isolated staging, verify the exact staged account journey, and promote with production backend compatibility.",
   "blockers": [
-    "Commission and verify the dedicated hosted staging gateway and test account before proving the candidate.",
+    "Commission the isolated hosted staging services and test account. Verify the two pending production migrations and calculator API 1.1 after staging proof.",
     "Five fully redacted credential findings remain in historical commit b1205ce; current tracked tree is clean, but rotation and approved history remediation are unproved.",
     "The contact@promogrind.bet Zoho send/receive alias, MX/SPF/DKIM/DMARC posture, delivery, and reply-as-alias identity remain unproved; Brevo is transactional/app email only.",
     "Live Obelisk human account delegation and agent identity exchange remain unproved.",
@@ -36,18 +36,18 @@
     "A distinct founder SPARKED/public-launch approval is required after every other blocking proof is complete."
   ],
   "lastUpdated": "2026-12-12",
-  "silScore": 852,
-  "silAvg3": 849.3,
-  "silVelocity": 0,
-  "silDebt": "flat",
-  "silLastSession": 136,
+  "silScore": 856,
+  "silAvg3": 853.3,
+  "silVelocity": 2,
+  "silDebt": "down",
+  "silLastSession": 137,
   "silMax": 1000,
   "silSparkline": [
-    869,
     877,
     844,
     852,
-    852
+    852,
+    856
   ],
   "ignisScore": 43354,
   "ignisGrade": "FORGE",
@@ -55,7 +55,7 @@
   "testsPassing": 114,
   "testsTotal": 114,
   "testsLastRun": "2026-12-12",
-  "lastDeployStatus": "Candidate Pages workflow stopped at staging backend configuration. Both hosted manifests served 83c1382a9d060fdf12877c69a08924dfcfeab53d.",
+  "lastDeployStatus": "Hosted promotion pending commissioning. Staging and production still serve 83c1382a9d060fdf12877c69a08924dfcfeab53d.",
   "truthAuditStatus": "local-checks-pass-hosted-acceptance-pending",
   "truthAuditLastRun": "2026-12-12",
   "truthGenome": "24/25",
@@ -64,27 +64,27 @@
     {
       "type": "tests",
       "command": "npm test",
-      "status": "S135 local pass: 114 files, 774 tests"
+      "status": "S137 local pass across 114 files and 785 tests"
     },
     {
       "type": "edge",
       "command": "npm run verify:edge",
-      "status": "S135 local pass: 91 tests"
+      "status": "S137 local pass across 91 Edge tests"
     },
     {
       "type": "launch-gate",
       "command": "npm run verify:launch-local",
-      "status": "S135 full local pass, including Chromium and sanitization"
+      "status": "S137 full local pass, including Chromium and sanitization"
     },
     {
       "type": "staging",
       "url": "https://staging.promogrind.bet",
-      "status": "Previous artifact 83c1382a9d060fdf12877c69a08924dfcfeab53d. Candidate staging pending."
+      "status": "Hosted candidate pending commissioning. Local isolated account import, restore and cleanup passed."
     },
     {
       "type": "production",
       "url": "https://promogrind.bet",
-      "status": "Previous artifact 83c1382a9d060fdf12877c69a08924dfcfeab53d. Candidate promotion pending."
+      "status": "Hosted candidate promotion pending. Production still serves 83c1382."
     }
   ],
   "stagingUrl": "https://staging.promogrind.bet",
@@ -103,110 +103,25 @@
   "silCategoriesV3": {
     "devHealth": 96,
     "creativeAlignment": 96,
-    "momentum": 73,
+    "momentum": 74,
     "engagement": 66,
-    "processQuality": 91,
+    "processQuality": 92,
     "crossRepoCoherence": 88,
-    "securityPosture": 86,
+    "securityPosture": 87,
     "ecosystemIntegration": 82,
     "capitalEfficiency": 79,
-    "automationCoverage": 95
+    "automationCoverage": 96
   },
   "doctorScore": {
     "date": "2026-12-12",
     "passing": 10,
-    "warning": 0,
     "failing": 2,
+    "warning": 0,
     "blockingFailing": 0,
     "advisoryFailing": 2,
     "total": 12,
     "score": 83,
-    "checks": [
-      {
-        "id": "manifest",
-        "pass": true,
-        "warn": false,
-        "driftClass": "local-broken",
-        "blocking": false
-      },
-      {
-        "id": "validate",
-        "pass": true,
-        "warn": false,
-        "driftClass": "portfolio-outdated",
-        "blocking": false
-      },
-      {
-        "id": "canon",
-        "pass": true,
-        "warn": false,
-        "driftClass": "portfolio-outdated",
-        "blocking": false
-      },
-      {
-        "id": "compliance-velocity",
-        "pass": true,
-        "warn": false,
-        "driftClass": "portfolio-outdated",
-        "blocking": false
-      },
-      {
-        "id": "sanitize",
-        "pass": true,
-        "warn": false,
-        "driftClass": "portfolio-outdated",
-        "blocking": false
-      },
-      {
-        "id": "launch",
-        "pass": true,
-        "warn": false,
-        "driftClass": "expected-external",
-        "blocking": false
-      },
-      {
-        "id": "feedback",
-        "pass": true,
-        "warn": false,
-        "driftClass": "derived-stale",
-        "blocking": false
-      },
-      {
-        "id": "entropy",
-        "pass": true,
-        "warn": false,
-        "driftClass": "local-broken",
-        "blocking": false
-      },
-      {
-        "id": "revenue",
-        "pass": false,
-        "warn": false,
-        "driftClass": "derived-stale",
-        "blocking": false
-      },
-      {
-        "id": "ignis",
-        "pass": false,
-        "warn": false,
-        "driftClass": "derived-stale",
-        "blocking": false
-      },
-      {
-        "id": "genome",
-        "pass": true,
-        "warn": false,
-        "driftClass": "local-broken",
-        "blocking": false
-      },
-      {
-        "id": "prompt-ver",
-        "pass": true,
-        "warn": false,
-        "driftClass": "local-broken",
-        "blocking": false
-      }
-    ]
+    "overallPass": true
   },
   "entropyScore": 0.113,
   "entropyLastComputed": "2026-12-12",
@@ -221,12 +136,12 @@
   "planModeCheckedAt": "2026-07-01T23:13:09.14Z",
   "planModeLastActivatedAt": "2026-05-14T01:19:08.85Z",
   "lastAgent": "codex",
-  "lastSessionSummary": "S136 recovered the staging gateway change. Exact CI passed. The Pages workflow stopped before uploading to staging.",
+  "lastSessionSummary": "S137 protects tracker CSV data through parsing and cloud retries and adds an early staging configuration and Auth check. Hosted release remains pending.",
   "testsLatestRunState": "green",
   "testEvidence": {
     "schemaVersion": "1.0",
-    "generatedAt": "2026-12-12T08:08:21.808Z",
-    "commitSha": "4d3b679ba18078126348b228533657ac61a3bdda",
+    "generatedAt": "2026-12-12T09:02:32.267Z",
+    "commitSha": "e96b0bff59d089a584c17b1b90ae093a0c5d98f9",
     "complete": true,
     "partial": false,
     "success": true,
@@ -236,16 +151,16 @@
       "total": 114
     },
     "assertions": {
-      "passing": 775,
-      "total": 775
+      "passing": 785,
+      "total": 785
     },
-    "reportSha256": "b20aa163cbf14566619c4d9bd15d433dba812d4f60863d4aac3758d292430354"
+    "reportSha256": "1bcf18840ab740ca3391394838f318250914620bb1f75cd88c89f82c698d33bc"
   },
-  "testsAssertionsPassing": 775,
-  "testsAssertionsTotal": 775,
+  "testsAssertionsPassing": 785,
+  "testsAssertionsTotal": 785,
   "testsAssertionsFiles": 114,
   "testsAssertionsLastRun": "2026-12-12",
-  "lastSession": 136,
+  "lastSession": 137,
   "publicStats": {
     "url": "https://promogrind.bet/stats",
     "feedUrl": "https://promogrind.bet/stats.json",
@@ -261,9 +176,9 @@
   },
   "sessionState": {
     "version": 1,
-    "durableSession": 136,
-    "currentFocus": "S136 recovered staging gateway compatibility. The hosted deployment stopped at isolated staging configuration.",
-    "nextMilestone": "Commission the isolated staging services and dedicated account, then verify exact candidate promotion.",
-    "lastSessionSummary": "S136 recovered the staging gateway change. Exact CI passed. The Pages workflow stopped before uploading to staging."
+    "durableSession": 137,
+    "currentFocus": "S137 verified tracker CSV import and staging preflight locally. Hosted staging commissioning remains open.",
+    "nextMilestone": "Commission isolated staging, verify the exact staged account journey, and promote with production backend compatibility.",
+    "lastSessionSummary": "S137 protects tracker CSV data through parsing and cloud retries and adds an early staging configuration and Auth check. Hosted release remains pending."
   }
 }

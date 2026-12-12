@@ -1,6 +1,10 @@
 # Current State — PromoGrind
 
-Last updated: 2026-12-12 (Session 136 recovery)
+Last updated: 2026-12-12 (Session 137)
+
+Tracker CSV import now preserves embedded newlines, escaped quotes, matchups, and column positions. The preview tracks the parsed records and clears after edits. Imports use current device and account records, preserving existing bets and deleted IDs across a cloud save retry. Cash ledger exports and tracker rows with settlement summaries stop before a write.
+
+The Pages workflow checks isolated staging inputs and validates Auth, workspace, and calculator compatibility before dependency installation, the release build, or staging upload. Staging commissioning and the production calculator API upgrade remain required for the hosted promotion.
 
 The release build accepts the dedicated PromoGrind staging gateway. CI passed for `4d3b679`. Deployment stopped at isolated backend configuration. Both hosted release manifests report `83c1382`, and the staging gateway fails TLS before Auth or REST responds.
 

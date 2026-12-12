@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-12T08:08:21.808Z",
-  "commitSha": "4d3b679ba18078126348b228533657ac61a3bdda",
+  "generatedAt": "2026-12-12T09:02:32.267Z",
+  "commitSha": "e96b0bff59d089a584c17b1b90ae093a0c5d98f9",
   "complete": true,
   "partial": false,
   "success": true,
@@ -11,8 +11,8 @@
     "total": 114
   },
   "assertions": {
-    "passing": 775,
-    "total": 775
+    "passing": 785,
+    "total": 785
   },
-  "reportSha256": "b20aa163cbf14566619c4d9bd15d433dba812d4f60863d4aac3758d292430354"
+  "reportSha256": "1bcf18840ab740ca3391394838f318250914620bb1f75cd88c89f82c698d33bc"
 }

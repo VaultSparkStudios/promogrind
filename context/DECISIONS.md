@@ -977,3 +977,10 @@ The daily 06:17 UTC publisher and encrypted credential storage were explicitly a
 ## 2026-12-12 — S136 staging gateway recovery
 
 - The release candidate accepts the dedicated PromoGrind gateway. Keep the hosted isolation and authenticated account proof before promotion. The demonstrated TLS failure leaves the host and test account dependency open.
+
+## 2026-12-12 — S137 tracker import and staging preflight
+
+- Treat Tracker CSV import as insert-only. Recheck existing and deleted records against the device cache and each current cloud revision. An unavailable account leaves the import available for manual retry without storing an account snapshot for later replay.
+- Tracker settlement summaries show accepted stake, open stake, net cash and promo credit. The imported records require the underlying portions to preserve those fields. Reject summary rows with instructions to remove them before importing the remaining rows.
+- Keep stage credentials scoped to the preflight and browser proof. Check the named isolated Auth health endpoint before compatibility tests. Production promotion still requires the exact staged artifact and authenticated account proof.
+- Keep internal operating documents out of the public update. Retain public-safe protocol changes and route the propagation correction to the Studio Ops owner.

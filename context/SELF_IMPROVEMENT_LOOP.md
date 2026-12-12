@@ -11,10 +11,10 @@ The Rolling Status header is overwritten each closeout. Entries are append-only 
 
 <!-- rolling-status-start -->
 ## Rolling Status (auto-updated each closeout)
-Sparkline (last5): S132:869 | S133:877 | S134:844 | S135:852 | S136:852
-Avgs — 3: 849.3 | 5: 858.8 | 10: 915.0 | 25: 965.9 | all: 931.0 (recorded /1000 sessions; calibration excluded)
-Velocity:0 verified outcomes | Debt:flat | Intent: recovered staging gateway work; hosted deployment open
-Last session:2026-12-12 | Session136 | Total:852/1000 | Velocity:0
+Sparkline (last5): S133:877 | S134:844 | S135:852 | S136:852 | S137:856
+Avgs — 3: 853.3 | 5: 856.2 | 10: 900.6 | 25: 960.1 | all: 929.9 (recorded /1000 sessions; calibration excluded)
+Velocity:2 verified outcomes | Debt:down | Intent: tracker import and staging preflight verified locally; hosted delivery open
+Last session:2026-12-12 | Session137 | Total:856/1000 | Velocity:2
 <!-- rolling-status-end -->
 
 ---
@@ -2030,3 +2030,23 @@ Closeout verification found an old test that demanded a live forecast of at leas
 | **Total** | **852/1000** | Carried forward from S135. |
 
 **Carry forward:** commission the isolated gateway and dedicated account. Prove the authenticated staging journey and exact artifact promotion [SIL:2].
+
+## 2026-12-12 — Session 137 | Total: 856/1000 | Velocity: 2 | Debt: down
+
+| Category | Score | vs Last | Notes |
+|---|---:|:---:|---|
+| Dev Health | 96 | 0 | Focused app and release checks passed. |
+| Creative Alignment | 96 | 0 | Import preserves evidence from the tracker and labels settlement limits. |
+| Momentum | 74 | +1 | Two audited code outcomes verified locally. The hosted release remains open. |
+| Engagement | 66 | 0 | No new field adoption evidence. |
+| Process Quality | 92 | +1 | Current premises, independent review and rendered before/after verification. |
+| Cross-Repo Coherence | 88 | 0 | Signed staging handoff accepted. Commissioning remains open. |
+| Security Posture | 87 | +1 | Insert-only import preserves account edits and deletes across retries. |
+| Ecosystem Integration | 82 | 0 | Auth health probe is ready. Hosted staging and live identity proof remain open. |
+| Capital Efficiency | 79 | 0 | Reused existing workspace and release tooling. |
+| Automation Coverage | 96 | +1 | Regression checks cover parsing, stale revisions and early staging failures. |
+| **Total** | **856/1000** | **+4** | Local product and release changes verified. |
+
+**Top win:** two exported rows remain two after import. A partial settlement report cannot inflate the tracker’s open stake.
+
+**Carry forward:** commission independent hosted staging, then prove the staged account journey, backend compatibility and production promotion [SIL:3].

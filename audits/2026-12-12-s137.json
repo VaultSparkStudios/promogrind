@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "1.3",
+  "date": "2026-12-12",
+  "session": 137,
+  "sessionIntent": "Run a fresh audit and implement selected tracker and release improvements, then push main and deploy through isolated staging to production.",
+  "intentOutcome": "partial",
+  "selectedAudit": "docs/AUDIT_2026-12-12.json",
+  "selectedCount": 3,
+  "verifiedSelections": 2,
+  "buildPassing": true,
+  "localVerification": {
+    "focusedAppTests": 44,
+    "visualCapturesReviewed": 16,
+    "localStageBrowserProfiles": 3,
+    "localStageAccountOutcome": "A synthetic ledger record was imported, restored and removed using isolated loopback Auth and PostgreSQL.",
+    "localStageContentDigest": "a098157f95a40c0306e7e6bf3b24ae804d743522a203f021eba21398ecce097e",
+    "sourceCommit": "e96b0bff59d089a584c17b1b90ae093a0c5d98f9",
+    "appFiles": 114,
+    "appTests": 785,
+    "edgeTests": 91,
+    "edgeEntrypoints": 16,
+    "launchGate": "passed",
+    "browserSmoke": "passed",
+    "doctorBlockingFindings": 0
+  },
+  "silTotal": 856,
+  "silDelta": 4,
+  "silVelocity": 2,
+  "silDebt": "down",
+  "silCategoriesV3": {
+    "devHealth": 96,
+    "creativeAlignment": 96,
+    "momentum": 74,
+    "engagement": 66,
+    "processQuality": 92,
+    "crossRepoCoherence": 88,
+    "securityPosture": 87,
+    "ecosystemIntegration": 82,
+    "capitalEfficiency": 79,
+    "automationCoverage": 96
+  },
+  "deployment": {
+    "status": "pending",
+    "observedHostedCommit": "83c1382a9d060fdf12877c69a08924dfcfeab53d",
+    "nextGate": "Commission hosted isolated staging and verify the exact candidate account journey."
+  },
+  "blockers": [
+    {
+      "id": "hosted-staging",
+      "label": "Staging gateway fails TLS and the four stage-specific release inputs are absent.",
+      "owner": "Studio Ops shared-host owner",
+      "status": "pending"
+    }
+  ],
+  "testsPassingAtClose": 785
+}

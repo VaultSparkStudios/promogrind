@@ -1,5 +1,19 @@
 # Latest Handoff
 
+## Where We Left Off (S137)
+
+**Session intent:** Run a fresh audit and implementation building on the previous tracker and release work. The founder authorized a direct push to `main`, staging deployment, and production promotion. This session is bound to the fresh Codex goal in the local arc record.
+
+Tracker CSV import now preserves real record boundaries and uses an insert-only save against the current workspace. It checks current remote edits and deletions on every retry. The staging preflight reports missing settings and checks Auth before workspace and calculator compatibility. The public widget and account boundaries still need exact hosted readback.
+
+Visual QA inspected 16 before/after Chromium captures of the valid preview and settlement warning across desktop, mobile, light and dark. The isolated local staging fixture built the current application and proved import, restore, and cleanup of a synthetic ledger entry in three Chromium profiles with separate test Auth and database services.
+
+The full local release suite passed against implementation commit `e96b0bf`, including 785 app tests across 114 files, 91 Edge tests, and Chromium release smoke. Doctor reported zero blocking findings.
+
+**Deploy pending.** Studio Ops confirmed that the dedicated staging Auth, REST, database and Edge services need commissioning on the shared host. The stage hostname fails TLS and Actions lacks its four inputs. The shared-host owner commissions those services and the test account. PromoGrind owns staging and production compatibility checks, the exact account replay, and the final Pages readback. Production still reported calculator API 1.0 when this session checked it. [Release and rollback sequence](../docs/ROLLBACK.md)
+
+The target-bound production read confirmed migrations `20261211235500` and `20261212001500` are pending, with no nondefault managed project branch. Recheck the function and migration plan after isolated staging passes.
+
 ## Where We Left Off (S136 recovery)
 
 Recovered staging-gateway compatibility commit `4d3b679`. Exact CI passed. The Pages run stopped before upload because the isolated staging origin and publishable key were missing. Both stable origins serve `83c1382`. Studio Ops confirmed the dedicated host needs commissioning and assigned the host change to the shared-host owner. Once the gateway and test account are available, verify the workspace and calculator contracts, stage the artifact, and prove account import, reload and cleanup before promotion.

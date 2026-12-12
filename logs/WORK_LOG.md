@@ -819,3 +819,14 @@ Observed 180 live route responses including staging, traversed 61 app routes, in
 Recorded `4d3b679`, which added support for the dedicated staging gateway. Exact hosted CI passed. Pages run `48947412033` stopped at staging backend configuration. Both stable origins still served `83c1382`. The dedicated origin resolved but failed TLS. Studio Ops confirmed commissioning and a dedicated test account as the pending dependency. The local doctor reported zero blocking findings.
 
 Full local release gate passed, including 774 app tests across 114 files, 91 Edge tests, Chromium launch smoke, and a clean public exposure and sanitization check.
+
+## 2026-12-12 — S137 tracker CSV and release follow-through
+
+Recovered the staged gateway record in S136, then started a fresh S137 arc and verified all three audit premises before implementation. The S136 recovery suite count was 775 app tests across 114 files, with 91 Edge tests.
+
+Tracker import now preserves logical CSV rows and stops for reporting data that cannot restore settlement portions. The insert-only path checks local and remote IDs and deletions on every cloud retry. Forty-four focused tests passed. Chromium import and rejection states were inspected in 16 before-and-after captures in both themes and viewport widths.
+
+The staging workflow checks its four required inputs before installation, probes the isolated Auth health endpoint, and verifies the workspace and calculator contracts. The independent release review exercised both probe modes. The local staging replay passed import, restore, and cleanup in three Chromium profiles using the isolated Auth and database fixture.
+
+PromoGrind acknowledged the Studio Ops commissioning handoff. The staging gateway failed TLS and Actions lacked the four stage-specific settings. Both stable manifests served 83c1382. Production still served calculator API 1.0 and two candidate migrations remained pending. Release promotion is open.
+The full local gate passed at implementation commit e96b0bf with 785 app tests across 114 files, 91 Edge tests across 16 entry points, Chromium smoke, and zero public exposure or sanitization findings. Doctor passed with zero blocking findings. Two advisory findings concern stale revenue and IGNIS evidence. Kept internal mail and tool operating documents out of the unpublished public update and sent the propagation correction to Studio Ops.

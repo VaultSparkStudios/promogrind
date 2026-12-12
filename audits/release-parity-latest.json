@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-12T02:54:26.743Z",
+  "generatedAt": "2026-12-12T08:29:03.906Z",
   "visual": {
-    "capturedAt": "2026-12-12T02:54:26.743Z",
+    "capturedAt": "2026-12-12T08:29:03.906Z",
     "themes": [
       "dark",
       "light"
@@ -4067,6 +4067,198 @@
         "originalSha256": "76abd00e14a5b4bb683c2cae1f9614d0cc5248c0072fab105c34e73443a9739e",
         "rawRgbaSha256": "9e4e9c6c9aa856facbe2e91a25827d9be98e9751d766fce46ae492ebab297c67",
         "sha256": "05f805fca7c847fcf8824896631b7d3cd0dcac9e800661ee721a94907ca74538"
+      },
+      {
+        "file": "s137/after-dark-1440-preview.webp",
+        "page": "/bet-tracker — two logical CSV records with a multiline note",
+        "theme": "dark",
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "phase": "after",
+        "captureBatch": "s137-tracker-csv",
+        "sha256": "ac3105d9f662706f2ef3d2d41de52549264bd7a06df4d71875f744c48976c7a2"
+      },
+      {
+        "file": "s137/after-dark-1440-settlement.webp",
+        "page": "/bet-tracker — tracker settlement summary import",
+        "theme": "dark",
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "phase": "after",
+        "captureBatch": "s137-tracker-csv",
+        "sha256": "29fac018ad0663ea92bb6bc79a8d94c05856435d7382a13dc507974074548591"
+      },
+      {
+        "file": "s137/after-dark-390-preview.webp",
+        "page": "/bet-tracker — two logical CSV records with a multiline note",
+        "theme": "dark",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "phase": "after",
+        "captureBatch": "s137-tracker-csv",
+        "sha256": "0f00750120f00ab910c5883de89e664d258af80179fdea4ce48f0edcbee3861a"
+      },
+      {
+        "file": "s137/after-dark-390-settlement.webp",
+        "page": "/bet-tracker — tracker settlement summary import",
+        "theme": "dark",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "phase": "after",
+        "captureBatch": "s137-tracker-csv",
+        "sha256": "56521e1a51526f3ea2bba7adaef0702ce7df55490eed413efd74767b2e5aaf56"
+      },
+      {
+        "file": "s137/after-light-1440-preview.webp",
+        "page": "/bet-tracker — two logical CSV records with a multiline note",
+        "theme": "light",
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "phase": "after",
+        "captureBatch": "s137-tracker-csv",
+        "sha256": "b8e26aaa91b5a03bb9a40e71bc1fa922fa7769f359b46d6539d37cb043222d4d"
+      },
+      {
+        "file": "s137/after-light-1440-settlement.webp",
+        "page": "/bet-tracker — tracker settlement summary import",
+        "theme": "light",
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "phase": "after",
+        "captureBatch": "s137-tracker-csv",
+        "sha256": "64b8685d3287c1c56d2292f88c8ddc9bb17df89af747182303ab2ce57e8c0177"
+      },
+      {
+        "file": "s137/after-light-390-preview.webp",
+        "page": "/bet-tracker — two logical CSV records with a multiline note",
+        "theme": "light",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "phase": "after",
+        "captureBatch": "s137-tracker-csv",
+        "sha256": "a67dd4424aba95f48b455c9b5168cef1294026c41261d189aca664701870a432"
+      },
+      {
+        "file": "s137/after-light-390-settlement.webp",
+        "page": "/bet-tracker — tracker settlement summary import",
+        "theme": "light",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "phase": "after",
+        "captureBatch": "s137-tracker-csv",
+        "sha256": "0a416be3f2e135fb8265fa1a3b500e0e78ae2b843f314eda40c9a0d42b87ab10"
+      },
+      {
+        "file": "s137/before-dark-1440-preview.webp",
+        "page": "/bet-tracker — two logical CSV records with a multiline note",
+        "theme": "dark",
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "phase": "before",
+        "captureBatch": "s137-tracker-csv",
+        "sha256": "96b4f0ca9549f90a1da9fc818a040887e1f6eac15ea8c868654039274f5be96f"
+      },
+      {
+        "file": "s137/before-dark-1440-settlement.webp",
+        "page": "/bet-tracker — tracker settlement summary import",
+        "theme": "dark",
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "phase": "before",
+        "captureBatch": "s137-tracker-csv",
+        "sha256": "2fec0c5d7181fe3fdef30d71cf977c053c837c7773f0ad80408222c7c42b2a22"
+      },
+      {
+        "file": "s137/before-dark-390-preview.webp",
+        "page": "/bet-tracker — two logical CSV records with a multiline note",
+        "theme": "dark",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "phase": "before",
+        "captureBatch": "s137-tracker-csv",
+        "sha256": "e83b3cc1e2e1d0f3c46fa800e766f7d6cc347fafbbbe25b156e489cca55a4043"
+      },
+      {
+        "file": "s137/before-dark-390-settlement.webp",
+        "page": "/bet-tracker — tracker settlement summary import",
+        "theme": "dark",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "phase": "before",
+        "captureBatch": "s137-tracker-csv",
+        "sha256": "dae19467a8ec3e8c0a89def2b411ee4d02576caf0385bf0f049808e29e950ce6"
+      },
+      {
+        "file": "s137/before-light-1440-preview.webp",
+        "page": "/bet-tracker — two logical CSV records with a multiline note",
+        "theme": "light",
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "phase": "before",
+        "captureBatch": "s137-tracker-csv",
+        "sha256": "6603279ce46fea2e40cb3ce70e048ed6dedf60d02d52d299c538079872a92ae7"
+      },
+      {
+        "file": "s137/before-light-1440-settlement.webp",
+        "page": "/bet-tracker — tracker settlement summary import",
+        "theme": "light",
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "phase": "before",
+        "captureBatch": "s137-tracker-csv",
+        "sha256": "4ae27e10d7898012be7b1d0cd8e864acdc93548a5c73cee1ee915134be28aa8e"
+      },
+      {
+        "file": "s137/before-light-390-preview.webp",
+        "page": "/bet-tracker — two logical CSV records with a multiline note",
+        "theme": "light",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "phase": "before",
+        "captureBatch": "s137-tracker-csv",
+        "sha256": "5cf310636e0666647699318a60f104fbf810112a07a7a99b234a68bd4fe34bbe"
+      },
+      {
+        "file": "s137/before-light-390-settlement.webp",
+        "page": "/bet-tracker — tracker settlement summary import",
+        "theme": "light",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "phase": "before",
+        "captureBatch": "s137-tracker-csv",
+        "sha256": "3327b87a6acf4632ba0a2cb45d217898c57aa48b113dd5b4916f4a7d6e5e05d1"
       }
     ],
     "reviewed": true,
@@ -4079,10 +4271,10 @@
       "total": 114
     },
     "assertions": {
-      "passing": 775,
-      "total": 775
+      "passing": 785,
+      "total": 785
     },
-    "receiptSha256": "b20aa163cbf14566619c4d9bd15d433dba812d4f60863d4aac3758d292430354"
+    "receiptSha256": "1bcf18840ab740ca3391394838f318250914620bb1f75cd88c89f82c698d33bc"
   },
   "native": {
     "state": "planned-no-native-projects",

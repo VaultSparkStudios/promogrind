@@ -1,9 +1,17 @@
 # Task Board
 
+## S137 tracker import and release
+
+- [x] Preserve CSV record boundaries and protect edits and deleted bets during import. Focused tests cover real exports, the tracker entry point, the device cache, and cloud retries.
+- [x] Diagnose missing staging inputs and failed Auth or backend compatibility before builds and uploads.
+- Wave 1 complete. Recovered S136 and established a fresh S137 audit and session.
+- Wave 2 complete locally. Verified the tracker import and release preflight, including the focused tests, rendered captures and isolated account replay.
+- Wave 3 hosted release blocked. Follow the current deployment dependency in Blocked.
+
 ## S136 staging gateway recovery
 
 - [x] Record the shipped staging gateway compatibility and the hosted deployment failure.
-- [ ] **[SIL:2]** Commission the isolated staging services and dedicated test account, then verify the candidate through staging and production [S136].
+- The staging commissioning follow-through is consolidated in Blocked [S137].
 
 ## S135 development dependency follow-through
 
@@ -112,7 +120,7 @@ Scaffold: 3 waves · 3 done · 0 in progress · 0 open. Selected outcomes: 7/7 c
 
 ## Blocked
 
-No selected S132 closeout task is blocked. The separate public-launch proof gaps remain recorded in PROJECT_STATUS.json and the active queue above.
+- [ ] **[BLOCKER] [SIL:3] S137 hosted release.** Both stable sites still served `83c1382`. The shared-host owner must commission isolated staging and a dedicated account. Then verify the staged account journey, apply the verified production backend changes, and check matching production readback.
 
 ## Unified Genius List (S128)
 
