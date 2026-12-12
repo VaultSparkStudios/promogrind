@@ -1,5 +1,9 @@
 # Latest Handoff
 
+## Where We Left Off (S136 recovery)
+
+Recovered staging-gateway compatibility commit `4d3b679`. Exact CI passed. The Pages run stopped before upload because the isolated staging origin and publishable key were missing. Both stable origins serve `83c1382`. Studio Ops confirmed the dedicated host needs commissioning and assigned the host change to the shared-host owner. Once the gateway and test account are available, verify the workspace and calculator contracts, stage the artifact, and prove account import, reload and cleanup before promotion.
+
 ## Where We Left Off (S135)
 
 The dependency update is complete locally. The npm audit count moved from six to zero, and the clean install and launch suite passed 774 app tests across 114 files, 91 Edge tests, and Chromium release smoke. The S134 calculator and workspace changes and the S135 dependency updates await hosted promotion.

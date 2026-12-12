@@ -812,3 +812,10 @@ S133 final execution checkpoint: closeout-autopilot observed exit0 at 2026-10-08
 ## 2026-12-11 — Session 134 audit
 
 Observed 180 live route responses including staging, traversed 61 app routes, inspected representative pixels, verified the Boost CTA self-loop and math edge cases, and checked live project-scoped evidence for traffic, signup attribution and saved records. Exact Beta and stable deployment acceptance remain pending. Published the local audit sidecar, its ranked view, and the implementation plan. Refreshed canon and protocol evidence, reconciled local runtime overlays, and repaired the local FAQ and router posture checks.
+
+
+## 2026-12-12 — Session 136 staging gateway recovery
+
+Recorded `4d3b679`, which added support for the dedicated staging gateway. Exact hosted CI passed. Pages run `48947412033` stopped at staging backend configuration. Both stable origins still served `83c1382`. The dedicated origin resolved but failed TLS. Studio Ops confirmed commissioning and a dedicated test account as the pending dependency. The local doctor reported zero blocking findings.
+
+Full local release gate passed, including 774 app tests across 114 files, 91 Edge tests, Chromium launch smoke, and a clean public exposure and sanitization check.

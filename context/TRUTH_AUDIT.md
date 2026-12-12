@@ -1,9 +1,9 @@
 <!-- truth-audit-version: 1.1 -->
 # Truth Audit
 
-Last reviewed: 2026-12-12 (S135)
+Last reviewed: 2026-12-12 (S136)
 Overall status: yellow — local checks pass, hosted acceptance pending
-Next action: verify the isolated hosted account backend and exact-candidate promotion. The current dependency lock passed npm audit without findings.
+Next action: commission the isolated hosted account backend, then verify the workspace and calculator contracts and the exact-candidate promotion. The staging gateway currently fails TLS; both hosted manifests still serve `83c1382`.
 Production deploy host: **Cloudflare Pages**. The active workflow verifies stable staging and production at exact owned origins; GitHub Pages is a historical fallback. Rollback is a forward revert through staging.
 
 The local contract is calculator API 1.1. The hosted API observation remains 1.0. The current local site fixes the Profit Boost CTA, and the previous hosted artifact still serves the existing guide. The traffic sample is scoped to the routes observed. Account signups remain unattributed in the historical dataset.

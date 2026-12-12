@@ -11,10 +11,10 @@ The Rolling Status header is overwritten each closeout. Entries are append-only 
 
 <!-- rolling-status-start -->
 ## Rolling Status (auto-updated each closeout)
-Sparkline (last5): S131:860 | S132:869 | S133:877 | S134:844 | S135:852
-Avgs — 3: 857.7 | 5: 860.4 | 10: 929.8 | 25: 961.6 | all: 888.5 (recorded /1000 sessions; calibration excluded)
-Velocity:1 verified outcome | Debt:down | Intent: dependency acceptance complete locally; hosted deployment open
-Last session:2026-12-12 | Session135 | Total:852/1000 | Velocity:1
+Sparkline (last5): S132:869 | S133:877 | S134:844 | S135:852 | S136:852
+Avgs — 3: 849.3 | 5: 858.8 | 10: 915.0 | 25: 965.9 | all: 931.0 (recorded /1000 sessions; calibration excluded)
+Velocity:0 verified outcomes | Debt:flat | Intent: recovered staging gateway work; hosted deployment open
+Last session:2026-12-12 | Session136 | Total:852/1000 | Velocity:0
 <!-- rolling-status-end -->
 
 ---
@@ -2012,3 +2012,21 @@ Closeout verification found an old test that demanded a live forecast of at leas
 | **Total** | **852 / 1000** | **+8** | Dependency verification is local. |
 
 **Carry forward:** receive the approved staging configuration and verify candidate account behavior before promotion [SIL:1].
+
+## 2026-12-12 — Session 136 | Total: 852/1000 | Velocity: 0 | Debt: flat
+
+| Category | Score | Notes |
+|---|---:|---|
+| Dev Health | 96 | Exact candidate CI passed. |
+| Creative Alignment | 96 | The recovered change concerns staging infrastructure. |
+| Momentum | 73 | Staging and production acceptance remain open. |
+| Engagement | 66 | Adoption remains unmeasured for the candidate. |
+| Process Quality | 91 | Closed the gap between Git and the session record. |
+| Cross-Repo Coherence | 88 | Studio Ops confirmed provisioning ownership and acceptance. |
+| Security Posture | 86 | The release gate stopped before an upload with incomplete configuration. |
+| Ecosystem Integration | 82 | The build recognizes the dedicated gateway. TLS and Auth remain unverified. |
+| Capital Efficiency | 79 | Recovery used existing provider resources. |
+| Automation Coverage | 95 | Gateway compatibility has targeted tests and hosted CI. |
+| **Total** | **852/1000** | Carried forward from S135. |
+
+**Carry forward:** commission the isolated gateway and dedicated account. Prove the authenticated staging journey and exact artifact promotion [SIL:2].

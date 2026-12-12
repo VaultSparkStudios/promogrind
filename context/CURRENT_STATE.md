@@ -1,6 +1,8 @@
 # Current State — PromoGrind
 
-Last updated: 2026-12-12 (Session 135 closeout)
+Last updated: 2026-12-12 (Session 136 recovery)
+
+The release build accepts the dedicated PromoGrind staging gateway. CI passed for `4d3b679`. Deployment stopped at isolated backend configuration. Both hosted release manifests report `83c1382`, and the staging gateway fails TLS before Auth or REST responds.
 
 The S135 candidate updates Vite 6.4.6, Happy DOM 21.0.4, Vitest and its UI 4.1.12, and ws 8.23.1. The prior lock reported six npm audit findings. The updated lock reports zero. The full local release suite passed 774 app tests across 114 files, 91 Edge tests, and Chromium release smoke. Hosted staging compatibility still requires an independent backend. The signed Studio Ops request is pending.
 

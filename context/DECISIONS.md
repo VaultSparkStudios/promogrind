@@ -973,3 +973,7 @@ The daily 06:17 UTC publisher and encrypted credential storage were explicitly a
 
 - Apply upstream patched development dependencies within the existing Node and build toolchain. Pin the direct upgrade versions and retain unaffected transitive versions when they remain compatible. The final npm audit is clear.
 - Preserve the release gate for isolated hosted staging. The signed Studio Ops request is pending. Technical promotion and beta or public-launch approval remain separate checks.
+
+## 2026-12-12 — S136 staging gateway recovery
+
+- The release candidate accepts the dedicated PromoGrind gateway. Keep the hosted isolation and authenticated account proof before promotion. The demonstrated TLS failure leaves the host and test account dependency open.

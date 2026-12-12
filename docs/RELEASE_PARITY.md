@@ -300,7 +300,7 @@
 ## Evidence state
 
 - Pixel inspection: **COMPLETE** · blocking defects: 0
-- Tests: **GREEN** · 114/114 files · 774/774 assertions
+- Tests: **GREEN** · 114/114 files · 775/775 assertions
 - Native applicability: **planned-no-native-projects**
 
 Native parity is not claimed from Capacitor configuration alone; an iOS or Android project directory plus rendered evidence is required.

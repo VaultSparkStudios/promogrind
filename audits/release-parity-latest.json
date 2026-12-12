@@ -4079,10 +4079,10 @@
       "total": 114
     },
     "assertions": {
-      "passing": 774,
-      "total": 774
+      "passing": 775,
+      "total": 775
     },
-    "receiptSha256": "362892ecc5acfcc3ea5b765a7768f33efa3e9aa56ffa1c53714198c520afc7da"
+    "receiptSha256": "b20aa163cbf14566619c4d9bd15d433dba812d4f60863d4aac3758d292430354"
   },
   "native": {
     "state": "planned-no-native-projects",

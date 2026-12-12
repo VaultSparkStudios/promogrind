@@ -1,5 +1,10 @@
 # Task Board
 
+## S136 staging gateway recovery
+
+- [x] Record the shipped staging gateway compatibility and the hosted deployment failure.
+- [ ] **[SIL:2]** Commission the isolated staging services and dedicated test account, then verify the candidate through staging and production [S136].
+
 ## S135 development dependency follow-through
 
 - [x] **DONE S135** update the affected development packages, keep compatible untouched transitives, and verify zero npm audit findings against the final lock. The local launch suite passed 774 app tests across 114 files, 91 Edge tests, and Chromium release smoke.
