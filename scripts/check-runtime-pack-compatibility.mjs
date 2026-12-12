@@ -7,6 +7,7 @@ import { spawnSync } from './lib/safe-spawn.mjs';
 import { resolveProjectIdentity } from './lib/write-admission.mjs';
 import { loadStartupBriefSources } from './lib/startup-source-loader.mjs';
 import { verifyStartupSourceReceipt } from './lib/startup-source-receipt.mjs';
+import { classifyQualifiedStatus } from './lib/startup-signal-semantics.mjs';
 import {
   DOCUMENTED_LOCAL_OVERRIDES,
   composeRuntimeCompatibilitySurface,
@@ -149,12 +150,26 @@ checks.push(result(
 const brief = fs.existsSync(path.join(ROOT, 'docs', 'STARTUP_BRIEF.md'))
   ? fs.readFileSync(path.join(ROOT, 'docs', 'STARTUP_BRIEF.md'), 'utf8')
   : '';
-checks.push(result('brief-qualified-truth', /✓\s+Truth\s+green-repo-owned/.test(brief), 'qualified green truth renders green'));
-checks.push(result('brief-zero-compliance', /⚠\s+Compliance\s+not-tracked:/.test(brief), '0\/0 history renders not-tracked'));
 const startupSources = await loadStartupBriefSources(ROOT);
 const revenueDate = startupSources.fileCache.revSig.match(/Generated:\s*(\d{4}-\d{2}-\d{2})/)?.[1];
 let sourceReceipt = null;
 try { sourceReceipt = JSON.parse(fs.readFileSync(path.join(ROOT, 'audits', 'startup-source-latest.json'), 'utf8')); } catch {}
+const truthFile = path.join(ROOT, 'context', 'TRUTH_AUDIT.md');
+const truthStatus = fs.existsSync(truthFile)
+  ? fs.readFileSync(truthFile, 'utf8').match(/^Overall status:[ \t]*(.+)$/m)?.[1]?.trim()
+  : undefined;
+const truthSignal = classifyQualifiedStatus(truthStatus);
+const truthRow = brief.match(/^║[ \t]*(\S+)[ \t]+Truth[ \t]+(.+?)[ \t]*║\r?$/m);
+const renderedTruth = truthRow?.[2].split(/\s+·\s+Genome:/, 1)[0].trim();
+// The brief can abbreviate long labels. Its visible prefix and full source receipt must agree.
+const displayMatches = renderedTruth?.endsWith('…')
+  ? renderedTruth.length > 1 && truthStatus?.startsWith(renderedTruth.slice(0, -1))
+  : renderedTruth === truthStatus;
+const receiptTruth = sourceReceipt?.sources?.truth;
+checks.push(result('brief-qualified-truth', Boolean(truthStatus) && displayMatches
+  && truthRow?.[1] === truthSignal.icon && receiptTruth?.status === truthStatus
+  && receiptTruth?.classification === truthSignal.state, 'truth status, displayed signal, and source receipt agree'));
+checks.push(result('brief-zero-compliance', /⚠\s+Compliance\s+not-tracked:/.test(brief), '0\/0 history renders not-tracked'));
 const receiptRevenue = sourceReceipt?.sources?.revenue;
 checks.push(result(
   'brief-public-revenue',
