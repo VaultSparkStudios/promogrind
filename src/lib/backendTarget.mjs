@@ -1,3 +1,5 @@
+export const STUDIO_STAGING_BACKEND_ORIGIN = 'https://promogrind.staging.vaultsparkstudios.com';
+
 export function isStagingHost(hostname) {
   return hostname === 'staging.promogrind.bet' || /(?:^|\.)promogrind-staging\.pages\.dev$/.test(hostname)
     || hostname.endsWith('.promogrind.pages.dev');
@@ -21,7 +23,10 @@ export function isPublishableKey(value) {
 }
 
 export function isolatedHostedBackend(env) {
-  const origin = hostedSupabaseOrigin(env.VITE_STAGING_SUPABASE_URL);
+  const target = env.VITE_STAGING_SUPABASE_URL;
+  const origin = target === STUDIO_STAGING_BACKEND_ORIGIN || target === `${STUDIO_STAGING_BACKEND_ORIGIN}/`
+    ? STUDIO_STAGING_BACKEND_ORIGIN
+    : hostedSupabaseOrigin(target);
   const production = hostedSupabaseOrigin(env.VITE_SUPABASE_URL);
   const key = env.VITE_STAGING_SUPABASE_ANON_KEY;
   return origin && production && origin !== production && key !== env.VITE_SUPABASE_ANON_KEY && isPublishableKey(key)

@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { isolatedHostedBackend, STUDIO_STAGING_BACKEND_ORIGIN } from "../../src/lib/backendTarget.mjs";
 
 export const CLOUDFLARE_RELEASE_TARGETS = Object.freeze({
   staging: Object.freeze({ project: "promogrind-staging", branch: "main", domain: "staging.promogrind.bet" }),
@@ -94,10 +95,37 @@ export function validateStagingAccountReceipt(receipt, { releaseBinding, deploye
   return { verifiedAt: receipt.verifiedAt, site: receipt.site, stagedBackend: backend, checks: STAGING_ACCOUNT_CHECKS };
 }
 
-export function prepareCloudflareArtifact(root) {
+function addStudioStagingPolicy(root) {
+  const file = path.join(root, '_headers');
+  const headers = fs.readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
+  const global = headers.match(/^\/\*\n(?:[ \t]+[^\n]+\n)+/m);
+  const policy = global?.[0].match(/^[ \t]*Content-Security-Policy:[ \t]*(.+)$/im)?.[1];
+  const connect = /(^|;[ \t]*)connect-src(?=[ \t])/;
+  if (!policy || !connect.test(policy)) throw new Error('Cannot derive the isolated staging policy from the default Pages CSP.');
+
+  const websocket = STUDIO_STAGING_BACKEND_ORIGIN.replace(/^https:/, 'wss:');
+  const stagingPolicy = policy.replace(connect, `$& ${STUDIO_STAGING_BACKEND_ORIGIN} ${websocket}`);
+  const pages = `${CLOUDFLARE_RELEASE_TARGETS.staging.project}.pages.dev`;
+  const sources = [CLOUDFLARE_RELEASE_TARGETS.staging.domain, pages, `:preview.${pages}`, ':preview.promogrind.pages.dev'];
+  const label = '# First-party staging backend CSP';
+  const rules = sources.map(host => [
+    `https://${host}/*`,
+    '  ! Content-Security-Policy',
+    `  Content-Security-Policy: ${stagingPolicy}`,
+  ].join('\n')).join('\n\n');
+  const block = `\n${label}\n${rules}\n`;
+  if (headers.includes(block)) return;
+  if (headers.includes(label)) throw new Error('Rebuild the artifact before changing the isolated staging CSP.');
+  // Insert before narrower rules, so the standalone widget policy still wins on staging.
+  const afterGlobal = global.index + global[0].length;
+  fs.writeFileSync(file, headers.slice(0, afterGlobal) + block + headers.slice(afterGlobal));
+}
+
+export function prepareCloudflareArtifact(root, env = process.env) {
   const required = ["index.html", "_redirects", "_health"];
   const missing = required.filter((name) => !fs.existsSync(path.join(root, name)));
   if (missing.length) throw new Error(`Cloudflare artifact missing ${missing.join(", ")}`);
+  if (isolatedHostedBackend(env)?.origin === STUDIO_STAGING_BACKEND_ORIGIN) addStudioStagingPolicy(root);
   const githubFallback = path.join(root, "404.html");
   if (fs.existsSync(githubFallback)) fs.unlinkSync(githubFallback);
   return { removedGithubFallback: !fs.existsSync(githubFallback), required };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isStagingHost, isolatedHostedBackend, isPublishableKey } from '../lib/backendTarget.mjs';
+import { hostedSupabaseOrigin, isStagingHost, isolatedHostedBackend, isPublishableKey, STUDIO_STAGING_BACKEND_ORIGIN } from '../lib/backendTarget.mjs';
 
 const production = 'https://abcdefghijklmnopqrst.supabase.co';
 const staging = 'https://bcdefghijklmnopqrstu.supabase.co';
@@ -26,5 +26,16 @@ describe('release backend selection', () => {
     const legacy = (role) => `header.${Buffer.from(JSON.stringify({ role })).toString('base64url')}.fixture`;
     expect(isPublishableKey(legacy('anon'))).toBe(true);
     expect(isPublishableKey(legacy('service_role'))).toBe(false);
+  });
+
+  it('limits the Studio-hosted option to the exact PromoGrind staging gateway', () => {
+    const candidate = { ...env, VITE_STAGING_SUPABASE_URL: `${STUDIO_STAGING_BACKEND_ORIGIN}/` };
+    expect(isolatedHostedBackend(candidate)).toEqual({ origin: STUDIO_STAGING_BACKEND_ORIGIN, key: browserKey });
+    expect(hostedSupabaseOrigin(STUDIO_STAGING_BACKEND_ORIGIN)).toBe('');
+    for (const outside of [`${STUDIO_STAGING_BACKEND_ORIGIN}.example.test`, `${STUDIO_STAGING_BACKEND_ORIGIN}/rest/v1`,
+      'https://another-project.staging.vaultsparkstudios.com', STUDIO_STAGING_BACKEND_ORIGIN.replace('https:', 'http:')]) {
+      expect(isolatedHostedBackend({ ...candidate, VITE_STAGING_SUPABASE_URL: outside })).toBeNull();
+    }
+    expect(isolatedHostedBackend({ ...candidate, VITE_SUPABASE_URL: STUDIO_STAGING_BACKEND_ORIGIN })).toBeNull();
   });
 });

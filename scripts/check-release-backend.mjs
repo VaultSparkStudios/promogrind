@@ -7,12 +7,12 @@ const calculator = JSON.parse(readFileSync(new URL('../supabase/functions/calc-a
 async function verifyBackend(backend, publishableKey, label) {
   const headers = { apikey: publishableKey, 'content-type': 'application/json' };
   const workspace = await fetch(new URL('/rest/v1/rpc/promogrind_release_contract', backend), {
-    method: 'POST', headers, body: '{}', signal: AbortSignal.timeout(12_000),
+    method: 'POST', headers, body: '{}', redirect: 'error', signal: AbortSignal.timeout(12_000),
   });
   if (!workspace.ok || await workspace.json() !== 'workspace/1+activation/1') {
     throw new Error(`${label} workspace activation and save contract unavailable (HTTP ${workspace.status}).`);
   }
-  const response = await fetch(new URL('/functions/v1/calc-api', backend), { signal: AbortSignal.timeout(12_000) });
+  const response = await fetch(new URL('/functions/v1/calc-api', backend), { redirect: 'error', signal: AbortSignal.timeout(12_000) });
   const liveContract = response.ok ? await response.json() : null;
   if (liveContract?.version !== calculator.version) {
     throw new Error(`${label} calculator API is missing the candidate contract revision (HTTP ${response.status}).`);
@@ -22,7 +22,7 @@ async function verifyBackend(backend, publishableKey, label) {
     if (!examples.length) throw new Error(`Calculator API ${endpoint.path} is missing a versioned release example.`);
     for (const { input, expected } of examples) {
       const sample = await fetch(new URL(`/functions/v1/calc-api${endpoint.path}`, backend), {
-        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input), signal: AbortSignal.timeout(12_000),
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input), redirect: 'error', signal: AbortSignal.timeout(12_000),
       });
       const payload = sample.ok ? await sample.json() : null;
       if (!Object.entries(expected).every(([field, value]) => payload?.result?.[field] === value)) {
